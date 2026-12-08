@@ -664,6 +664,30 @@ button:focus-visible{outline:1px dashed var(--amber);outline-offset:2px;}
 #screen #banner{text-shadow:0 0 10px rgba(255,60,100,.6);}
 
 
+/* VS screen, reworked: each side in its own colour, a badge saying who is who, the matchup spelled out */
+#vss .vs-side>div{--acc:#d0384a;}
+#vss .vs-glow{position:absolute;inset:0;pointer-events:none;opacity:.55;}
+#vss .l .vs-glow{background:linear-gradient(100deg,color-mix(in srgb,var(--acc) 34%,transparent) 0%,transparent 62%);clip-path:polygon(0 0,100% 0,82% 100%,0 100%);}
+#vss .r .vs-glow{background:linear-gradient(260deg,color-mix(in srgb,var(--acc) 34%,transparent) 0%,transparent 62%);clip-path:polygon(18% 0,100% 0,100% 100%,0 100%);}
+#vss .vs-badge{position:absolute;top:8px;font-size:7px;letter-spacing:.24em;padding:2px 6px;background:var(--acc);color:#0a0710;font-weight:700;}
+#vss .l .vs-badge{left:118px;} #vss .r .vs-badge{right:118px;}
+#vss .vs-name{top:20px!important;font-size:17px!important;text-shadow:2px 2px 0 #000,0 0 12px color-mix(in srgb,var(--acc) 60%,transparent);}
+#vss .vs-meta{position:absolute;top:42px;display:flex;gap:8px;font-size:6.5px;letter-spacing:.16em;color:#c8c4d4;text-shadow:1px 1px 0 #000;}
+#vss .l .vs-meta{left:118px;} #vss .r .vs-meta{right:118px;flex-direction:row-reverse;}
+#vss .vs-card{border-color:var(--acc)!important;box-shadow:0 0 0 1px #000,0 0 14px color-mix(in srgb,var(--acc) 35%,transparent)!important;}
+#vss .vs-slot{border-left:3px solid var(--acc)!important;background:linear-gradient(90deg,rgba(20,14,26,.95),rgba(12,10,18,.8))!important;}
+#vss .vs-slot.on{background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 30%,#120a12),rgba(18,10,16,.9))!important;border-color:var(--acc)!important;}
+#vss .vs-slot b{font-size:7.5px!important;}
+#vss .vs-pk{top:62px!important;}
+#vss .vs-mid b{font-size:46px!important;}
+#vss .vs-mid:before{content:'';position:absolute;left:50%;top:-140px;width:2px;height:330px;background:linear-gradient(transparent,rgba(255,255,255,.35),transparent);transform:translateX(-50%) rotate(12deg);z-index:-1;}
+#vs-mu{position:absolute;top:30px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:10px;font-family:var(--disp);font-size:10px;letter-spacing:.2em;text-shadow:1px 1px 0 #000;pointer-events:none;}
+#vs-mu i{font-style:italic;color:#fff;font-size:8px;opacity:.8;}
+/* combat HUD, smaller: the plates and meters keep their look but take far less of the screen */
+#hud .plate{transform:scale(.84);transform-origin:top left;}
+#hud .plate.r{transform-origin:top right;}
+#hud .meter{transform:scale(.86);transform-origin:bottom left;}
+#hud .meter.r{transform-origin:bottom right;}
 </style>
 
 <div id="app">
@@ -789,7 +813,7 @@ button:focus-visible{outline:1px dashed var(--amber);outline-offset:2px;}
             <li>STAGES (pick one in the main menu): the arena is wider than the screen and the camera follows both fighters. SHINJUKU ROOFTOP drops off on both sides — fall off and you catch the edge, lose 5% HP and vault back up with a moment of invincibility. TUNNEL ARENA: a sand pit deep under the city, wooden walls, and a roaring crowd behind the glass.</li>
             <li>SUNNY: ○ grabs (can't be blocked) — walk them around for a second, then ○ again headbutts them, □ drives their face into the floor or △ breaks them over her knee. △ once lifts them with a hook (follow up with □), △△ ends in the face breaker. SOLAR AURA sets anyone who touches her on fire. TWIN SUNS Lv3 burns every bar and her Shin needs a moment to come back.</li>
             <li>ANZAI: his Shiki Genkai hit a little harder than everyone else's, above all at Lv1. △ punches into the smoke in front of him and the fists come out behind the opponent — only up close.</li>
-            <li>HASE: □ kicks, △ the bat. ○ throws the bat — every time it hits the floor or a body it shoots straight back: block it at the right moment. K slaps C4 onto the opponent (stack up to 6, bigger every level), ↓ + K sets them all off — even mid-combo. L breaks bones, ↓ + L turns the bat into a pinball.</li>
+            <li>RABBIT: □ kicks, △ the bat. ○ throws the bat — every time it hits the floor or a body it shoots straight back: block it at the right moment. K slaps C4 onto the opponent (stack up to 6, bigger every level), ↓ + K sets them all off — even mid-combo. L breaks bones, ↓ + L turns the bat into a pinball.</li>
             <li>DAICHI: □ raises walls of stone around them from afar, △ spikes out of the floor under them, ○ fists of rock. K turns him to stone — armour, a golem, a titan up to the roof — ↓ + K throws stone spears. L walls that stay (jump them or break them), ↓ + L lets the floor swallow them.</li>
             <li>PARRY: tap block just before a hit lands. The attacker staggers, you heal 6% and can punish. Mashing block won't parry.</li>
             <li>Hold ↑ or ↓ with K / L for the second technique of each Shiki Genkai. Kaito's SURGE powers up Phantom Rush. Itsuki's REGENERATION heals while it drains Shin; BRAWL can't be escaped once the first blow lands. Ikato's FLESH SPAWN creatures fight on their own for a few seconds. SHIN FORM (Lv 3): every hit echoes. Two attacks meeting = CLASH.</li>
@@ -1197,6 +1221,7 @@ function drawBody(J,f){
   else{lBegin();const p=lp(J.neck,J.head,.32);dot(p,2.4,STUMP);px1(lp(J.neck,J.head,.5),STUMP.h);lEnd();}   // SHINKAI: the head is gone
   lBegin();drawArm(J.aF,o.T,o);drawWounds(J,f,'aF',o.T,o);lEnd();
   if(L.topExtra&&!f.headless){lBegin();L.topExtra(J,f,o);lEnd();}
+  if(L.overArm&&!f.headless){lBegin();L.overArm(J,f,o);lEnd();}   // JP: things that hang in front (Ikato's hair) go over the front arm, never into it
   if(f.awake){lBegin();ikAwakeArm(J,f);lEnd();}
 }
 
@@ -1297,10 +1322,9 @@ DEFS.akito={
           if(nx<WALL_L+4||nx>WALL_R-4){const wl=nx<WALL_L+4;o.x=wl?WALL_L+4+reach:WALL_R-4-reach;nx=wl?WALL_L+4:WALL_R-4;}   // no room on either side: the opponent is nudged off the wall
           f.x=clamp(nx,WALL_L,WALL_R);f.y=FLOOR;f.grounded=true;f.facing=o.x>f.x?1:-1;f.hidden=false;
           FX.hole(f.x,f.y-44,6,f.facing,true);Snd.play('dash');
-          if(!o.isInvuln()&&!o.isBlocking()&&o.state!=='ko'&&o.state!=='down'){o.move=null;o.sp=null;o.setState('hit');o.stun=Math.max(o.stun,this.hold[L]+10);o.vx=0;o.facing=-f.facing;}}
+          if(!o.isInvuln()&&!o.isBlocking()&&o.state!=='ko'&&o.state!=='down'){o.move=null;o.sp=null;o.setState('hit');o.stun=Math.max(o.stun,8);o.vx=0;o.facing=-f.facing;}}   // JP: only a flinch now — a quick dash or jump still gets out before the blast
         if(sp.t===appear+2)sp.pose=f.def.poseF.palmOut;        // one arm straight into the face
         if(sp.t>appear+2&&sp.t<blast){                          // the beat: light gathers in the palm
-          if(o.state==='hit'){o.stun=Math.max(o.stun,4);o.vx=0;}
           const p=limbPt(solve(sp.pose,f.def.look.d,true,false),'handF'),hx=f.x+(p.x+4)*f.facing,hy=f.y+p.y,k=(sp.t-appear-2)/(blast-appear-2);
           FX.add({type:'mote',x:hx+rnd(-16,16)*(1-k),y:hy+rnd(-16,16)*(1-k),vy:0,life:4,c:'#ffffff'});
           if(sp.t%3===0)FX.add({type:'ring',x:hx,y:hy,r0:(22+L*14)*(1-k)+4,r1:3,life:6,col:'#ffffff',a:.5+.4*k});
@@ -1310,18 +1334,28 @@ DEFS.akito={
           const p=limbPt(solve(sp.pose,f.def.look.d,true,false),'handF'),cx=f.x+(p.x+6)*f.facing,cy=f.y+p.y,R=this.R[L];
           whiteBlast(cx,cy,R,L);if(L>=2){Game.impact={t:7,x:cx,y:cy};for(let k=0;k<4;k++)FX.add({type:'crack',x:cx+rnd(-60,60),y:FLOOR-1,life:80,lines:Array.from({length:7},()=>{const a=Math.PI+rnd(.1,Math.PI-.1),l=rnd(14,40);return[Math.cos(a)*l,Math.sin(a)*l*.25];})});}
           const dx=o.x-cx,dy=(o.y-44)-cy;
-          if((o.x-f.x)*f.facing>-8&&Math.hypot(dx,dy)<R)hazardHit(f,o,{dmg:this.dmg[L],kbx:f.facing*this.kbx[L],kby:this.kby[L],stun:34,stop:12,cx:o.x-f.facing*8,cy:o.y-44,col:'#ffffff',kd:true,blast:BLOWN_T});}
+          if((o.x-f.x)*f.facing>-8&&Math.hypot(dx,dy)<R*.6)hazardHit(f,o,{dmg:this.dmg[L],kbx:f.facing*this.kbx[L],kby:this.kby[L],stun:34,stop:12,cx:o.x-f.facing*8,cy:o.y-44,col:'#ffffff',kd:true,blast:BLOWN_T});}
         if(sp.t>=blast+22){f.sp=null;f.setState('idle');}},
       ai:(me,op,adx)=>adx<220&&Math.random()<.04},
-    l:{name:'BLACK HOLE',cost:3,costBy:[3,5,6],ground:true,freeze:30,
-      /* a black hole raised above his hand pulls the opponent in, then collapses into a white-hole blast */
-      start(f,lv){f.sp={sk:this,t:0,lv:Math.min(lv,3),pose:f.def.poseF.raise};f.setState('special');f.vx=0;Game.cine={f,out:0};},
-      update(f){const sp=f.sp,L=sp.lv-1;sp.t++;f.vx*=.5;
-        if(sp.t===10){const life=[70,90,110][L],hy=f.y-[112,146,178][L];sp.hole={kind:'bhUp',owner:f,x:f.x+f.facing*6,y:hy,t:0,life,lv:sp.lv,rs:[2,3.3,4.8][L]};Game.haz.push(sp.hole);Snd.play('hole');
-          FX.add({type:'ring',x:f.x,y:hy,r0:60+L*50,r1:4,life:14,col:'#bdb3ff',a:.9});}
-        if(sp.hole&&(sp.hole.dead||sp.hole.boom)&&!sp.after)sp.after=sp.t;
-        if(sp.after&&sp.t>=sp.after+14){f.sp=null;f.setState('idle');}},
-      ai:(me,op,adx)=>adx>50&&adx<200&&Math.random()<.04},
+    l:{name:'GRAVITY PULL',names:['GRAVITY PULL','GRAVITY PULL','EVENT PULL'],costBy:[1,1,2],ground:true,quick:true,freeze:12,
+      /* JP: a small black hole flickers open in his palm and yanks the opponent straight in front of him — cheap, fast,
+         no damage worth talking about: it just brings them to him so he can follow up */
+      range:[200,240,290],dmg:[20,30,45],
+      start(f,lv){const L=Math.min(lv,3)-1;f.sp={sk:this,t:0,lv:L+1,pose:f.def.poseF.palmPrep};f.setState('special');f.vx=0;
+        const hole={kind:'sling',owner:f,x:f.x+f.facing*40,y:f.y-56,t:0,life:1e9,lv:L+1,rs:.2};f.sp.hole=hole;Game.haz.push(hole);Snd.play('hole');},
+      update(f){const sp=f.sp,o=f.opp,h=sp.hole,t=++sp.t,L=sp.lv-1,P=f.def.poseF;f.vx=0;
+        const end=()=>{h.dead=true;f.sp=null;f.setState('idle');};
+        if(t<=7){sp.pose=P.palmOut;h.x=f.x+f.facing*40;h.y=f.y-56;h.rs=.2+t/7*(1.4+L*.5);return;}
+        if(t===8){const dist=Math.abs(o.x-f.x);
+          if(dist>this.range[L]||o.isInvuln()||o.state==='ko'||o.state==='down'||o.state==='rise'||(o.y<FLOOR-90)||skNull(f,o)){sp.miss=true;}
+          else{o.move=null;o.sp=null;o.hidden=false;o.state='hit';o.st=0;o.stun=26;o.kdForce=false;o.blown=0;o.vx=0;o.vy=0;sp.got=true;Snd.play('heavy');Game.flash=.12;}}
+        if(sp.miss){h.rs*=.8;if(t>=20)end();return;}
+        if(sp.got&&t<=16){const tx=f.x+f.facing*30,dx=tx-o.x;o.x+=dx*.45;o.y+=(FLOOR-o.y)*.4;o.grounded=o.y>=FLOOR-1;o.vx=0;o.vy=0;o.stun=Math.max(o.stun,20);o.facing=-f.facing;
+          Ghost.snap(o,'#b3a4ff',4);FX.add({type:'speed',x:o.x+rnd(-8,8),y:o.y-rnd(10,70),len:rnd(16,30),dir:Math.sign(dx)||1,life:6,col:t%2?'#b3a4ff':'#ffffff'});
+          if(t===16){hazardHit(f,o,{dmg:this.dmg[L],stun:24,stop:6,cx:o.x-f.facing*6,cy:o.y-46,col:'#b3a4ff',kbx:0,kby:0});h.rs=0.1;setTag(f,skName(f,this),'#b3a4ff');}
+          return;}
+        h.rs*=.7;if(t>=24)end();},
+      ai:(me,op,adx)=>adx>90&&adx<230&&Math.random()<.035},
     /* ↑/↓ + K — WHITE CANNON: hold to charge a white hole in front of the palm, release to fire it.
        Charge stages: Lv1 → stage 1 only · Lv2 → up to stage 2 · Lv3 → up to stage 3 */
     kd:{name:'WHITE CANNON',costBy:[1,1,1],ground:true,quick:true,stCost:[0,1,1],
@@ -1742,7 +1776,7 @@ DEFS.itsuki={
     FX.add({type:'flat',x,y:f.y-1,r0:4,r1:26,life:12,col:'#ff5a5a'});FX.dust(x,FLOOR,8,-dir);FX.add({type:'floorwave',x,life:10,spd:4});
     for(let k=0;k<3;k++)FX.add({type:'speed',x,y:f.y-rnd(4,40),len:rnd(14,30),dir:-dir,life:8,col:'#ff9a9a'});},
   shin:{max:6,levels:[2,4],caps:[2,4,6]},
-  ratings:{speed:5,power:7,health:6,shin:6},
+  ratings:{speed:5,power:7,health:7,shin:6},
   stats:{backMul:.88,walkCad:.19,jump:-9.8,grav:.52,airAcc:.55,airMax:2.7,jumpInv:8,
     dashDist:70,dashT:7,dashRec:6,dashCD:20,weight:1.18,atkSpeed:1.15,snap:.6,strikeSnap:.92,stopMul:1.2,idleRate:.07,idleAmp:1.2},
   walk:{base:6,hip:20,knee:32,lean:6,arm:3},
@@ -1802,7 +1836,7 @@ DEFS.itsuki={
       ai:(me)=>!me.buff&&me.hp<me.S.hp*.7&&me.shin>=2&&Math.random()<.03},
     /* R2 — BRAWL: a kick-and-punch barrage. Once the first blow lands there is no way out.
        Lv1: 4 blows · Lv2: 6 blows + grabs the head and smashes it into his knee · Lv3: 8 blows + breaks the arm */
-    l:{name:'BRAWL',costBy:[2,3,4],ground:true,freeze:24,dmg:[[30,30,30,90],[26,26,26,26,26,32,120],[24,24,24,24,24,24,26,30,160]],
+    kd:{name:'BRAWL',costBy:[2,3,4],ground:true,freeze:24,dmg:[[30,30,30,90],[26,26,26,26,26,32,120],[24,24,24,24,24,24,26,30,160]],
       start(f,lv){f.sp={sk:this,t:0,lv:Math.min(lv,3),pose:f.def.poseF.dash,k:0,ph:'lunge'};f.setState('special');f.vx=0;Game.cine={f,out:0};},
       update(f){const sp=f.sp,o=f.opp,P=f.def.poseF,M=f.def.moves,L=sp.lv-1,D=this.dmg[L];sp.t++;
         if(sp.ph==='lunge'){f.dashInv=2;const dist=(o.x-f.x)*f.facing;f.vx=f.facing*Math.min(12,Math.max(0,dist-30)*.5+2);
@@ -1839,7 +1873,7 @@ DEFS.itsuki={
     /* ↓ + R1 — Lv1 RUSH PUNCH: runs in, one brutal punch to the face.
        Lv2 RED FIST: quick-step, 3 jabs, then a Shin-charged punch with a glowing red fist.
        Lv3 SHINKAI STRIKE: appears behind the opponent, one slow punch — the whole screen shatters like glass */
-    kd:{name:'RUSH PUNCH',names:['RUSH PUNCH','RED FIST','SHINKAI STRIKE'],costBy:[2,3,4],ground:true,freeze:22,dmg:[150,230,340],
+    l:{name:'RUSH PUNCH',names:['RUSH PUNCH','RED FIST','SHINKAI'],costBy:[2,3,4],ground:true,freeze:22,dmg:[150,230,340],
       start(f,lv){const L=Math.min(lv,3);f.sp={sk:this,t:0,lv:L,pose:f.def.poseF.dash,ph:'go',k:0};f.setState('special');f.vx=0;Game.cine={f,out:0};
         if(L===3){const o=f.opp;f.sp.ph=(o.isInvuln()||o.state==='ko'||skNull(f,o))?'miss':'tp';}},
       update(f){const sp=f.sp,o=f.opp,P=f.def.poseF,M=f.def.moves,L=sp.lv-1;sp.t++;
@@ -2010,7 +2044,7 @@ DEFS.ikato={
     FX.add({type:'flat',x,y:f.y-1,r0:4,r1:26,life:12,col:'#b04dff'});
     for(let k=0;k<3;k++)FX.add({type:'speed',x,y:f.y-rnd(4,60),len:rnd(14,30),dir:-dir,life:8,col:k?'#c98aff':'#ffffff'});},
   shin:{max:7,levels:[3,5],caps:[3,5,7]},
-  ratings:{speed:7,power:6,health:5,shin:7},
+  ratings:{speed:7,power:6,health:6,shin:7},
   stats:{backMul:.92,walkCad:.21,jump:-10.6,grav:.5,airAcc:.64,airMax:3,jumpInv:8,
     dashDist:80,dashT:6,dashRec:5,dashCD:18,weight:.98,atkSpeed:1.2,snap:.64,strikeSnap:.93,stopMul:1.05,idleRate:.05,idleAmp:1.3},
   walk:{base:7,hip:20,knee:34,lean:4,arm:6},
@@ -2027,7 +2061,7 @@ DEFS.ikato={
     iris:C('#8b5cf6'),brow:[[2.6,-3.5],[5,-3.3]],browC:C('#cfcfdc'),jaw:[.9,1.4,3.6,2.5,3.3,2.1],
     eyes(tf,L){const E=EYE;px1(tf(2.6,-2.1),E);px1(tf(3.5,-2.3),E);px1(tf(4.5,-2.1),E);      // big, young eyes with a glint
       px1(tf(3.2,-1.2),C('#b89aff'));px1(tf(3.2,-.2),L.iris);px1(tf(4.1,-1.2),C('#ffffff'));px1(tf(4.1,-.2),C('#4a2a98'));px1(tf(4.9,-1),E);},
-    frontExtra(J,f,o){ikHairDraw(J,f,o,true);},
+    overArm(J,f,o){ikHairDraw(J,f,o,true);},
     hairTone:tone('#e6e6ee','#a9a9bb','#ffffff'),
     torsoExtra(J,o){const at=J.at,to=J.d.to,sh=C('#c49a82'),hi=C('#fff0e4');   // bare, lean and shredded
       ln(at(to-4,5.8),at(to-8.6,6.6),hi);ln(at(to-9.4,6.6),at(to-10.4,2.2),sh);ln(at(to-10.4,2.2),at(to-9.4,-1),sh);     // pec
@@ -2153,7 +2187,7 @@ DEFS.ikato={
         if(sp.ph==='tear'){sp.pose=P.tear;if(sp.t===10){const p=handW(f,'handF');Snd.play('flesh');bleed(p.x,p.y,10,-f.facing);sp.ph='throw';sp.t=0;}return;}
         if(sp.ph==='throw'){if(sp.t===1){sp.pose=P.throw;Object.assign(f.disp,P.throw);}
           if(sp.t%8===2&&sp.n<sp.lv){const p=handW(f,'handF'),tx=clamp(f.x+f.facing*(46+sp.n*26),WALL_L+10,WALL_R-10);
-            Game.haz.push({kind:'ikMinion',owner:f,x:p.x,y:p.y,tx,vx:(tx-p.x)/18,vy:-4,t:0,ph:'fly',life:330,cd:30,seed:(Math.random()*1e6)|0,dir:f.facing});sp.n++;Snd.play('swing');}
+            Game.haz.push({kind:'ikMinion',owner:f,lv:sp.lv,x:p.x,y:p.y,tx,vx:(tx-p.x)/18,vy:-4,t:0,ph:'fly',life:420,cd:20,seed:(Math.random()*1e6)|0,dir:f.facing});sp.n++;Snd.play('swing');}
           if(sp.n>=sp.lv&&sp.t>=16){f.sp=null;f.setState('idle');}}},
       ai:(me,op,adx)=>adx<260&&Math.random()<.012}
   },
@@ -2191,7 +2225,8 @@ DEFS.kamo={
     strands:[[[5.8,-4],[5.2,.4]],[[3.4,-4.6],[2.8,-.8]],[[-6.8,2],[-6.2,6.6]]],strandC:C('#1e1b26'),
     iris:C('#6b5a8a'),brow:[[2.4,-3.2],[5.2,-2.8]],
     bareFace:true,faceExtra(tf,L){kmFace(tf,L);},
-    torsoExtra(J,o){kmTorso(J,o);}
+    torsoExtra(J,o){kmTorso(J,o);},
+    midExtra(J,f,o){kmCoat(J,f,o);}
   },
   poses:{
     stance:{t:6,h:-4,aF:[18,34],aB:[4,22],lF:[22,-30],lB:[-18,-16]},
@@ -2549,7 +2584,7 @@ for(const k in DEFS.itsuki.moves)DEFS.anzai.moves[k]=Object.assign({},DEFS.itsuk
    cleaned and a C4 detonator on a chain round his neck. Everything he does is brutal.
    ===================================================================== */
 DEFS.hase={
-  id:'hase',name:'HASE',fx:'hase',accent:'#e0d6c4',sc:'#e8dcc4',sc2:'#ff4a3a',glow:'#b01a1a',djCol:'#e0d6c4',flipTint:'#e0d6c4',tierMode:'red',buffGlow:'#c01a1a',
+  id:'hase',name:'RABBIT',fx:'hase',accent:'#e0d6c4',sc:'#e8dcc4',sc2:'#ff4a3a',glow:'#b01a1a',djCol:'#e0d6c4',flipTint:'#e0d6c4',tierMode:'red',buffGlow:'#c01a1a',
   after:true,afterTint:'#c8c0b0',afterDashOnly:true,speedCols:['#e0d6c4','#8a8478'],streak:false,swing:.7,
   ai:{reach:66,cadence:20,block:.28},
   chargeCols:['#ffffff','#c8322a'],
@@ -2945,7 +2980,7 @@ Object.assign(DEFS.daichi.skills,{
   /* R1 — GOLEM: the floor comes up around him and he becomes stone. Lv1 armour · Lv2 a golem twice his size · Lv3 a titan
      up to the roof. 3 bars to wake it, then it eats the rest of his Shin — it stands as long as that lasts (and a few seconds more). */
   k:{name:'GOLEM',names:['STONE ARMOUR','GOLEM','TITAN'],instant:true,costBy:[3,3,3],
-    start(f,lv){const L=Math.min(lv,3);f.buff={slot:'k',sk:this,drain:0,lv:L,golem:true,T:[210,230,260][L-1],tick:dcGolemTick};
+    start(f,lv){const L=Math.min(lv,3);f.buff={slot:'k',sk:this,drain:0,lv:L,golem:true,T:[210,290,380][L-1],tick:dcGolemTick};
       dcGolemOn(f,L);f.dashInv=Math.max(f.dashInv,18);if(f.state==='attack'){f.move=null;f.setState(f.grounded?'idle':'air');}
       dcQuake(f.x,1);for(let i=0;i<4+L*3;i++)dcRocks(f.x+rnd(-24,24)*L,FLOOR-2,3,0,1.2+L*.3);dcDustUp(f.x,10+L*6);castTier(f,L);
       Snd.play('rumble');Game.shake=Math.max(Game.shake,4+L*2);if(L===3){Game.flash=.35;FX.add({type:'shock',x:f.x,y:f.y-60,life:26,max:500});}
@@ -2955,7 +2990,7 @@ Object.assign(DEFS.daichi.skills,{
     ai:(me,op,adx)=>!me.buff&&me.shin>=me.shinCap()-.05&&adx<280&&Math.random()<.03},
   /* ↓ + R1 — STONE SPEARS: he stamps, arrowheads of rock tear out of the floor and fly at them.
      Lv1 one · Lv2 three · Lv3 five, and bigger */
-  kd:{name:'STONE SPEARS',names:['STONE SPEAR','STONE SPEARS','SPEAR RAIN'],costBy:[1,2,3],ground:true,freeze:18,n:[1,3,5],dmg:[64,46,48],
+  kd:{name:'STONE SPEARS',names:['STONE SPEAR','STONE SPEARS','SPEAR RAIN'],costBy:[1,2,3],ground:true,freeze:18,n:[1,3,5],dmg:[64,58,66],
     start(f,lv){f.sp={sk:this,t:0,lv:Math.min(lv,3),pose:f.def.poseF.stompUp};f.setState('special');f.vx=0;},
     update(f){const sp=f.sp,P=f.def.poseF,L=sp.lv;sp.t++;f.vx=0;
       if(sp.t<6){sp.pose=P.stompUp;return;}
@@ -2966,7 +3001,7 @@ Object.assign(DEFS.daichi.skills,{
     ai:(me,op,adx)=>adx>90&&adx<420&&Math.random()<.03},
   /* R2 — STONE WALLS: a wall out of the floor throws them up — or a slab from above slams them down. The walls stay:
      the rival has to jump them or break them. Lv1 one wall · Lv2 two · Lv3 three */
-  l:{name:'STONE WALLS',names:['STONE WALL','STONE WALLS','FORTRESS'],costBy:[2,3,4],ground:true,freeze:20,dmg:[74,62,56],H:[92,112,132],HP:[160,210,270],n:[1,2,3],
+  l:{name:'STONE WALLS',names:['STONE WALL','STONE WALLS','FORTRESS'],costBy:[2,3,4],ground:true,freeze:20,dmg:[74,82,98],H:[92,118,144],HP:[160,240,340],n:[1,2,3],
     start(f,lv){f.sp={sk:this,t:0,lv:Math.min(lv,3),k:0,pose:f.def.poseF.liftMid};f.setState('special');f.vx=0;Game.cine={f,out:0};},
     update(f){const sp=f.sp,P=f.def.poseF,L=sp.lv,o=f.opp,T0=8,GAP=20;sp.t++;f.vx=0;
       if(sp.t<T0){sp.pose=sp.t<4?P.liftMid:P.palmDown;return;}
@@ -2983,7 +3018,7 @@ Object.assign(DEFS.daichi.skills,{
     ai:(me,op,adx)=>adx>40&&adx<260&&Math.random()<.028},
   /* ↓ + R2 — SWALLOW: the floor opens under them and takes them down; a spike brings them back up, run through, and holds
      them there. Then it sinks back into the floor and lets them go. Lv3: more spikes, taller */
-  ld:{name:'SWALLOW',names:['SWALLOW','SWALLOW','EARTH GRAVE'],costBy:[2,3,4],ground:true,freeze:22,H:[96,128,164],dmg:[[60,18,18,50],[78,26,26,70],[96,34,34,100]],
+  ld:{name:'SWALLOW',names:['SWALLOW','SWALLOW','EARTH GRAVE'],costBy:[2,3,4],ground:true,freeze:22,H:[96,128,164],dmg:[[60,18,18,50],[90,30,30,84],[130,46,46,150]],
     start(f,lv){f.sp={sk:this,t:0,lv:Math.min(lv,3),ph:'slam',pose:f.def.poseF.liftMid};f.setState('special');f.vx=0;Game.cine={f,out:0};},
     update(f){const sp=f.sp,P=f.def.poseF,L=sp.lv-1,o=f.opp,d=f.facing,D=this.dmg[L],H=this.H[L];sp.t++;f.vx=0;
       if(sp.ph==='slam'){sp.pose=sp.t<5?P.liftMid:P.palmDown;
@@ -3176,11 +3211,11 @@ const SEQ={
     /* △ SMOKE FISTS: he punches into the smoke in front of him — the fists come out of the smoke behind them */
     t:{name:'SMOKE FISTS',m:[
       ['ground.neutral',{name:'Smoke Fist',su:7,ac:4,re:12,azfx:true,azY:-6,vx:[0,0,0],noLunge:true,windup:{t:-6,h:-4,aF:[40,100],aB:[26,150],lF:[22,-24],lB:[-16,-14]},strike:{t:8,h:-6,rx:4,aF:[92,-2],aB:[26,150],lF:[28,-28],lB:[-20,-12]},post:{t:4,h:-4,aF:[80,20],aB:[26,150],lF:[24,-26],lB:[-18,-14]},
-        hit:{limbs:['handF'],r:12,off:40,dmg:26,kb:[-1.6,-.4],stun:18,stop:8}}],
+        hit:{limbs:['handF'],r:12,off:130,minR:62,maxR:150,dmg:26,kb:[-1.6,-.4],stun:18,stop:8}}],
       ['chain.2',{name:'Smoke Fist',su:7,ac:4,re:12,azfx:true,azY:4,vx:[0,0,0],noLunge:true,windup:{t:-6,h:-4,aF:[20,40],aB:[40,100],lF:[22,-24],lB:[-16,-14]},strike:{t:8,h:-6,rx:4,aF:[20,40],aB:[92,-2],lF:[28,-28],lB:[-20,-12]},post:{t:4,h:-4,aF:[20,40],aB:[80,20],lF:[24,-26],lB:[-18,-14]},
-        hit:{limbs:['handB'],r:12,off:40,dmg:28,kb:[-1.6,-.4],stun:18,stop:8}}],
+        hit:{limbs:['handB'],r:12,off:130,minR:62,maxR:150,dmg:28,kb:[-1.6,-.4],stun:18,stop:8}}],
       ['ground.neutral',{name:'Twin Smoke',su:9,ac:4,re:18,azfx:true,azY:-2,vx:[0,0,0],noLunge:true,windup:{t:-10,h:-6,aF:[40,110],aB:[36,110],lF:[22,-24],lB:[-16,-14]},strike:{t:10,h:-8,rx:5,aF:[92,-2],aB:[88,2],lF:[30,-30],lB:[-22,-12]},post:{t:6,h:-6,aF:[80,20],aB:[76,24],lF:[26,-28],lB:[-20,-14]},
-        hit:{limbs:['handF','handB'],r:12,off:40,dmg:38,kb:[-4,-2.6],stun:24,stop:11}}]]}},
+        hit:{limbs:['handF','handB'],r:12,off:130,minR:62,maxR:150,dmg:38,kb:[-4,-2.6],stun:24,stop:11}}]]}},
   kamo:{
     /* □ SEVERANCE — he never moves: a flick of the hand and the air cuts wherever they stand */
     j:{name:'SEVERANCE',m:[
@@ -3351,7 +3386,7 @@ for(const k in DEFS.itsuki.moves)DEFS.umbra.moves[k]=Object.assign({},DEFS.itsuk
 const UP=DEFS.umbra.poses,UM_P=(w,st)=>({windup:w,strike:st,post:st});
 const UM_SHOT=(name,dmg,off,ov)=>Object.assign({name,umRange:true,umFx:'lash',noLunge:false,hsK:null,pre:null,lead:0,vx:[0,0,0],hit:{limbs:['handF'],r:10,off,minR:10,maxR:off+80,dmg,kb:[.9,-.3],stun:17,stop:5}},ov||{});
 const UM_FLOOR=(name,dmg,off,ov)=>Object.assign(UM_SHOT(name,dmg,off),{umFx:'floor',hit:{limbs:['handF'],r:14,off,minR:10,maxR:off+84,dmg,kb:[1,-.8],stun:18,stop:6}},UM_P(UP.raise,UP.palmFloor),ov||{});
-const UM_GRAB=(name,dmg,off,ov)=>Object.assign(UM_SHOT(name,dmg,off),{umFx:'claw'},UM_P(UP.claw2,UP.claw),ov||{});
+const UM_GRAB=(name,dmg,off,ov)=>{const m=Object.assign(UM_SHOT(name,dmg,off),{umFx:'claw'},UM_P(UP.claw2,UP.claw),ov||{});m.hit=Object.assign({},m.hit,{kb:[-1.6,-.2],stun:21});return m;};   // △ pulls them in
 SEQ.umbra={
   j:{name:'SHADE LASH',m:[['ground.neutral',UM_SHOT('Shade Lash',14,24)],['chain.2',UM_SHOT('Shade Lash',15,26)],['chain.3',UM_SHOT('Hollow Whip',18,30)],['chain.4',UM_SHOT('Night Spear',27,40,{hit:{limbs:['handF'],r:12,off:40,minR:10,maxR:120,dmg:27,kb:[2.8,-1.4],stun:22,stop:9}})]]},
   h:{name:'UNDERHANDS',m:[['heavy.1',UM_FLOOR('Grave Hand',16,20)],['heavy.2',UM_FLOOR('Grave Hand',18,24)],['heavy.3',UM_FLOOR('Black Bloom',22,28)],['heavy.4',UM_FLOOR('Night Rising',30,34,{hit:{limbs:['handF'],r:16,off:34,minR:10,maxR:118,dmg:30,kb:[.8,-7.4],stun:30,stop:10},launcher:true,windup:UP.palmFloor,strike:UP.rise,post:UP.rise})]]},
@@ -3379,7 +3414,7 @@ DEFS.flakur={
   ultra:{name:'SUNFALL',kind:'sunfall',acc:'#8ac8ff',tint:'rgba(0,0,0,'},
   onDash(f){const dir=f.dashDir,x=f.x-dir*10;for(let k=0;k<6;k++)FX.add({type:'mote',x:x+rnd(-6,6),y:f.y-rnd(6,80),vy:-rnd(.5,1.5),life:rnd(10,18)|0,c:flCols(f)[k%3]});},
   shin:{max:7,levels:[2,4],caps:[2,4,7]},
-  ratings:{speed:5,power:5,health:4,shin:7},
+  ratings:{speed:5,power:5,health:5,shin:7},
   stats:{backMul:.9,walkCad:.17,jump:-9.6,grav:.52,airAcc:.55,airMax:2.6,jumpInv:8,
     dashDist:70,dashT:7,dashRec:6,dashCD:20,weight:1.05,atkSpeed:1.12,snap:.55,strikeSnap:.9,stopMul:1.1,idleRate:.05,idleAmp:1.3},
   walk:{base:5,hip:18,knee:28,lean:5,arm:2},
@@ -3531,7 +3566,7 @@ function zaLight(f){return !!(f&&f.def&&f.def.pkL&&f.def.pkL.skin==='light'&&!f.
 function zaPal(f,forceDark){const lt=zaLight(f),P=(lt&&(ZA_LV==='C'||(ZA_LV==='B'&&!forceDark)))?ZA_L:ZA_D;ZA_SHIRT=lt&&ZA_LV!=='B'?ZA_WSHIRT:ZA_DSHIRT;ZA_BELT=lt&&ZA_LV==='C'?ZA_WBELT:ZA_DBELT;ZA_GLOVE=lt?ZA_WGLOVE:ZA_DGLOVE;ZA_COAT=P.coat;ZA_COAT2=P.coat2;ZA_EDGE=P.edge;ZA_LINE=P.line;}
 const ZA_DSHIRT=tone('#18141a','#0c0a0d','#2a2430'),ZA_WSHIRT=tone('#eeeae6','#c4bcb6','#ffffff'),ZA_DBELT=tone('#1e1618','#0e0a0b','#3a2e2e'),ZA_WBELT=tone('#8a8480','#5a5450','#b4aea8');
 const ZA_DGLOVE=tone('#161214','#0a0809','#342c2e'),ZA_WGLOVE=tone('#e8e4e0','#b8b0aa','#ffffff');let ZA_SHIRT=ZA_DSHIRT,ZA_BELT=ZA_DBELT,ZA_GLOVE=ZA_DGLOVE;const ZA_STEEL=C('#b8bcc6'),ZA_STEEL2=C('#6e7280');
-function zaMotion(f){if(!f)return{S:0,fl:0};const t=f.preview?Game.frame:(f.t||0);return{S:Math.max(-1.3,Math.min(1.3,(f.vx||0)*(f.facing||1)*.4)),fl:Math.sin(t*.07)*2.4+Math.sin(t*.17+1)*1};}   // the coat drifts in the air he floats on
+function zaMotion(f){if(!f)return{S:0,fl:0,V:0};const t=f.preview?Game.frame:(f.t||0);return{S:Math.max(-1,Math.min(1,(f.vx||0)*(f.facing||1)*.3)),fl:Math.sin(t*.07)*1.2+Math.sin(t*.17+1)*.4,V:f.preview||f.grounded?0:Math.max(-1.5,Math.min(1.5,(f.vy||0)*.45))};}   // V: falling lifts the hem, rising lets it hang   // the coat drifts in the air he floats on
 function zaHang(J,p,u,pull){const h=J.hip,L=J.d.th+J.d.sh;return{x:h.x+(p.x-h.x)*(1-pull),y:Math.max(p.y,h.y+L*u*.96)};}   // leather is heavy: the coat hangs toward straight down
 function zaLeg(l,u,side){const p=lp(l.r,l.e,u),dx=l.e.x-l.r.x,dy=l.e.y-l.r.y,L=Math.hypot(dx,dy)||1;return(n)=>({x:p.x-dy/L*n*side,y:p.y+dx/L*n*side});}   // a point beside a leg: n>0 toward his front
 function zaTorso(J,o){const at=J.at,to=J.d.to,W=o.chest,Wa=o.waist;
@@ -3550,15 +3585,33 @@ function zaTorso(J,o){const at=J.at,to=J.d.to,W=o.chest,Wa=o.waist;
   for(const[u,n]of[[2.4,Wa-2.6],[4.8,Wa-2.6],[2.4,Wa-.2],[4.8,Wa-.2],[3.6,Wa-2.6],[3.6,Wa-.2],[2.4,Wa-1.4],[4.8,Wa-1.4]])px1(at(u,n),(u+n)%2>1?ZA_STEEL:ZA_STEEL2);}   // big square buckle
 /* the skirt of the coat: it hangs from the waist to below the knees and flares; the legs only push it a little.
    Back half: drawn with the torso (covers the back leg). Front half: drawn after the front leg. */
-function zaSkirt(J,o,f){const at=J.at,Wa=o.waist,{S,fl}=zaMotion(f),hx=J.hip.x,hy=J.hip.y,L=J.d.th+J.d.sh,y=hy+L*.76,kB=J.lB.m.x,kF=J.lF.m.x,
-    lo=Math.min(kB,kF,J.lB.e.x,J.lF.e.x),hi=Math.max(kF,J.lF.e.x*.5+kF*.5);
-  const bBack=hx-13-Math.max(0,hx-lo)*.45+fl*1.8-S*9,bFront=hx+2+Math.max(0,hi-hx)*.25,fOut=hx+6+Math.max(0,kF-hx)*.55-S*3+fl*.4,fIn=bFront-3;   // it streams out behind him
-  return{y,bBack,bFront,fOut,fIn,at,Wa};}
-function zaCoatBack(J,o,f){const K=zaSkirt(J,o,f),{at,Wa,y}=K;
-  poly([at(4,-Wa-2.2),at(-1,-Wa-3.4),{x:K.bBack+1.5,y:y-5},{x:K.bBack,y:y},{x:(K.bBack+K.bFront)/2,y:y+1.2},{x:K.bFront,y:y+.6},at(-1,1),at(4,1)],ZA_COAT2.b);
-  ln(at(-1,-Wa-3.2),{x:K.bBack+1.5,y:y-5},ZA_COAT.h);ln({x:K.bBack+1.5,y:y-5},{x:K.bBack,y:y},ZA_COAT.h);                          // lit back edge
-  for(const q of[.35,.65]){const top=lp(at(-1,-Wa-3),at(-1,1),q);ln(top,{x:K.bBack+(K.bFront-K.bBack)*q,y:y},ZA_COAT2.s);}           // folds
-  ln({x:K.bBack,y:y},{x:K.bFront,y:y+.6},ZA_LINE);}
+function zaSkirt(J,o,f){const at=J.at,Wa=o.waist,{S,fl,V}=zaMotion(f),hx=J.hip.x,hy=J.hip.y,L=J.d.th+J.d.sh,y=hy+L*.76,kB=J.lB.m.x,kF=J.lF.m.x,
+    lo=Math.min(kB,kF,J.lB.e.x,J.lF.e.x),hi=Math.max(kF,J.lF.e.x*.5+kF*.5),up=Math.max(0,V);
+  const bBack=Math.min(hx-13-Math.max(0,hx-lo)*.45+fl*.6-S*3.5-up*3,lo-3),bFront=Math.max(hx+6,kF+2,J.lF.e.x*.6+kF*.4),fOut=hx+6+Math.max(0,kF-hx)*.55-S*1.2+fl*.2-up*1.2,fIn=Math.min(fOut-4,hx+2+Math.max(0,hi-hx)*.25-3);   // it streams out behind him
+  return{y:y-up*4,yB:y-up*9-Math.abs(S)*2.5,bBack,bFront,fOut,fIn,at,Wa};}
+/* JP: ONE coat — the back of it hangs behind both legs in a single piece (no gap, no seam between two panels),
+   the open front lies over the front leg. Both follow the run and lift when he falls through the air. */
+function zaCoatBack(J,o,f){const K=zaSkirt(J,o,f),{at,Wa,y}=K,yB=K.yB;
+  poly([at(4,-Wa-2.2),at(-1,-Wa-3.4),{x:K.bBack+1.5,y:yB-5},{x:K.bBack,y:yB},{x:(K.bBack*.6+K.bFront*.4),y:(yB+y)/2+1.2},{x:K.bFront,y:y+.6},at(-1,Wa+1),at(4,Wa+1)],ZA_COAT2.b);
+  ln(at(-1,-Wa-3.2),{x:K.bBack+1.5,y:yB-5},ZA_COAT.h);ln({x:K.bBack+1.5,y:yB-5},{x:K.bBack,y:yB},ZA_COAT.h);                          // lit back edge
+  for(const q of[.3,.55,.8]){const top=lp(at(-1,-Wa-3),at(-1,Wa),q);ln(top,{x:K.bBack+(K.bFront-K.bBack)*q,y:yB+(y-yB)*q},ZA_COAT2.s);}           // folds
+  ln({x:K.bBack,y:yB},{x:K.bFront,y:y+.6},ZA_LINE);}
+/* JP: ONE coat skirt, one piece, over BOTH legs: from the back of the waist down to the hem behind him and round to the front.
+   No back panel behind the legs, no second panel in front — the legs only show below the hem. */
+function coatSkirtOne(J,o,f,Pc,P2,edge,line,frayed,nar){const K0=zaSkirt(J,o,f),{at,Wa,y}=K0,hx=J.hip.x,k=nar||1,X=x=>hx+(x-hx)*k,yB=K0.yB;
+  const K={bBack:X(K0.bBack),fOut:X(Math.max(K0.fOut,K0.bFront))};
+  const hem=[];const n=frayed?14:8;for(let i=0;i<=n;i++){const q=i/n,x=K.bBack+(K.fOut-K.bBack)*q,yy=yB+(y-yB)*q+Math.sin(q*Math.PI)*1.6;
+    hem.push({x,y:yy+(frayed&&i%2?(1.5+((i*7)%5)*.5):0)});}   // a frayed hem: tatters of different length
+  /* the top starts up on the body, as wide as the body there, and only flares below the belt: no step, no cut at the waist */
+  const tB=at(9,-Wa-.6),tF=at(9,Wa+.4),mB=at(1,-Wa-1.8),mF=at(1,Wa+1.4);
+  poly([tB,mB,{x:K.bBack+1.5,y:yB-5}].concat(hem,[mF,tF]),Pc.b);
+  const side=(q,w)=>({top:lp(lp(mB,mF,q),lp(tB,tF,q),.2),bot:hem[Math.round(q*n)]});
+  for(let i=0;i<n;i++){const q=i/n;if(q<.18){const A=side(q),B=side(q+1/n);poly([A.top,B.top,B.bot,A.bot],Pc.h);}}            // the lit back of the coat
+  for(let i=Math.round(n*.62);i<n;i++){const A=side(i/n),B=side((i+1)/n);poly([lp(A.top,A.bot,.25),lp(B.top,B.bot,.25),B.bot,A.bot],P2.b);}   // shadow on the inner front, where it falls over the legs
+  for(const q of[.3,.5,.7,.86]){const S=side(q);ln(lp(S.top,S.bot,.35),S.bot,P2.s);ln({x:lp(S.top,S.bot,.5).x+1,y:lp(S.top,S.bot,.5).y},{x:S.bot.x+1,y:S.bot.y-1},Pc.h);}   // folds: a dark crease with a lit ridge, only below the belt
+  ln(lp(mF,tF,.5),hem[n],edge);
+  for(let i=0;i<n;i++)ln(hem[i],hem[i+1],line);
+  return{K,hem,at,Wa,y,yB};}
 function zaCoatFront(J,f,o){const K=zaSkirt(J,o,f),{at,Wa,y}=K;
   poly([at(4,Wa+2.4),at(-1,Wa+3),{x:K.fOut,y:y},{x:(K.fOut+K.fIn)/2,y:y+1},{x:K.fIn,y:y+.4},at(-1,Wa*.1),at(4,Wa*.1)],ZA_COAT.b);
   ln(at(-1,Wa+2.8),{x:K.fOut,y:y},ZA_EDGE);ln(at(-1,Wa*.1),{x:K.fIn,y:y+.4},ZA_LINE);ln({x:K.fOut,y:y},{x:K.fIn,y:y+.4},ZA_LINE);    // lit front edge, the opening, hem
@@ -3593,8 +3646,8 @@ DEFS.zalo={
     faceExtra(tf,L){for(const[x,y]of[[1.4,3.2],[2.6,3.9],[3.8,4.1],[4.8,3.7],[2,2.4],[5.4,2.8],[3.2,3],[1,4.2],[.6,1.8],[5.8,3.6],[1.8,4.6],[3,4.6]])px1(tf(x,y),L.stubC);ln(tf(1.6,.4),tf(2.2,2.2),L.cheekC);ln(tf(2.8,.6),tf(4.2,1.8),L.scarC);},   // stubble, a hard cheekbone, a scar
     cheekC:C('#a67e5e'),
     stubC:C('#8a6a52'),scarC:C('#b08870'),
-    midExtra(J,f,o){zaPal(f);zaCoatFront(J,f,o);},
-    torsoExtra(J,o){zaPal(CUR_F,true);zaCoatBack(J,o,CUR_F);zaPal(CUR_F);zaTorso(J,o);},
+    midExtra(J,f,o){zaPal(f);const R=coatSkirtOne(J,o,f,ZA_COAT,ZA_COAT2,ZA_EDGE,ZA_LINE,false);{const at=J.at,Wa=o.waist;cap(at(3.6,-Wa-1),at(3.6,Wa+.8),1.5,1.5,ZA_BELT);ln(at(4.8,-Wa),at(4.8,Wa),ZA_BELT.h);for(const[u,nn]of[[2.4,Wa-2.6],[4.8,Wa-2.6],[2.4,Wa-.2],[4.8,Wa-.2]])px1(at(u,nn),ZA_STEEL);}for(const q of[.3,.62])px1(lp(R.at(-1,R.Wa+2.6),R.hem[R.hem.length-1],q),ZA_STEEL2);},   // one coat over both legs, buttons on the front edge
+    torsoExtra(J,o){zaPal(CUR_F);zaTorso(J,o);},
     topExtra(J,f,o){zaGlove(J,f,o);}
   },
   poses:Object.assign({},DEFS.itsuki.poses,{
@@ -3735,6 +3788,12 @@ if(this.state!==s){this.state=s;this.st=0;}}
   phase(){const m=this.move;if(!m)return -1;return m.t<=m.su?0:m.t<=m.su+m.ac?1:2;}
   update(inp){
     this.t++;this.st++;if(this.def.tick)this.def.tick(this);
+    if(this.highT>0){this.highT--;   // HOTBOX: high — frozen, swaying, coughing; one knockdown and it's over
+      if(this.state==='ko'||this.state==='down'||Game.ult)this.highT=0;
+      else if(this.grounded&&this.state!=='special'){this.move=null;this.stun=Math.max(this.stun,3);if(this.state!=='hit')this.setState('hit');this.vx*=.5;
+        if(this.highT%12===0)FX.add({type:'ring',x:this.x,y:this.y-94,r0:7,r1:3,life:14,col:'#b8b6c4',a:.6});
+        if(this.highT%20===0){const J=this.lastJ,m=J?jW(this,J.head):{x:this.x,y:this.y-80};FX.add({type:'smoke',x:m.x+this.facing*4,y:m.y+3,r0:1,r1:5,life:22,drift:.3,thin:true});}
+        if(this.highT===0)setTag(this,'SOBER','#8a889a');}}
     if(this.snare>0)this.snare--;
     if(this.dashCD>0)this.dashCD--;
     for(const k in this.cool)if(this.cool[k]>0)this.cool[k]--;
@@ -4534,19 +4593,19 @@ function setPadStatus(s){if(Pad.status===s)return;Pad.status=s;const el=$('#padS
 function pollPad(){
   let list=[];
   try{list=navigator.getGamepads?Array.from(navigator.getGamepads()):[];}catch(e){setPadStatus('blocked');return;}
-  const cur={l:0,r:0,u:0,d:0,b:0,sq:0,x:0,o:0,tr:0,st:0,r1:0,r2:0,l1:0,se:0};let any=false;
+  const cur={l:0,r:0,u:0,d:0,b:0,sq:0,x:0,o:0,tr:0,st:0,r1:0,r2:0,l1:0,se:0,tp:0};let any=false;
   for(const gp of list){if(!gp)continue;any=true;const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);
     const L=Pad.latch[gp.index]||(Pad.latch[gp.index]={x:0,y:0});
     const ax=gp.axes[0]||0,ay=gp.axes[1]||0;
     L.x=L.x===0?(ax<-.5?-1:ax>.5?1:0):(L.x<0?(ax<-.3?-1:0):(ax>.3?1:0));   // hysteresis → flicks register as taps
     L.y=L.y===0?(ay<-.5?-1:ay>.5?1:0):(L.y<0?(ay<-.3?-1:0):(ay>.3?1:0));
     cur.l|=b(14)||L.x<0;cur.r|=b(15)||L.x>0;cur.u|=b(12)||L.y<0;cur.d|=b(13)||L.y>0;{const rx=gp.axes[2]||0,q=L.rx||0,nq=q===0?(rx<-.6?-1:rx>.6?1:0):(q<0?(rx<-.3?-1:0):(rx>.3?1:0));if(nq&&nq!==q)In.padDash=nq;L.rx=nq;}
-    cur.sq|=b(2);cur.tr|=b(3);cur.x|=b(0);cur.o|=b(1);cur.st|=b(9);cur.se|=b(8);
+    cur.sq|=b(2);cur.tr|=b(3);cur.x|=b(0);cur.o|=b(1);cur.st|=b(9);cur.se|=b(8);cur.tp|=b(17);
     cur.b|=b(6)||!!(gp.buttons[6]&&gp.buttons[6].value>.3);   // L2 = block
     cur.r1|=b(5);cur.l1|=b(4);cur.r2|=b(7)||!!(gp.buttons[7]&&gp.buttons[7].value>.3);}   // R1 / R2 = Shiki Genkai
   setPadStatus(any?'on':'none');
   const p=Pad.prev,edge=k=>cur[k]&&!p[k];
-  if(edge('sq'))In.padAtk++;if(edge('o'))In.padHvy++;if(edge('tr'))In.padTri++;if(edge('x'))In.padJmp++;if(edge('r1'))chordPress('p','R1','L1',()=>In.sk1++);if(edge('l1')){chordPress('p','L1','R1',null);In.padBoost=1;}if(edge('r2'))In.sk2++;
+  if(edge('tp'))In.tag=(In.tag|0)+1;if(edge('sq'))In.padAtk++;if(edge('o'))In.padHvy++;if(edge('tr'))In.padTri++;if(edge('x'))In.padJmp++;if(edge('r1'))chordPress('p','R1','L1',()=>In.sk1++);if(edge('l1')){chordPress('p','L1','R1',null);In.padBoost=1;}if(edge('r2'))In.sk2++;
   if(edge('u'))menuEvent('up');if(edge('d'))menuEvent('down');if(edge('l'))menuEvent('left');if(edge('r'))menuEvent('right');
   if(edge('x')||edge('sq'))menuEvent('ok');if(edge('o'))menuEvent('cancel');if(edge('st'))menuEvent('pause');
   if(edge('x')||edge('sq')||edge('st'))Snd.unlock();
@@ -4897,7 +4956,7 @@ Lobby.f[0].opp=Lobby.f[1];Lobby.f[1].opp=Lobby.f[0];Lobby.f[2].opp=Lobby.f[0];Lo
 const Sel={x:[34,97,160,223,286,349,412,475,538],f:[new Fighter(DEFS.akito,34,1),new Fighter(DEFS.kaito,97,1),new Fighter(DEFS.itsuki,160,1),new Fighter(DEFS.ikato,223,1),new Fighter(DEFS.kamo,286,-1),new Fighter(DEFS.sunny,349,-1),new Fighter(DEFS.anzai,412,-1),new Fighter(DEFS.hase,475,-1),new Fighter(DEFS.daichi,538,-1)],demo:[0,0,0,0,0,0,0,0,0],stage:0,p1:null,ids:['akito','kaito','itsuki','ikato','kamo','sunny','anzai','hase','daichi']};
 Sel.f.forEach(f=>f.preview=true);Sel.ids.push('umbra');Sel.x.push(601);Sel.f.push(Object.assign(new Fighter(DEFS.umbra,601,-1),{preview:true}));Sel.demo.push(0);Sel.ids.push('flakur');Sel.x.push(664);Sel.f.push(Object.assign(new Fighter(DEFS.flakur,664,-1),{preview:true}));Sel.demo.push(0);Sel.ids.push('tiger');Sel.x.push(727);Sel.f.push(Object.assign(new Fighter(DEFS.tiger,727,-1),{preview:true}));Sel.demo.push(0);Sel.ids.push('zalo');Sel.x.push(790);Sel.f.push(Object.assign(new Fighter(DEFS.zalo,790,-1),{preview:true}));Sel.demo.push(0);
 /* CHARACTER SELECT: portraits in a grid (5 a row, room for many more), the two picks big at the sides */
-const SHIN_TYPE={zalo:'Emission',tiger:'Vitalization',flakur:'Manipulation',umbra:'Transmutation',akito:'Catalyzation',kaito:'Catalyzation',itsuki:'Vitalization',ikato:'Transmutation',kamo:'Jin',sunny:'Vitalization',anzai:'Manipulation',hase:'Materialization',daichi:'Manipulation'},SHIN_TYPE_COL={Emission:'#8ad0ff',Catalyzation:'#ffd040',Vitalization:'#6dff8a',Transmutation:'#c98aff',Jin:'#ff3a4a',Manipulation:'#5ef6ff',Materialization:'#ff9a3a'};
+const SHIN_TYPE={zalo:'Emission',tiger:'Vitalization',flakur:'Manipulation',umbra:'Transmutation',akito:'Catalyzation',kaito:'Materialization',itsuki:'Vitalization',ikato:'Transmutation',kamo:'Jin',sunny:'Vitalization',anzai:'Manipulation',hase:'Reinforcement',daichi:'Manipulation'},SHIN_TYPE_COL={Emission:'#8ad0ff',Catalyzation:'#ffd040',Vitalization:'#6dff8a',Transmutation:'#c98aff',Jin:'#ff3a4a',Manipulation:'#5ef6ff',Materialization:'#ff9a3a',Reinforcement:'#e8e8f0'};
 const SHIKI_NAME={zalo:'Electromagnetism',tiger:'Escalation',flakur:'Fire',umbra:'Shadow',akito:'Polarity',kaito:'Acceleration',itsuki:'Amplification',ikato:'Morphism',kamo:'Corruption',sunny:'Twin Suns',anzai:'Smoke',hase:'Impact',daichi:'Stone'};
 const SEL_INFO={zalo:['MAGNETISM · METAL','#dfe4ec','#9aa4b4'],tiger:['MMA · ESCALATION','#ff9a3a','#e0502a'],flakur:['FIRE · BLUE FLAME','#ffc870','#ff8a2a'],umbra:['SHADOW · NIGHT','#e8e8f2','#4a4a58'],akito:['BLACK·WHITE HOLE','#ecebe6','#ecebe6'],kaito:['SPEEDSTER','#f0a13a','#f0a13a'],itsuki:['RED SHIN BRAWLER','#ff4d4d','#ff4d4d'],ikato:['BODY MANIPULATION','#b39cff','#8f5bff'],
   kamo:['CORRUPTION · YOKAI','#dcaaff','#c98aff'],sunny:['TWIN SUNS · LUPUS','#f7d27a','#e8b53a'],anzai:['SMOKE','#d8d6e2','#b8b6c4'],hase:['BAT · C4','#e8dfcc','#c8322a'],daichi:['STONE · GOLEM','#e0b878','#c8903a']};   // tag · name colour · frame colour
@@ -4996,26 +5055,26 @@ setTimeout(()=>{if(!Prof.name&&Game.mode==='lobby'&&!(typeof RG_SV!=='undefined'
    ===================================================================== */
 const PACTS={
   // ---- universal: starters
-  glass:{k:'硝',n:'GLASS BODY',pro:'+12% DAMAGE',con:'−20% MAX HP',fx:{out:1.12,hp:.8},un:'start'},
-  iron:{k:'鉄',n:'IRON SKIN',pro:'+15% MAX HP',con:'−10% SPEED',fx:{hp:1.15,spd:.9},un:'start'},
-  swift:{k:'疾',n:'SWIFT STEP',pro:'DASH READY 30% SOONER',con:'−10% DAMAGE',fx:{dashCD:.7,out:.9},un:'start'},
+  glass:{k:'硝',n:'GLASS BODY',pro:'+20% DAMAGE',con:'−15% MAX HP',fx:{out:1.2,hp:.85},un:'start'},
+  iron:{k:'鉄',n:'IRON SKIN',pro:'+25% MAX HP',con:'−6% SPEED',fx:{hp:1.25,spd:.94},un:'start'},
+  swift:{k:'疾',n:'SWIFT STEP',pro:'DASH 40% SOONER · BRIEFLY UNTOUCHABLE',con:'−6% DAMAGE',fx:{dashCD:.6,dashInv:6,out:.94},un:'start'},
   hoard:{k:'蓄',n:'SHIN HOARD',pro:'+25% SHIN GAIN',con:'BLOCKING COSTS SHIN',fx:{shinGain:1.25,hoard:1},un:'start'},
   // ---- universal: unlocked by account level or a feat
-  heavy:{k:'重',n:'HEAVY HAND',pro:'HEAVY ○ +20% DAMAGE',con:'LIGHT □ −15% DAMAGE',fx:{heavy:{h:1.2,j:.85}},un:{acct:10}},
-  chain:{k:'連',n:'CHAIN SOUL',pro:'5TH HIT ON +15% DAMAGE',con:'FIRST HIT −20%',fx:{chain:1},un:{acct:20}},
-  phantom:{k:'影',n:'PHANTOM',pro:'DASH: 0.2 S UNTOUCHABLE',con:'EVERY DASH COSTS SHIN',fx:{phantom:1},un:{ach:'untouchable',t:'WIN WITHOUT BEING HIT'}},
-  wrath:{k:'怒',n:'WRATH',pro:'LESS HP = MORE DAMAGE (+30%)',con:'+10% DAMAGE TAKEN',fx:{wrath:.3,inn:1.1},un:{acct:40}},
-  blood:{k:'血',n:'BLOOD PACT',pro:'HITS HEAL 8% OF DAMAGE',con:'−15% MAX HP',fx:{blood:.08,hp:.85},un:{acct:60}},
-  sealed:{k:'封',n:'SEALED POWER',pro:'NORMAL ATTACKS +20%',con:'NO ULTRA',fx:{norm:1.2,noUlt:1},un:{ach:'chainbreaker',t:'10 WINS IN A ROW'}},
+  heavy:{k:'重',n:'HEAVY HAND',pro:'HEAVY ○ +30% DAMAGE',con:'LIGHT □ −8% DAMAGE',fx:{heavy:{h:1.3,j:.92}},un:{acct:10}},
+  chain:{k:'連',n:'CHAIN SOUL',pro:'4TH HIT ON +25% DAMAGE',con:'FIRST HIT −10%',fx:{chain:1},un:{acct:20}},
+  phantom:{k:'影',n:'PHANTOM',pro:'DASH: 0.2 S UNTOUCHABLE',con:'EVERY DASH COSTS A LITTLE SHIN',fx:{phantom:1},un:{ach:'untouchable',t:'WIN WITHOUT BEING HIT'}},
+  wrath:{k:'怒',n:'WRATH',pro:'LESS HP = MORE DAMAGE (UP TO +45%)',con:'+8% DAMAGE TAKEN',fx:{wrath:.45,inn:1.08},un:{acct:40}},
+  blood:{k:'血',n:'BLOOD PACT',pro:'HITS HEAL 15% OF DAMAGE',con:'−10% MAX HP',fx:{blood:.15,hp:.9},un:{acct:60}},
+  sealed:{k:'封',n:'SEALED POWER',pro:'NORMAL ATTACKS +35%',con:'NO ULTRA',fx:{norm:1.35,noUlt:1},un:{ach:'chainbreaker',t:'10 WINS IN A ROW'}},
   last:{k:'衛',n:'LAST GUARD',pro:'SURVIVE ONE KILLING HIT',con:'−1 SHIN BAR',fx:{last:1,shinMax:-1},un:{acct:80}},
-  counter:{k:'反',n:'COUNTER SOUL',pro:'PARRY GIVES +1 SHIN',con:'BLOCKED HITS HURT +50%',fx:{counter:1},un:{acct:100}},
+  counter:{k:'反',n:'COUNTER SOUL',pro:'PARRY GIVES +1 SHIN',con:'BLOCKED HITS HURT +25%',fx:{counter:1},un:{acct:100}},
   // ---- character pacts (one per loadout, Lv 30 / 50 / 80)
   ak1:{ch:'akito',lv:30,k:'界',n:'EVENT HORIZON',pro:'SHIKI GENKAI +20%',con:'NORMAL ATTACKS −10%',fx:{spec:1.2,norm:.9}},
   ak2:{ch:'akito',lv:50,k:'白',n:'WHITE SILENCE',pro:'START WITH 2 SHIN BARS',con:'−10% MAX HP',fx:{startShin:2,hp:.9}},
   ak3:{ch:'akito',lv:80,k:'点',n:'SINGULARITY',pro:'ULTRA +35%',con:'−20% SHIN GAIN',fx:{ult:1.35,shinGain:.8}},
   ka1:{ch:'kaito',lv:30,k:'速',n:'OVERDRIVE',pro:'+12% SPEED',con:'−12% MAX HP',fx:{spd:1.12,hp:.88}},
   ka2:{ch:'kaito',lv:50,k:'残',n:'AFTERIMAGE',pro:'DASH: SHORT UNTOUCHABLE',con:'DASH READY 35% LATER',fx:{dashInv:10,dashCD:1.35}},
-  ka3:{ch:'kaito',lv:80,k:'星',n:'SPEED STAR',pro:'5TH HIT ON +15% DAMAGE',con:'BLOCKED HITS HURT +30%',fx:{chain:1,blockIn:1.3}},
+  ka3:{ch:'kaito',lv:80,k:'星',n:'SPEED STAR',pro:'4TH HIT ON +25% DAMAGE',con:'BLOCKED HITS HURT +30%',fx:{chain:1,blockIn:1.3}},
   it1:{ch:'itsuki',lv:30,k:'紅',n:'RED RAGE',pro:'UNDER 50% HP: +18% DAMAGE',con:'ABOVE 50%: +10% TAKEN',fx:{lowHp:{thr:.5,out:1.18},highIn:{thr:.5,inn:1.1}}},
   it2:{ch:'itsuki',lv:50,k:'拳',n:'IRON KNUCKLES',pro:'HEAVY ○ +25% DAMAGE',con:'−8% SPEED',fx:{heavy:{h:1.25,j:1},spd:.92}},
   it3:{ch:'itsuki',lv:80,k:'滾',n:'BOILING SHIN',pro:'+30% SHIN GAIN',con:'+10% DAMAGE TAKEN',fx:{shinGain:1.3,inn:1.1}},
@@ -5096,11 +5155,11 @@ function pactArm(f,L){if(!L&&!(f.opp&&f.opp.def.pkL))return;   // a fighter with
       const C=PK_CTX,spec=C?C.spec:!Game.ult;   // normal attacks come through applyHit; everything else a fighter deals is a Shiki Genkai
       if(pa){m*=pa.out;if(Game.ult)m*=pa.ult;else if(spec)m*=pa.spec;else m*=pa.norm;
         if(pa.heavy&&!spec&&C){const b=C.btn;if(b==='h')m*=pa.heavy.h;else if(b==='j')m*=pa.heavy.j;}
-        if(pa.chain){const r=this.hitRun|0;if(r<=1)m*=.8;else if(r>=5)m*=1.15;}
+        if(pa.chain){const r=this.hitRun|0;if(r<=1)m*=.9;else if(r>=4)m*=1.25;}
         if(pa.wrath)m*=1+pa.wrath*(1-Math.max(0,A.hp)/A.S.hp);
         if(pa.lowHp&&A.hp/A.S.hp<pa.lowHp.thr)m*=pa.lowHp.out;}
       if(pv){m*=pv.inn;if(pv.highIn&&hp/this.S.hp>pv.highIn.thr)m*=pv.highIn.inn;
-        if(this.state==='block'||this.state==='blockstun'){m*=pv.blockIn;if(pv.counter)m*=1.5;}}
+        if(this.state==='block'||this.state==='blockstun'){m*=pv.blockIn;if(pv.counter)m*=1.25;}}
       dmg=Math.max(dmg>=1?1:0,Math.round(dmg*m));v=hp-dmg;
       if(pa&&A&&A.hp>0){const ls=pa.blood+(spec&&!Game.ult?pa.bloodSpec:0);if(ls>0)A.hp=Math.min(A.S.hp,A.hp+Math.round(dmg*ls));}
       if(pv&&pv.last&&!pv.used&&v<=0&&hp>1){v=1;pv.used=true;if(typeof setTag==='function')setTag(this,'LAST GUARD','#ffd040');Snd.play('super');}}
@@ -5108,7 +5167,7 @@ function pactArm(f,L){if(!L&&!(f.opp&&f.opp.def.pkL))return;   // a fighter with
 function pactTick(f){const F=f.pk;if(!F||f.state==='ko')return;const s=f.state,enter=s!==F.pst;
   if(enter){
     if(s==='blockstun'&&F.hoard)f.shin=Math.max(0,f.shin-.25);
-    if(s==='dash'){if(F.phantom){f.dashInv=Math.max(f.dashInv|0,12);f.shin=Math.max(0,f.shin-.1*f.def.shin.max);}if(F.dashInv)f.dashInv=Math.max(f.dashInv|0,F.dashInv);}
+    if(s==='dash'){if(F.phantom){f.dashInv=Math.max(f.dashInv|0,12);f.shin=Math.max(0,f.shin-.05*f.def.shin.max);}if(F.dashInv)f.dashInv=Math.max(f.dashInv|0,F.dashInv);}
     if(s==='parry'&&(F.counter||F.parryShin))f.shin=Math.min(f.def.shin.max,f.shin+1);
     if(s==='special'&&F.specHp&&f.hp>2){f._raw=true;f.hp=Math.max(1,f.hp-Math.round(f.S.hp*F.specHp));f._raw=false;}}
   if(F.regen&&f.hp>0&&f.hp<f.S.hp&&Game.sub==='play'){F.rAcc=(F.rAcc||0)+f.S.hp*F.regen/60;if(F.rAcc>=1){const n=Math.floor(F.rAcc);F.rAcc-=n;f.hp=Math.min(f.S.hp,f.hp+n);}}
@@ -5155,7 +5214,11 @@ function vssSprite(id,L,flip){const c=document.createElement('canvas');c.width=S
 function vssAnim(){if(!VSS.open||!VSS.el)return;for(const c of VSS.el.querySelectorAll('canvas.vs-fig')){const f=c._f;if(!f)continue;f.t=(f.t||0)+1;try{f.animate();}catch(e){}paintFighter(f);const g=c.getContext('2d');g.clearRect(0,0,SW,SH);g.drawImage(f.spr.c,0,0);}}
 function vssRows(){const A=VSS.A,rows=[];for(let i=0;i<A.L.p.length;i++)rows.push({t:'p',i});if(VSS.ph==='pick'){rows.push({t:'k'});if(statSteps(A.id))for(const k of STAT_KEYS)rows.push({t:'s',k});}return rows;}
 function vssSide(S,left,hidden){const d=document.createElement('div');const L=S.L,rows=left?vssRows():[];
-  let h='<div class="vs-name" style="color:'+selAcc(S.id,true)+'">'+DEFS[S.id].name+'</div><div class="vs-figbox"></div>';
+  const acc=selAcc(S.id,true),ty=(typeof SHIN_TYPE!=='undefined'&&SHIN_TYPE[S.id])||'',tc=(ty&&SHIN_TYPE_COL[ty])||'#c8c4d4',R0=DEFS[S.id].ratings,hp=Math.round(1000*((R0.health+((L.st&&L.st.health)|0)))-1500);
+  d.style.setProperty('--acc',acc);
+  let h='<div class="vs-glow"></div><div class="vs-badge">'+(left?'YOU':(S.who==='CPU'?'CPU':S.who))+'</div>'+
+    '<div class="vs-name" style="color:'+acc+'">'+DEFS[S.id].name+'</div>'+
+    '<div class="vs-meta">'+(ty?'<span style="color:'+tc+'">◆ '+ty.toUpperCase()+'</span>':'')+'<span>'+hp+' HP</span></div><div class="vs-figbox"></div>';
   h+='<div class="vs-card"><canvas width="150" height="40"></canvas><div class="vs-cn"><b>'+S.who+'</b><i>'+S.title+'</i><em>LV '+S.lv+'</em></div></div>';
   h+='<div class="vs-pk">';
   L.p.forEach((k,i)=>{const P=k&&PACTS[k],on=left&&VSS.row===i&&VSS.ph!=='go';
@@ -5174,6 +5237,7 @@ function vssBar(id,k,v,on,r){const b=DEFS[id].ratings[k],n=b+v;let p='';
   for(let q=0;q<RATING_MAX;q++)p+='<i class="'+(q<Math.min(b,n)?'on':q<n?'add':q<b?'cut':'')+'"></i>';
   return'<div class="vs-sr bars'+(on?' on':'')+'"'+(r>=0?' data-r="'+r+'"':'')+'><b>'+STAT_LAB[k]+'</b><span class="pips">'+p+'</span><em class="'+(v>0?'up':v<0?'dn':'')+'">'+(v>0?'+'+v:v<0?v:'')+'</em>'+(on?'<u>◂ ▸</u>':'')+'</div>';}
 function vssDraw(){const el=vssBox(),q=id=>el.querySelector('#'+id);
+  {let mu=el.querySelector('#vs-mu');if(!mu){mu=document.createElement('div');mu.id='vs-mu';el.appendChild(mu);}mu.innerHTML=VSS.A&&VSS.B?'<b style="color:'+selAcc(VSS.A.id,true)+'">'+DEFS[VSS.A.id].name+'</b><i>VS</i><b style="color:'+selAcc(VSS.B.id,true)+'">'+DEFS[VSS.B.id].name+'</b>':'';}   // who fights whom, said once, plainly
   q('vs-h').textContent=VSS.only?'YOUR TOWER LOADOUT':VSS.ph==='pick'?'CHOOSE YOUR PACTS':VSS.ph==='reveal'?'REVEAL · SWITCH YOUR PACTS':'FIGHT';
   const L=q('vs-l'),R=q('vs-r');L.textContent='';R.textContent='';L.appendChild(vssSide(VSS.A,true,false));R.appendChild(vssSide(VSS.B,false,VSS.ph==='pick'));
   q('vs-t').textContent=VSS.ph==='reveal'?Math.ceil(VSS.tm/10)+'':'';q('vs-t').classList.toggle('hot',VSS.ph==='reveal'&&VSS.tm<=30);
@@ -6147,9 +6211,9 @@ function vis(fn){const s=SEEDED;SEEDED=false;try{fn();}finally{SEEDED=s;}}      
 const NET_ALPH='ACDEFHJKMNPRTWXY3479',NET_CODE=/^[A-Z0-9]{4}$/;   // no look-alikes (B/8, S/5, Z/2, O/0, I/1, U/V, G/6) in new codes
 const codeKey=c=>String(c||'').toUpperCase().replace(/8/g,'B').replace(/5/g,'S').replace(/2/g,'Z').replace(/0/g,'O').replace(/1/g,'I').replace(/6/g,'G').replace(/V/g,'U');
 const NB=['l','r','u','d','b','uPress','attackPress','heavyPress','triPress','s1','s2','s1h','s2h','ult'],NBJ=1<<16,NPRESS=['uPress','attackPress','heavyPress','triPress','s1','s2','ult'];
-const NMASK=(1<<5)|(1<<6)|(1<<7)|(1<<8)|(1<<9)|(1<<10)|(1<<13)|(1<<14)|(1<<15);   // one-shot presses: never repeated
-function nEnc(o){let v=0;for(let i=0;i<NB.length;i++)if(o[NB[i]])v|=1<<i;if(o.dash<0)v|=1<<14;else if(o.dash>0)v|=1<<15;if(o.jh)v+=NBJ;return v;}
-function nDec(v){const o={};for(let i=0;i<NB.length;i++)o[NB[i]]=(v>>i)&1;o.dash=v&(1<<14)?-1:v&(1<<15)?1:0;o.jh=v>=NBJ?1:0;return o;}
+const NMASK=(1<<5)|(1<<6)|(1<<7)|(1<<8)|(1<<9)|(1<<10)|(1<<13)|(1<<14)|(1<<15)|(1<<17);   // one-shot presses: never repeated
+function nEnc(o){let v=0;for(let i=0;i<NB.length;i++)if(o[NB[i]])v|=1<<i;if(o.dash<0)v|=1<<14;else if(o.dash>0)v|=1<<15;if(o.jh)v+=NBJ;if(o.tg)v|=1<<17;return v;}
+function nDec(v){const o={};for(let i=0;i<NB.length;i++)o[NB[i]]=(v>>i)&1;o.dash=v&(1<<14)?-1:v&(1<<15)?1:0;o.jh=(v>>16)&1;o.tg=(v>>17)&1;return o;}
 function netAcc(i,inp){const a=Net.acc[i];if(a){for(const k of NPRESS)if(a[k])inp[k]=1;if(!inp.dash&&a.dash)inp.dash=a.dash;}Net.acc[i]=inp;}   // presses wait through hitstop, like offline
 function netTake(i){if(Net.st!=='fight')return NEUTRAL;const a=Net.acc[i];if(!a)return NEUTRAL;const o=Object.assign({},a);for(const k of NPRESS)o[k]=0;o.dash=0;Net.acc[i]=o;return a;}
 
@@ -6700,6 +6764,10 @@ const Ult={
     if(U.kind==='hyakki'&&U.sea>0){drawSea(g,U.sea,U.t,U.o.hidden?null:U.o.x,U.maw||0,U.mawX);if(U.biters&&!U.o.hidden)drawBiters(g,U.o,U.t,U.biters,U.sea*.55);}
     if(U.meltV)drawMelt(g,U.o,U.meltV.k,U.meltV.m,U.meltV.wr,U.t);
     if(U.crip)drawCripple(g,U.crip.x,U.t,U.crip.dir);
+    if(U.meat){const M=U.meat,fl=M.flat?1:0,w=fl?17:10,h=fl?3:7,x=M.x,y=M.y+(fl?1:0);   // the heap of meat, then a stain
+      g.fillStyle=IKP.out;g.beginPath();g.ellipse(Math.round(x),Math.round(y-h*.4),w+1,h+1,0,0,6.3);g.fill();g.fillStyle='#8e1a24';g.beginPath();g.ellipse(Math.round(x),Math.round(y-h*.4),w,h,0,0,6.3);g.fill();
+      g.fillStyle='#c0405a';for(let i=0;i<7;i++){const a=i*2.3+U.t*(fl?0:.05);pxR(g,x+Math.cos(a)*w*.6,y-h*.4+Math.sin(a)*h*.5);}g.fillStyle='#e8d8c0';for(let i=0;i<(fl?5:3);i++)pxR(g,x+((i*7)%9)-4,y-h*.5+(i%2));   // bone shards
+      if(!fl){g.fillStyle='#5a0808';discP(g,x-3,y-h,1.6);discP(g,x+4,y-h*.6,1.4);}}
     g.save();
     for(const q of U.parts){g.globalAlpha=Math.min(1,q.life/8);g.fillStyle=q.c;g.fillRect(Math.round(q.x),Math.round(q.y),q.s||1,q.s||1);}
     g.globalCompositeOperation='lighter';
@@ -6990,6 +7058,7 @@ const ULT={
       return;}
     const c=t-U.cT;
     if(c<=24){sp.pose=c<8?P.reach:P.kneel;U.cam={x:(f.x+o.x)/2,y:FLOOR-44,z:1.8};return;}
+    if(c===25)U.cT-=36;   // a shorter awakening: straight to the throat
     if(c<=110){                                              // AWAKENING: violet Shin, the arena warps
       const k=(c-24)/86;sp.pose=k<.45?P.kneel:P.spread;U.dark=.35+k*.5;U.tint='rgba(26,0,44,';U.lines=.3+k*.7;
       Arena.set('purple',30);f.awakeGlow=.4+k*.6;
@@ -7002,32 +7071,38 @@ const ULT={
       if(c===80){f.awake=true;Game.flash=.9;Game.hitstop=10;Snd.play('boom');Snd.play('ultra');FX.add({type:'shock',x:f.x,y:f.y-44,life:40,max:900});FX.add({type:'beams',x:f.x,y:f.y-44,life:34,len:600,n:22,seed:9,col:'#c98aff'});
         for(let q=0;q<3;q++)FX.add({type:'impact',x:f.x,y:f.y-44,life:22+q*8,col:q?V:'#ffffff',seed:q});}
       return;}
-    if(c===111){                                             // he is behind them; they are pulled up like a puppet
-      o.state='hit';o.grounded=true;o.y=FLOOR;o.poseOv=OP.hurt;o.neckBent=-.9;f.x=clamp(o.x-o.facing*18,WALL_L,WALL_R);f.facing=o.facing;
-      sp.pose=P.touch;Object.assign(f.disp,P.touch);FX.add({type:'impact',x:f.x,y:f.y-44,life:14,col:V,seed:4});Snd.play('dash');U.lethal=o.hp<=FINAL+1;return;}
-    const MT=c-111,MEND=U.lethal?130:70;
-    if(MT<=MEND){                                            // the touch: writhing, then melting
-      sp.pose=P.touch;f.awakeGlow=.7+.3*Math.sin(t*.4);const k=MT/130;
-      o.hidden=true;U.meltV={k,m:Math.max(0,(k-.3)/.7),wr:2+k*9};U.cam={x:(f.x+o.x)/2,y:FLOOR-40+k*20,z:2.2};U.dark=.8;
-      if(MT%18===0){Snd.play('flesh');ultTick(U,U.lethal?0:40);bleed(o.x,FLOOR-10-rnd(0,40)*(1-k),6,Math.random()<.5?1:-1);}
-      if(MT%26===0)Snd.play('crack');Game.shake=.6+k*2;
-      if(MT%4===0)U.parts.push({x:f.x+f.facing*14+rnd(-4,4),y:o.y-54+rnd(-4,4),vx:0,vy:-rnd(.3,1),life:16,c:V});
+    /* NECK CRUSH: he grabs them by the throat, lifts them off the floor, crushes them into a heap of meat — drops it and stamps it flat */
+    const LIFT=Object.assign({},P.reach,{aF0:162,aF1:4,t:-8,h:-6,rx:0,lF0:22,lF1:-18,lB0:-24,lB1:-8}),
+          RAISE=Object.assign({},P.stance,{lF0:72,lF1:-78,t:-8,aF0:30,aB0:-30}),STOMP=Object.assign({},P.stance,{lF0:24,lF1:-4,t:10,h:6,aF0:20,aB0:-40});
+    const hold=(sq)=>{const hp=handW(f,'handF');if(!o.hidden&&o.lastJ){const hd=jW(o,o.lastJ.head);U.noff=o.y-(hd.y+o.lastJ.d.hr+3);}const off=U.noff||80;o.x=clamp(hp.x+d*4,WALL_L,WALL_R);o.y=Math.min(FLOOR,hp.y+off*(1-(sq||0)*.82));o.vx=0;o.vy=0;o.grounded=false;};   // the throat sits in his fist
+    if(c===111){o.state='hit';o.hidden=false;o.poseOv=OP.hurtAir;o.neckBent=-.6;f.facing=o.x>f.x?1:-1;f.x=clamp(o.x-f.facing*26,WALL_L,WALL_R);
+      sp.pose=P.reach;Object.assign(f.disp,P.reach);Snd.play('heavy');Game.hitstop=8;FX.add({type:'impact',x:o.x,y:o.y-60,life:14,col:V,seed:4});U.lethal=o.hp<=FINAL+1;return;}
+    const MT=c-111,d2=f.facing;
+    if(MT<=50){const q=Math.min(1,MT/16);sp.pose=q<1?P.reach:LIFT;hold();   // up off the floor, kicking
+      o.poseOv=Object.assign({},(MT>>3)%2?OP.hurt:OP.hurt2,{lF0:8+Math.sin(MT*.7)*14,lF1:-10-Math.abs(Math.sin(MT*.5))*20,lB0:-6+Math.cos(MT*.6)*12,lB1:-14,rot:0});o.neckBent=-.6-.3*Math.sin(MT*.5);f.awakeGlow=.6+.4*Math.sin(t*.4);U.cam={x:(f.x+o.x)/2,y:o.y-50,z:2.1};U.dark=Math.min(.8,U.dark+.02);
+      if(MT%12===0){ultTick(U,U.lethal?0:40);Snd.play(MT%24?'crack':'flesh');Game.shake=3;}
+      if(MT%3===0){const hp=handW(f,'handF');U.parts.push({x:hp.x+rnd(-3,3),y:hp.y+rnd(-3,3),vx:rnd(-.6,.6),vy:-rnd(.3,1.2),life:14,c:Math.random()<.3?'#ffffff':V});}
       return;}
-    if(!U.lethal){                                           // they survive: the body snaps back into shape and is thrown away
-      if(!U.done){U.done=true;o.hidden=false;U.meltV=null;o.neckBent=0;o.poseOv=null;Game.impact={t:6,x:o.x,y:o.y-44,col:V};Snd.play('boom');FX.add({type:'shock',x:o.x,y:o.y-44,life:30,max:600});
-        ultFinal(U,FINAL);U.cam={x:U.mx,y:H/2,z:1};}
-      U.dark*=.9;if(c>=MEND+111+50){f.awake=false;f.awakeGlow=0;ultEnd(U);}return;}
-    const CT=MT-MEND;                                         // lethal: a crippled thing crawls away from him…
-    if(CT===1){U.meltV=null;U.crip={x:o.x,dir:o.x>=f.x?1:-1};bleed(o.x,FLOOR-4,20,1);bleed(o.x,FLOOR-4,20,-1);}
-    if(CT<=100){const C=U.crip;C.x=clamp(C.x+C.dir*.45,WALL_L,WALL_R);if(CT%6===0)FX.add({type:'drop',life:120,parts:[{x:C.x-C.dir*6,y:FLOOR-1,vx:0,vy:0,s:2,c:'#8e1010'}]});
-      if(CT%30===0)Snd.play('flesh');sp.pose=Object.assign({},P.stance);if(Math.abs(C.x-f.x)>30){f.x+=C.dir*.35;}    // he follows, slowly
-      U.cam={x:(f.x+C.x)/2,y:FLOOR-40,z:2};f.awakeGlow=.6+.4*Math.sin(t*.3);return;}
-    if(CT===101){const C=U.crip;U.crip=null;                   // …and bursts in blood
-      for(let q=0;q<3;q++)bleed(C.x,FLOOR-6,40,q%2?1:-1);FX.add({type:'drop',life:110,parts:Array.from({length:40},()=>{const a=Math.random()*6.283,v=rnd(1,6);return{x:C.x,y:FLOOR-6,vx:Math.cos(a)*v,vy:-Math.abs(Math.sin(a)*v)-1,s:Math.random()<.5?2:3,c:['#8e1010','#5a0808','#c02020'][(Math.random()*3)|0]};})});
-      for(let n=0;n<90;n++){const a=Math.random()*6.283,s=rnd(1,6);U.parts.push({x:C.x,y:FLOOR-8,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.5,life:(18+rnd(0,26))|0,c:['#c02020','#8e1010','#b04dff'][n%3],s:Math.random()<.4?2:1});}
-      U.red=.7;Game.shake=8;Game.hitstop=14;Snd.play('burst');Snd.play('boom');
-      ultFinal(U,FINAL);o.hidden=true;o.gone=true;o.vx=0;o.vy=0;o.x=C.x;U.cam={x:(f.x+C.x)/2,y:FLOOR-50,z:1.6};return;}
-    U.dark*=.94;sp.pose=P.stance;if(CT>=150){f.awake=false;f.awakeGlow=0;ultEnd(U);}
+    if(MT<=104){const k=(MT-50)/54;sp.pose=LIFT;hold(Math.min(.92,k*1.1));o.y+=Math.sin(MT*.9)*1.2;   // the body caves in on itself — a heap of meat in his fist
+      o.hidden=true;U.meltV={k:.3+k*.7,m:Math.min(.92,k*1.1),wr:3+k*8};U.cam={x:(f.x+o.x)/2,y:o.y-30,z:2.3};
+      if(MT%8===0){Snd.play('flesh');bleed(o.x+rnd(-6,6),o.y-rnd(4,30)*(1-k),8,Math.random()<.5?1:-1);Game.shake=2+k*3;}if(MT%18===0)Snd.play('crack');
+      return;}
+    if(MT===105){U.meltV=null;U.meat={x:o.x,y:o.y-6,vy:0,flat:0};sp.pose=P.stance;Snd.play('swing');}   // he lets go
+    const M=U.meat;
+    if(M&&MT<=170){if(M.y<FLOOR-3){M.vy+=.7;M.y=Math.min(FLOOR-3,M.y+M.vy);if(M.y>=FLOOR-3){Snd.play('flesh');Snd.play('thud');bleed(M.x,FLOOR-3,16,1);bleed(M.x,FLOOR-3,16,-1);Game.shake=4;}}
+      U.cam={x:(f.x+M.x)/2,y:FLOOR-40,z:2};
+      if(MT>=122&&MT<138){sp.pose=RAISE;f.x+=(M.x-d2*16-f.x)*.2;}
+      if(MT===138){sp.pose=STOMP;Object.assign(f.disp,STOMP);M.flat=1;Game.hitstop=16;Game.shake=10;Game.flash=.35;U.red=.6;Snd.play('crack');Snd.play('boom');   // STOMP
+        FX.add({type:'shock',x:M.x,y:FLOOR-2,life:30,max:600});FX.add({type:'impact',x:M.x,y:FLOOR-6,life:22,col:V,seed:7});FX.dust(M.x,FLOOR,18);
+        FX.add({type:'crack',x:M.x,y:FLOOR-1,life:160,lines:Array.from({length:10},()=>{const a=Math.PI+rnd(.1,Math.PI-.1),l=rnd(14,46);return[Math.cos(a)*l,Math.sin(a)*l*.25];})});
+        FX.add({type:'drop',life:130,parts:Array.from({length:46},()=>{const a=Math.random()*6.283,v=rnd(1,6);return{x:M.x,y:FLOOR-5,vx:Math.cos(a)*v,vy:-Math.abs(Math.sin(a)*v)-1,s:Math.random()<.5?2:3,c:['#8e1010','#5a0808','#c02020'][(Math.random()*3)|0]};})});
+        for(let q=0;q<3;q++)bleed(M.x,FLOOR-4,30,q%2?1:-1);
+        if(U.lethal){ultFinal(U,FINAL);o.hidden=true;o.gone=true;o.x=M.x;}}
+      if(MT>138&&MT<150)sp.pose=STOMP;else if(MT>=150)sp.pose=P.stance;
+      if(!U.lethal&&MT===160){U.meat=null;o.hidden=false;o.neckBent=0;o.poseOv=null;o.y=FLOOR;o.grounded=true;o.x=M.x;Game.impact={t:6,x:o.x,y:o.y-30,col:V};Snd.play('mutate');   // the body pulls itself back together
+        ultFinal(U,FINAL);o.state='down';o.st=0;}
+      return;}
+    U.dark*=.92;sp.pose=P.stance;if(MT>=200){U.meat=null;f.awake=false;f.awakeGlow=0;ultEnd(U);}
   }
 ,
   /* KAMO — HYAKKI YAKO: a golden temple rises on a pillar in the middle of the arena with Kamo on top,
@@ -7133,7 +7208,7 @@ function lockVic(o,f,keepFrozen){
   o.facing=f.x<o.x?-1:1;
 }
 function lockHit(att,vic,dmg,o={}){                      // a locked blow: can't KO — the finisher does that
-  if(vic.state==='ko')return false;
+  if(vic.state==='ko'||(vic.phaseT>0&&vic.def.id==='umbra'))return false;   // JP: Umbra's Shadow Form — nothing touches him
   const d=Math.min(Math.max(0,vic.hp-1),Math.round(dmg*att.mods.dmg*skLv(att)));
   vic.hp-=d;vic.chipHold=40;vic.flash=2;att.gainShin(d,false);BloodFloor.stain(vic.x,d);vic.combo=(vic.combo||0)+1;vic.hurtVar=(vic.hurtVar||0)^1;
   const ci=Game.f.indexOf(att),c=Game.combo[ci];if(c)Game.combo[ci]={n:(c.t>0?c.n:0)+1,t:100,dmg:(c.t>0?c.dmg:0)+d};
@@ -7345,14 +7420,14 @@ Object.assign(HazK,{
       if(h.ph==='die'){if(h.t-h.d0>=14)h.dead=true;return;}
       if(h.t>=h.life||f.state==='ko'){h.ph='die';h.d0=h.t;bleed(h.x,FLOOR-6,14,h.dir);Snd.play('flesh');return;}
       const dx=o.x-h.x;h.dir=dx>=0?1:-1;if(h.cd>0)h.cd--;
-      if(h.atk>0){h.atk--;h.x+=h.dir*1.6;if(h.atk===5&&Math.abs(o.x-h.x)<30&&!o.isInvuln()&&o.state!=='ko')hazardHit(f,o,{dmg:16,stun:16,stop:4,cx:h.x+h.dir*10,cy:o.y-26,col:'#c98aff',kbx:h.dir*1.4});return;}
-      if(Math.abs(dx)<24&&h.cd<=0){h.atk=10;h.cd=46;if(Math.random()<.5)Snd.play('chomp');return;}
-      if(Math.abs(dx)>18)h.x+=h.dir*(.9+Math.sin(h.t*.3)*.5);h.x=clamp(h.x,WALL_L,WALL_R);
+      if(h.atk>0){h.atk--;h.x+=h.dir*2.6;h.hop=Math.sin((10-h.atk)/10*Math.PI)*12;if(h.atk===5&&Math.abs(o.x-h.x)<34&&!o.isInvuln()&&o.state!=='ko'){const cy=o.y-rnd(24,50);if(hazardHit(f,o,{dmg:[26,34,44][(h.lv||1)-1],stun:22,stop:6,cx:h.x+h.dir*10,cy,col:'#c98aff',kbx:h.dir*1.8})){bleed(h.x+h.dir*10,cy,8,h.dir);Snd.play('flesh');}}return;}h.hop=0;/* they leap at you and tear */
+      if(Math.abs(dx)<34&&h.cd<=0){h.atk=10;h.cd=30;if(Math.random()<.5)Snd.play('chomp');return;}
+      if(Math.abs(dx)>18)h.x+=h.dir*(1.6+Math.sin(h.t*.3)*.6);h.x=clamp(h.x,WALL_L,WALL_R);
       if(h.t%9===0)FX.add({type:'drop',life:40,parts:[{x:h.x-h.dir*4,y:FLOOR-2,vx:0,vy:0,s:1,c:'#8e1010'}]});},
     draw(g,h){
       if(h.ph==='fly'){g.fillStyle=IKP.out;discP(g,h.x,h.y,3.4);g.fillStyle=IKP.meat;discP(g,h.x,h.y,2.5);g.fillStyle=IKP.base;pxR(g,h.x-1,h.y-1);return;}
       const s=h.ph==='grow'?Math.max(.2,(h.t-h.g0)/18):h.ph==='die'?Math.max(0,1-(h.t-h.d0)/14):1;
-      ikMinionDraw(g,h.x,FLOOR,s*1.6,h.t+(h.atk>0?h.atk*3:0),h.dir,h.ph);}}
+      ikMinionDraw(g,h.x,FLOOR-(h.hop||0),s*2.1,h.t+(h.atk>0?h.atk*3:0),h.dir,h.ph);}}
 });
 CharFX.ikato={
   active(f,m){if(f.shinLv<2)return;const p=limbPt(m.J,m.def.hit.limbs[0]),x=f.x+p.x*f.facing,y=f.y+p.y;for(let i=0;i<f.shinLv;i++)FX.add({type:'mote',x:x+rnd(-4,4),y:y+rnd(-4,4),vy:-rnd(.3,1),life:10,c:i%2?'#e0b0ff':'#b04dff'});},
@@ -7389,14 +7464,19 @@ HazK.ikLimb={step(h){const f=h.owner;if(f.move!==h.m||f.state!=='attack')h.dead=
    ===================================================================== */
 let CUR_F=null;
 const KMC={d:C('#2a1238'),m:C('#4a1e66'),g:C('#b86bff'),e:C('#ffd66b'),t:C('#f4eee6'),k:C('#0c0612')};
+function kmT(){const f=CUR_F;return f?(f.t||Game.frame||0):(Game.frame||0);}
+function kmPulse(i,sp){return Math.sin(kmT()*(sp||.11)+i*1.9);}   // the corruption breathes: each crack glows in its own rhythm
 function kmLv(){const f=CUR_F;return !f?1:f.shinMax?4:Math.min(f.shinLv||1,3);}
 /* the half of his face turned away is gone: dark purple scales, stacked yellow eyes, a jagged grin torn across the cheek. It spreads with the Shin level.
    pixel art in head space: columns k=-4..5 (back→face), rows j=-3..6 (brow→chin) */
 const KM_FACE=['...DDG....','..DKEYG...','DDDMDMG...','DDDKEYG...','DKDMDMDG..','DDKTKTKTK.','DDKKTKTKT.','DDMDMDGG..','DDDMDG....','DDDDG.....'];
 const KM_FACE_LV=[[],[[-2,-1,'E'],[-2,4,'G'],[-1,5,'G']],[[-3,1,'E'],[2,-2,'D'],[3,-3,'G'],[2,1,'M'],[3,1,'D'],[4,1,'G'],[-1,-1,'G']],[[-1,-3,'E'],[2,5,'G'],[-3,5,'E']]];
-function kmFace(tf,L){const l=kmLv(),o0=tf(0,0),o1=tf(1,0),ca=o1.x-o0.x,sa=o1.y-o0.y,cx=o0.x+OX,cy=o0.y+OY,lay=R.lay;
+function kmFace(tf,L){const l=Math.min(4,kmLv()+1),o0=tf(0,0),o1=tf(1,0),ca=o1.x-o0.x,sa=o1.y-o0.y,cx=o0.x+OX,cy=o0.y+OY,lay=R.lay;
   const art=KM_FACE.map(r=>r.split(''));for(let i=1;i<l;i++)for(const[k,j,c]of KM_FACE_LV[i])art[j+3][k+4]=c;
-  const pal={D:KMC.d,M:KMC.m,G:KMC.g,K:KMC.k,E:KMC.e,Y:C('#fff6c8'),T:KMC.t},glow=l>=3?C('#d9a0ff'):KMC.g;
+  {const T=kmT(),c=T%200;const open=c>150&&c<186?(c<156||c>180?1:2):0;   // now and then the demon half opens its mouth
+    if(open===2){art[5]='DDKTTTTTK.'.split('');art[6]='DDKKKKKKK.'.split('');art[7]='DDMTTTTGG.'.split('');}
+    else if(open===1){art[6]='DDKKKKKKT.'.split('');}}
+  const pal={D:KMC.d,M:KMC.m,G:KMC.g,K:KMC.k,E:KMC.e,Y:C('#fff6c8'),T:KMC.t},glow=kmPulse(0,.09)>.2?C('#d9a0ff'):KMC.g;
   for(let y=Math.max(0,Math.floor(cy-9));y<=Math.min(SH-1,cy+9);y++)for(let x=Math.max(0,Math.floor(cx-9));x<=Math.min(SW-1,cx+9);x++){
     const i=y*SW+x,v=lay[i];if(!v||v===L.hairC||v===L.hairHiC)continue;
     const dx=x+.5-cx,dy=y+.5-cy,k=Math.floor(dx*ca+dy*sa),j=Math.round(-dx*sa+dy*ca+.4);
@@ -7407,17 +7487,46 @@ function kmTorso(J,o){const at=J.at,to=J.d.to,l=kmLv();                      // 
   for(let k=0;k<=5;k++){const p=lp(nk0,nk1,k/5),n={x:Math.cos(J.t),y:Math.sin(J.t)};
     for(let s=-2;s<=(l>=3?1:0);s++)px1({x:p.x+n.x*s,y:p.y+n.y*s},(k+s)&1?KMC.d:(k===2&&s===-1?KMC.g:KMC.m));}
   const cells=[[to-3,-3],[to-4,-2],[to-3,-1],[to-5,-3],[to-4,0],[to-6,-1],[to-5,1],[to-7,-2],[to-6,2],[to-8,0],[to-7,3],[to-9,-1],[to-8,4],[to-10,1],[to-11,-2],[to-9,5]];
-  const n=[7,10,13,16][l-1];for(let i=0;i<n;i++){const[u,v]=cells[i];px1(at(u,v),i%2?KMC.m:KMC.d);if(i%3===2)px1(at(u,v+.9),KMC.g);}
+  const n=[7,10,13,16][l-1],tk=(kmT()>>3);for(let i=0;i<n;i++){const[u,v]=cells[i];px1(at(u,v),(i+tk)%2?KMC.m:KMC.d);if((i+tk)%3===2)px1(at(u,v+.9),kmPulse(i)>.4?C('#d9a0ff'):KMC.g);}
   const V=[[to-4,-3,to-10,-1],[to-5,1,to-11,4],[to-10,-1,to-15,-3],[to-11,4,to-17,2],[to-15,-3,to-21,0],[to-17,2,to-23,-1]];   // glowing cracks
-  const m=[2,3,4,6][l-1];for(let i=0;i<m;i++){const v=V[i];ln(at(v[0],v[1]),at(v[2],v[3]),i<2||l>=3?KMC.g:KMC.m);}
+  const m=[2,3,4,6][l-1];for(let i=0;i<m;i++){const v=V[i],p=kmPulse(i),g=.55+.45*Math.max(0,Math.sin(kmT()*.05+i*1.3));ln(at(v[0],v[1]),at(v[0]+(v[2]-v[0])*g,v[1]+(v[3]-v[1])*g),p>.5?C('#d9a0ff'):p>-.3?KMC.g:KMC.m);}   // the cracks pulse and creep
   if(l>=4){px1(at(to-8,2),C('#e3b8ff'));px1(at(to-13,-2),C('#e3b8ff'));}}
+/* a light black coat hanging open off his shoulders (cut like Zeylo's, in his own black) */
+const KM_COATP={coat:tone('#1a1820','#0c0b10','#231f2c'),coat2:tone('#121117','#08070b','#262230'),edge:C('#4a3e5e'),line:C('#060508')};
+function kmCoat(J,f,o){R.soft=true;   /* soft layer: no outline drawn inside his body — the coat melts into the torso */
+  const P=KM_COATP,l=Math.min(4,kmLv()+1),at=J.at,Wa=o.waist,T=kmT();
+  let CS;try{CS=coatSkirtOne(J,o,f,P.coat,P.coat2,P.edge,P.line,true,.9);}catch(e){return;}const{hem}=CS;
+  {const top=[];for(let i=0;i<=8;i++){const v=-Wa-.8+(Wa*2+1.4)*i/8;top.push(at(7.2+((i*5)%3)*1.3+(i%2?1.2:0),v));}   // the cloth climbs up the body in ragged tongues — no straight edge anywhere
+   poly(top.concat([at(1.2,Wa+1.4),at(1.2,-Wa-1.8)]),P.coat.b);}
+  for(let i=0;i<5;i++){const u=1.6+i*1.1,v=-Wa+((i*7)%10)/10*(Wa*2);px1(at(u,v),(i+(T>>3))%2?KMC.d:KMC.m);}               // scales in the wrap
+  const V=C('#4a1e7a'),G=KMC.g,B=C('#d9a0ff');
+  for(let i=1;i<hem.length-1;i+=2){const h=hem[i];px1({x:h.x,y:h.y-1},kmPulse(i,.07)>.6?G:V);}                              // the torn ends smoulder
+  [[3,.1],[7,.45],[11,.8]].forEach(([j,q],i)=>{const h=hem[j],top=lp(at(1.4,-Wa-1),at(1.4,Wa+1),q),g=.45+.55*Math.max(0,Math.sin(T*.04+i*2.1));   // veins crawl up from the hem toward the body and pull back
+    let p={x:h.x,y:h.y-1};const e=lp(p,top,g);const pk=((T*.12+i*2)%7);for(let s2=1;s2<=6;s2++){const q2=lp({x:h.x,y:h.y-1},e,s2/6),z={x:q2.x+(s2%2?1.6:-1.6)*Math.sin(s2+i),y:q2.y};ln(p,z,s2<4?V:C('#5e28a0'));if(Math.abs(s2-pk)<.6)px1(z,B);else if(Math.abs(s2-pk)<1.6)px1(z,G);p=z;}   /* a pulse of light travels up each vein */
+    if(g>.85)ln(p,at(9+i*2,(q-.5)*Wa*1.4),V);});                                                                              // …and when they reach it, they run on into the chest
+}
+/* the coat over his body: its back half and a ragged lapel, so the skirt grows out of it — no seam at the waist */
+function kmCoatTop(J,o){const at=J.at,to=J.d.to,W=o.chest,Wa=o.waist,P=KM_COATP,G=C('#a24dff');
+  poly([at(to-.4,-W+.4),at(to-.6,-1),at(2,-1),at(2,-Wa+.2)],P.coat.b);ln(at(to-.6,-W+.6),at(2.2,-Wa+.4),P.coat.h);       // back half of the coat, inside his outline
+  poly([at(to-.8,W-.8),at(to-1.6,W-2.2),at(2,Wa-1.8),at(2,Wa-.4)],P.coat.b);ln(at(to-.8,W-.8),at(2,Wa-.4),P.edge);          // the open front edge
+  ln(at(to-1.4,W-2.4),at(1.5,Wa-.6),P.line);
+  for(const u of[to*.3,to*.55,to*.8])ln(at(u,-W*.85),at(u+1.5,-1.4),P.coat2.s);                                               // folds
+  ln(at(to*.7,-W*.6),at(to*.35,-W*.4),G);px1(at(to*.5,-W*.7),C('#e3b8ff'));}                                                  // a crack of corruption across the back
+/* the aura: he hovers a hand's width off the floor, and the floor under him cracks and comes apart */
+function kmAuraTick(f){const idle=(f.state==='idle'||f.state==='walk')&&f.grounded&&!f.hidden&&!f.dcClip&&!Game.ult;
+  const hurt=f.state==='ko'||f.stun>0||f.dcClip||f.hidden||f.gone,tgt=hurt?0:-(8+2*Math.sin((f.preview?Game.frame:f.t)*.07));   // he floats like Zeylo: a hand's width of air, a slow bob
+  f.kmHov=(f.kmHov||0)+(tgt-(f.kmHov||0))*.18;if(!f.dcClip)f.dcOffY=Math.abs(f.kmHov)<.3?0:f.kmHov;
+  if(f.state!=='ko'&&!f.hidden&&!LowFx.on&&!f.preview){
+    if(f.t%7===0)FX.add({type:'drop',life:40,parts:[{x:f.x+rnd(-14,14),y:FLOOR-1,vx:rnd(-.3,.3),vy:-rnd(.6,1.6),s:Math.random()<.4?2:1,c:Math.random()<.5?'#2a2632':'#4a4258'}]});   // grit lifting off the floor
+    if(f.t%5===0)FX.add({type:'mote',x:f.x+rnd(-12,12),y:FLOOR-rnd(2,30),vy:-rnd(.3,.9),life:24,c:Math.random()<.6?'#a24dff':'#e3b8ff'});
+    if(f.t%70===0)FX.add({type:'crack',x:f.x+rnd(-6,6),y:FLOOR-1,life:110,lines:Array.from({length:5},()=>{const a=Math.PI+rnd(.2,Math.PI-.2),l=rnd(6,18);return[Math.cos(a)*l,Math.sin(a)*l*.25];})});}}
 /* arms: forearms and hands are scaly black corruption with a net of purple cracks; it climbs the upper arm with every level */
-function kmArm(a,T,o){const l=kmLv(),W=T.wrap,up=[0,.35,.7,1][l-1];
+function kmArm(a,T,o){const l=Math.min(4,kmLv()+1),W=T.wrap,up=[0,.35,.7,1][l-1];
   const net=(A,B,r,n)=>{const d={x:B.x-A.x,y:B.y-A.y},L=Math.hypot(d.x,d.y)||1,nn={x:-d.y/L,y:d.x/L};
-    for(let k=0;k<n;k++){const p=lp(A,B,(k+.5)/n),s=(k%2?1:-1)*r*.45;px1({x:p.x+nn.x*s,y:p.y+nn.y*s},k%3===1?KMC.m:KMC.g);
+    const tk=kmT()>>2;for(let k=0;k<n;k++){const p=lp(A,B,(k+.5)/n),s=(k%2?1:-1)*r*.45;px1({x:p.x+nn.x*s,y:p.y+nn.y*s},(k+tk)%3===1?KMC.m:(k+tk)%5===0?C('#d9a0ff'):KMC.g);
       if(l>=2&&k%2)px1({x:p.x-nn.x*s*.2,y:p.y-nn.y*s*.2},KMC.m);}};
   if(up>0){const s=lp(a.m,a.r,up);cap(s,a.m,o.upper[1]+.15,o.upper[1]+.25,W);net(s,a.m,o.upper[1],Math.round(5*up));}
-  cap(lp(a.m,a.e,-.05),a.e,o.fore[0]+.3,o.fore[1]+.35,W);net(a.m,a.e,o.fore[0],6);
+  cap(lp(a.m,a.e,-.05),a.e,o.fore[0]+.3,o.fore[1]+.35,W);net(a.m,a.e,o.fore[0],9);
   dot(a.f,o.fist+.2,W);                                                              // clawed hand
   const d={x:a.f.x-a.e.x,y:a.f.y-a.e.y},L=Math.hypot(d.x,d.y)||1,cl=C('#d8c6ee');
   px1({x:a.f.x+d.x/L*(o.fist+.6),y:a.f.y+d.y/L*(o.fist+.6)},cl);px1({x:a.f.x+d.x/L*(o.fist+.4)-d.y/L*1.6,y:a.f.y+d.y/L*(o.fist+.4)+d.x/L*1.6},cl);
@@ -7504,6 +7613,7 @@ Object.assign(DRAW,{
   smoke(g,e){const t=e.age/e.life,x=e.x+(e.vx||0)*e.age*(1-t*.5),y=e.y-(e.drift==null?.3:e.drift)*e.age,r=e.r0+(e.r1-e.r0)*Math.sqrt(t);   // a soft grey puff that rises and thins out
     g.globalAlpha=(e.thin?.32:.5)*(1-t)*(t<.1?t*10:1);g.fillStyle=t<.3?'#a8a6b4':t<.7?'#8a8896':'#6e6c7a';discP(g,x,y,r);if(r>4){g.globalAlpha*=.6;g.fillStyle='#c4c2ce';discP(g,x-r*.25,y-r*.25,r*.45);}g.globalAlpha=1;},
   sunboom(g,e){const t=e.age/e.life,R=e.R*(.3+.9*Math.sqrt(t)),c=SN_COL[e.kind]||SN_COL.red;g.save();g.globalCompositeOperation='lighter';   // a fireball swelling and burning out
+    {const gr=g.createRadialGradient(e.x,e.y,0,e.x,e.y,R*2.4);gr.addColorStop(0,c[1]);gr.addColorStop(.35,c[2]);gr.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=(1-t)*.55;g.fillStyle=gr;g.fillRect(e.x-R*2.4,e.y-R*2.4,R*4.8,R*4.8);}
     g.globalAlpha=(1-t)*.5;g.fillStyle=c[3];discP(g,e.x,e.y,R*1.15);g.globalAlpha=(1-t)*.75;g.fillStyle=c[2];discP(g,e.x,e.y,R);
     g.globalAlpha=Math.max(0,1-t*1.6);g.fillStyle=c[1];discP(g,e.x,e.y-R*.1,R*.7);g.globalAlpha=Math.max(0,1-t*2.4);g.fillStyle=c[0];discP(g,e.x,e.y-R*.15,R*.42);g.restore();},
   nkcut(g,e){const t=e.age/e.life,ca=Math.cos(e.a),sa=Math.sin(e.a),L=e.scar?e.len:e.len*(t<.12?t/.12:1);g.save();
@@ -7778,7 +7888,10 @@ function snMane(J,f,o){const c=J.head,a=J.ha,ca=Math.cos(a),sa=Math.sin(a),tf=(x
   const B=[['#c0501a','#7a2a10','#e07a34'],['#d0581a','#86300f','#ec8a3a'],['#e0661c','#963810','#f49a44'],['#f07a20','#a84414','#ffb050']][li],   // orange, hotter every level
         T=[['#f0a040','#c06a24','#ffc870'],['#f4ac44','#c87428','#ffcc78'],['#f8b848','#d07e2a','#ffd070'],['#ffc048','#e0862a','#ffd878']][li];     // the ends burn golden
   const base=tone(B[0],B[1],B[2]),tip=tone(T[0],T[1],T[2]),L=[0,3,5,7][li];
-  SN_TIPS.forEach(([x,y,r],i)=>{const q=tf(x+Math.sin(t+i)*.5,y+Math.cos(t*.8+i)*.4);dot(q,r,tip);
+  const spike=(x,y,r,len,col)=>{let dx=x+7,dy=y;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;const ax=x+dx*len,ay=y+dy*len,px=-dy,py=dx;   // a jagged point, aimed away from the middle of the mane
+    for(let k=-r;k<=r;k+=.5)ln(tf(x+px*k-dx*r*.6,y+py*k-dy*r*.6),tf(ax,ay),col);};
+  SN_TIPS.forEach(([x,y,r],i)=>{if(x>2)return;spike(x,y,r*1.0,r*(x>-5?1.3:2.1)+(i%3)*.6,C(B[0]));});                               // the mane's outline breaks into spikes
+  SN_TIPS.forEach(([x,y,r],i)=>{const q=tf(x+Math.sin(t+i)*.5,y+Math.cos(t*.8+i)*.4);if(x<=2)spike(x+Math.sin(t+i)*.5,y,r*.7,r*(x>-5?1.1:1.8)+(i%2)*.6,C(T[0]));else dot(q,r,tip);
     if(L>0&&y<10){const sw=Math.sin(t*2.6+i*2.3),len=L*(.55+.45*Math.abs(Math.sin(t*1.9+i*1.3))),e=tf(x+sw*1.6-1,y-r-len);   // flames flicker up off the ends
       const tc=C(i%2?'#ff7a2a':'#ff9a30'),hc=C(T[0]);ln(q,e,tc);ln(tf(x+.8,y-r*.5),tf(x+sw*1.2-.4,y-r-len*.6),hc);}});
   SN_MANE.forEach(([x,y,r],i)=>dot(tf(x+Math.sin(t+i*1.7)*.4,y),r,base));                            // the heavy body of the mane
@@ -7788,20 +7901,25 @@ function snMane(J,f,o){const c=J.head,a=J.ha,ca=Math.cos(a),sa=Math.sin(a),tf=(x
 function snIsCpu(f){return Game.mode==='fight'&&!Game.online&&(f===Game.f[1]||(Game.watch&&f===Game.f[0]));}
 const SN_COL={red:['#fff4d0','#ffb040','#ff4a10','#9a1808'],yellow:['#ffffff','#fff080','#ffc020','#e0640c'],twin:['#ffffff','#ffd060','#ff6a14','#a01c08']};
 function drawSun(g,x,y,r,kind,t){if(r<=.5)return;const c=SN_COL[kind]||SN_COL.red;
-  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.22;g.fillStyle=c[2];discP(g,x,y,r*2);g.globalAlpha=.3;discP(g,x,y,r*1.45);
+  g.save();g.globalCompositeOperation='lighter';
+  {const gr=g.createRadialGradient(x,y,r*.4,x,y,r*3.2);gr.addColorStop(0,c[1]);gr.addColorStop(.25,c[2]);gr.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=.42;g.fillStyle=gr;g.fillRect(x-r*3.2,y-r*3.2,r*6.4,r*6.4);}   // the heat it throws off
+  g.globalAlpha=.55;g.fillStyle=c[2];const nt=Math.max(6,Math.round(r*.7));for(let i=0;i<nt;i++){const a=i/nt*6.283-t*.05+Math.sin(t*.11+i)*.3,L=r*(1.35+.55*Math.abs(Math.sin(t*.21+i*1.7)));   // flame tongues licking off it
+    for(let k=-1;k<=1;k++){const b=a+k*.09;lineP(g,x+Math.cos(b)*r*.7,y+Math.sin(b)*r*.7,x+Math.cos(a)*L,y+Math.sin(a)*L);}}
+  g.globalAlpha=.22;g.fillStyle=c[2];discP(g,x,y,r*2);g.globalAlpha=.3;discP(g,x,y,r*1.45);
   g.globalAlpha=.8;g.fillStyle=c[1];const n=Math.max(8,Math.round(r*1.4));for(let i=0;i<n;i++){const a=i/n*6.283+t*.03,L=r*(1.15+.35*Math.abs(Math.sin(t*.3+i*2.1)));lineP(g,x+Math.cos(a)*r*.8,y+Math.sin(a)*r*.8,x+Math.cos(a)*L,y+Math.sin(a)*L);}   // corona
   g.restore();
   g.fillStyle=c[3];discP(g,x,y,r);g.fillStyle=c[2];discP(g,x-r*.08,y-r*.08,r*.86);g.fillStyle=c[1];discP(g,x-r*.15,y-r*.15,r*.6);g.fillStyle=c[0];discP(g,x-r*.2,y-r*.22,r*.3);
   if(r>6){g.fillStyle=c[3];for(let i=0;i<Math.round(r*.8);i++){const a=i*2.4+t*.05,d=r*(.35+.55*((i*37)%10)/10);pxR(g,x+Math.cos(a)*d,y+Math.sin(a)*d);}}}   // the churning surface
 function snBoom(x,y,R,kind,small){FX.add({type:'sunboom',x,y,R,kind,life:small?12:22+Math.round(R*.3)});
   const n=Math.round(small?R*.8:R*1.4);FX.add({type:'drop',life:small?30:60,parts:Array.from({length:n},()=>{const a=rnd(0,6.283),v=rnd(1,small?2.4:4+R*.05);return{x:x+rnd(-2,2),y:y+rnd(-2,2),vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.4,s:Math.random()<.3?2:1,c:Math.random()<.4?'#fff0c0':Math.random()<.5?'#ffc04a':'#ff9a3a'};})});
-  if(!small){FX.add({type:'ring',x,y,r0:4,r1:R*1.5,life:14,col:'#ffe0a0',a:.9});FX.add({type:'ring',x,y,r0:R*.4,r1:R*1.2,life:18,col:'#ff6a1a',a:.7});Snd.play('boom');Game.flash=Math.max(Game.flash,.2+R*.004);
+  if(!small){for(let i=0;i<6+R*.2;i++)FX.add({type:'smoke',x:x+rnd(-R*.5,R*.5),y:y+rnd(-R*.5,R*.3),vx:rnd(-1,1),vy:-rnd(.4,1.4),r0:3,r1:R*.35+rnd(0,8),life:50+rnd(0,30),drift:.3});   // black smoke rolls up off the blast
+    FX.add({type:'shock',x,y,life:18,max:R*4});FX.add({type:'ring',x,y,r0:4,r1:R*1.5,life:14,col:'#ffe0a0',a:.9});FX.add({type:'ring',x,y,r0:R*.4,r1:R*1.2,life:18,col:'#ff6a1a',a:.7});Snd.play('boom');Game.flash=Math.max(Game.flash,.2+R*.004);
     if(y>FLOOR-R)BloodFloor.dot(x,FLOOR+1.5,R*.8,Math.max(1,R*.16),'#1c1008',.45);}                  // the floor is scorched
   else Snd.play('fire');
   for(let i=0;i<(small?2:6);i++)FX.add({type:'mote',x:x+rnd(-R*.6,R*.6),y:y+rnd(-R*.6,R*.6),vy:-rnd(.3,1),life:30,c:'#3a302c'});}   // smoke
-function burnOn(o,src,frames,lv){if(!o||o.state==='ko')return;const b=o.burn;o.burn={t:Math.max(b?b.t:0,frames),lv:Math.max(b?b.lv:1,lv||1),src};}
+function burnOn(o,src,frames,lv){if(!o||o.state==='ko')return;if(src&&src.def&&src.def.id==='sunny')frames=Math.round(frames*1.35);const b=o.burn;o.burn={t:Math.max(b?b.t:0,frames),lv:Math.max(b?b.lv:1,lv||1),src};}
 function burnStep(f){const b=f.burn;
-  if(b){b.t--;if(Game.frame%15===0&&f.hp>1){const d=Math.min(f.hp-1,[3,5,8][b.lv-1]);f.hp-=d;f.chipHold=30;f.char=Math.min(1,(f.char||0)+.01*b.lv);
+  if(b){b.t--;if(Game.frame%15===0&&f.hp>1){const d=Math.min(f.hp-1,(b.src&&b.src.def&&b.src.def.id==='sunny'?[7,12,19]:[3,5,8])[b.lv-1]);/* Sunny's fire bites hard */f.hp-=d;f.chipHold=30;f.char=Math.min(1,(f.char||0)+.01*b.lv);
       if(Math.random()<.4)wound(f,b.src||f.opp,f.x+rnd(-8,8),f.y-rnd(10,76),60,{special:true,col:'#ff7a2a'});}
     for(let i=0;i<1+b.lv;i++)FX.add({type:'mote',x:f.x+rnd(-11,11),y:f.y-rnd(4,84),vy:-rnd(.8,2),life:rnd(8,16)|0,c:Math.random()<.3?'#fff0c0':Math.random()<.5?'#ffc04a':'#ff7a2a'});
     if(Game.frame%3===0)FX.add({type:'mote',x:f.x+rnd(-8,8),y:f.y-rnd(40,90),vy:-rnd(.3,.8),life:26,c:'#2e2622'});
@@ -7950,25 +8068,33 @@ function azCig(f){if(f.hidden||f.noCig||f.state==='ko'||f.skeleton)return;const 
 HazK.azFist={step(h){const f=h.owner;if(f.move!==h.m||f.state!=='attack')h.dead=true;},draw(){},
   drawOver(g,h){const f=h.owner,o=f.opp,m=h.m;if(f.move!==m||!f.lastJ)return;const d=f.facing,ph=f.phase(),hand=handW(f,'handF');
     const ax=f.x+d*24,ay=f.y-54,bx=o.x+d*18,by=o.y-50;                                                                      // in front of him · behind them
-    if(ph===0&&m.t%3===0){azPuff(ax,ay,1,0);azPuff(bx,by,1,0);}
+    const H=m.def.hit,dx=Math.abs(o.x-f.x),reach=o.state!=='ko'&&!o.hidden&&(!H.minR||dx>=H.minR-18)&&(!H.maxR||dx<=H.maxR)&&Math.abs(o.y-f.y)<60&&(o.x-f.x)*d>0;   // JP: the fist only comes out behind them when it can really land
+    if(ph===0&&m.t%3===0){azPuff(ax,ay,1,0);if(reach)azPuff(bx,by,1,0);}
     const k=ph===0?Math.min(1,m.t/Math.max(1,m.su)):ph===1?1:Math.max(0,1-(m.t-m.su-m.ac)/m.re);
-    azCloudBlob(g,ax,ay,10+6*k,h.t);azCloudBlob(g,bx,by,10+6*k,h.t+9);
-    if(ph>=1&&k>.1){const fx=bx-d*(4+10*k),fy=by+(m.def.azY||0);g.fillStyle='#0a0a0c';for(let w=-3;w<=3;w++)lineP(g,bx,by+w,fx,fy+w*.6);   // a fist out of the smoke, from behind
+    azCloudBlob(g,ax,ay,10+6*k,h.t);if(reach)azCloudBlob(g,bx,by,10+6*k,h.t+9);
+    if(reach&&ph>=1&&k>.1){const fx=bx-d*(4+10*k),fy=by+(m.def.azY||0);g.fillStyle='#0a0a0c';for(let w=-3;w<=3;w++)lineP(g,bx,by+w,fx,fy+w*.6);   // a fist out of the smoke, from behind
       const sk=f.def.look.o.T.skin;g.fillStyle=sk.s?'#c0a088':'#e8d0b8';discP(g,fx,fy,3.2);g.fillStyle='#f6e6d6';discP(g,fx-d*.8,fy-.8,1.4);}}};
 function azCloudBlob(g,x,y,r,t){g.save();g.globalAlpha=.75;for(let i=0;i<7;i++){const a=i*.9+t*.05,d=r*.45;g.fillStyle=i%2?'#5a5866':'#7a7886';discP(g,x+Math.cos(a)*d,y+Math.sin(a)*d*.7,r*.55);}
   g.globalAlpha=.9;g.fillStyle='#9a98a6';discP(g,x-r*.2,y-r*.2,r*.35);g.restore();}
 /* ↓ R1 — the smoke cloud that cuts whoever is inside it */
 HazK.azCloud={step(h){const f=h.owner,o=f.opp,L=h.lv-1;h.r=Math.min(h.R,h.r+h.R/14);
     if(h.t%3===0)FX.add({type:'smoke',x:h.x+rnd(-h.R,h.R)*.8,y:h.y+rnd(-h.R,h.R)*.45,r0:4,r1:10+h.R*.2,life:40,drift:.08});
-    const inside=o.state!=='ko'&&Math.abs(o.x-h.x)<h.r+8&&Math.abs(o.y-44-h.y)<h.r*.6+30;
+    if(h.t<0)return;
+    const inside=o.state!=='ko'&&Math.abs(o.x-h.x)<h.r+8&&Math.abs(o.y-44-h.y)<h.r*.6+30;if(inside)o.snare=Math.max(o.snare,4);/* thick smoke: walk out slowly */
     if(inside&&h.t%12===0&&h.t>8){const cx=o.x+rnd(-8,8),cy=o.y-rnd(24,70);h.cuts.push({x:cx,y:cy,a:rnd(0,3.14),t:0});
       if(hazardHit(f,o,{dmg:[8,10,12][L],stun:14,stop:2,cx,cy,col:'#9a98a6',kbx:0,kby:0,noScale:true})){Snd.play('slice');if(Math.random()<.5)bleed(cx,cy,3,Math.random()<.5?1:-1);}}
     for(const c of h.cuts)c.t++;h.cuts=h.cuts.filter(c=>c.t<10);
     if(h.t>=h.life){h.r*=.9;if(h.t>h.life+20)h.dead=true;}},
-  draw(g,h){const r=h.r;if(r<=1)return;g.save();for(let i=0;i<16;i++){const a=i*2.4+h.t*.02,d=r*(.3+.5*((i*37)%10)/10);g.globalAlpha=.35;g.fillStyle=i%3?'#4a4856':'#6a6876';discP(g,h.x+Math.cos(a)*d,h.y+Math.sin(a)*d*.55,r*.42);}g.restore();},
+  draw(g,h){const r=h.r;if(r<=1||h.t<0)return;g.save();g.globalAlpha=.5;g.fillStyle='#24222c';discP(g,h.x,h.y+r*.15,r*.7);for(let i=0;i<16;i++){const a=i*2.4+h.t*.02,d=r*(.3+.5*((i*37)%10)/10);g.globalAlpha=.35;g.fillStyle=i%3?'#4a4856':'#6a6876';discP(g,h.x+Math.cos(a)*d,h.y+Math.sin(a)*d*.55,r*.42);}g.restore();},
   drawOver(g,h){const r=h.r;g.save();g.globalAlpha=.3;for(let i=0;i<10;i++){const a=i*1.7-h.t*.03,d=r*(.2+.6*((i*53)%10)/10);g.fillStyle=i%2?'#7a7886':'#5a5866';discP(g,h.x+Math.cos(a)*d,h.y+Math.sin(a)*d*.5,r*.3);}
     g.globalAlpha=1;g.globalCompositeOperation='lighter';for(const c of h.cuts){const k=1-c.t/10,L=16*k+6,ca=Math.cos(c.a),sa=Math.sin(c.a);g.globalAlpha=k;g.fillStyle='#e8e6f0';lineP(g,c.x-ca*L,c.y-sa*L,c.x+ca*L,c.y+sa*L);g.fillStyle='#9a98a6';lineP(g,c.x-ca*L+sa,c.y-sa*L-ca,c.x+ca*L+sa,c.y+sa*L-ca);}   // grey smoke slashes
     g.restore();}};
+/* Tiger's FINAL ROUND: the chest beaten open — a raw cavity, broken ribs, blood running */
+function drawRibs(g,f){const J=f.lastJ;if(!J)return;const P=p=>jW(f,p),at=J.at,to=J.d.to,k=Math.min(1,f.ribs),B='#ece4d4',D='#1a0606';
+  const c=P(at(to*.62,1.5)),r=2.5+4*k;g.fillStyle='#2a0404';discP(g,c.x,c.y,r+.8);g.fillStyle='#5a0808';discP(g,c.x,c.y+.5,r*.8);g.fillStyle='#8e1010';discP(g,c.x-.5,c.y,r*.45);g.fillStyle='#2a0404';for(let i=0;i<5;i++){const a=i*1.26;pxR(g,c.x+Math.cos(a)*(r+1.2),c.y+Math.sin(a)*(r+1.2));}   // the hole
+  const n=Math.round(2+3*k);for(let i=0;i<n;i++){const u=to*.62+5-i*2.4,a=P(at(u,-2)),b=P(at(u-1.1,3.6*k+1)),e=P(at(u-2,(4+i%2)*k));g.fillStyle=D;lineP(g,a.x,a.y+1,b.x,b.y+1);g.fillStyle=B;lineP(g,a.x,a.y,b.x,b.y);if(i%2)lineP(g,b.x,b.y,e.x,e.y);}   // ribs, some snapped
+  if(k>.5){const s1=P(at(to*.45,0)),s2=P(at(to*.85,0));g.fillStyle=B;lineP(g,s1.x,s1.y,s2.x,s2.y);}   // the sternum shows
+  g.fillStyle='#8e1010';for(let i=0;i<4+k*6;i++){const p=P(at(to*(.3+((i*37)%60)/100),((i*53)%10)-5));pxR(g,p.x,p.y+((Game.frame>>2)+i)%5);}}
 /* the skeleton left behind by his ultimate */
 function drawSkeleton(g,f){const J=f.lastJ;if(!J)return;const P=p=>jW(f,p),B='#e8e2d4',S='#a89e8a',D='#1a1410';
   const bone=(a,b,w)=>{const A=P(a),Bp=P(b);g.fillStyle=D;for(let k=-w-1;k<=w+1;k++)lineP(g,A.x+k*.5,A.y,Bp.x+k*.5,Bp.y);g.fillStyle=B;for(let k=-w;k<=w;k++)lineP(g,A.x+k*.5,A.y,Bp.x+k*.5,Bp.y);g.fillStyle=D;discP(g,Bp.x,Bp.y,1.4);g.fillStyle=S;pxR(g,Bp.x,Bp.y);};
@@ -7982,6 +8108,38 @@ function drawSkeleton(g,f){const J=f.lastJ;if(!J)return;const P=p=>jW(f,p),B='#e
   g.fillStyle=B;g.fillRect(Math.round(h.x+d*(d>0?1:-5)),Math.round(h.y+3.6),4,2);g.fillStyle=D;for(let i=0;i<4;i+=2)pxR(g,h.x+d*(1.5+i),h.y+4);
   g.fillStyle='#8e1010';for(let i=0;i<14;i++){const u=(i*37%100)/100,p=P(at(u*to,((i*53)%10)-5));pxR(g,p.x,p.y);if(i%3===0)pxR(g,p.x,p.y+1);}g.fillStyle='#c42020';for(let i=0;i<6;i++){const p=P(J.lF.m);pxR(g,p.x+((i*7)%5)-2,p.y+i);}}
 
+/* Itsuki's three Shiki Genkai each get their own signature, so they never read alike:
+   BRAWL — white-orange speed lines and ghost fists, a barrage you can see · RUSH PUNCH / RED FIST / SHINKAI — a red blaze trailing the fist, red rings on the hit
+   HAMMER DROP — a golden streak falling out of the sky, rock and dust thrown up in a ring when he lands */
+DEFS.itsuki.tick=(function(prev){return function(f){if(prev)prev(f);const sp=f.sp;if(!sp||f.hidden||LowFx.on)return;const S=f.def.skills,d=f.facing,L=(sp.lv||1)-1;
+  if(sp.sk===S.kd){if(sp.ph!=='lunge'&&sp.t%2===0){const p=handW(f,sp.t%4?'handF':'handB');FX.add({type:'speed',x:p.x-d*6,y:p.y+rnd(-6,6),len:rnd(14,26),dir:-d,life:6,col:sp.t%6?'#ffffff':'#ff9a3a'});
+      if(sp.t%6===0)FX.add({type:'ring',x:p.x+d*8,y:p.y,r0:2,r1:10+L*4,life:8,col:'#ffb060',a:.8});}
+    if(sp.ph==='lunge'&&sp.t%2===0)FX.add({type:'speed',x:f.x-d*10,y:f.y-rnd(10,60),len:28,dir:-d,life:7,col:'#ff9a3a'});}
+  else if(sp.sk===S.l){const p=handW(f,'handF');
+    for(let i=0;i<1+L;i++)FX.add({type:'mote',x:p.x+rnd(-3,3),y:p.y+rnd(-3,3),vx:-d*rnd(.5,2),vy:-rnd(.3,1.4),life:rnd(8,14)|0,c:Math.random()<.3?'#ffe0a0':Math.random()<.6?'#ff3a2a':'#c41010'});
+    if(sp.t%2===0)FX.add({type:'speed',x:f.x-d*8,y:f.y-rnd(14,64),len:22+L*8,dir:-d,life:6,col:'#ff3a2a'});}
+  else if(sp.sk===S.ld){if(sp.ph==='leap'){if(sp.t%2===0)FX.add({type:'mote',x:f.x+rnd(-6,6),y:f.y-rnd(20,60),vy:rnd(-.2,.4),life:12,c:Math.random()<.5?'#ffd060':'#fff0c0'});}
+    else if(!sp._itLand&&f.grounded&&f.y>=FLOOR-1&&sp.t>2){sp._itLand=1;const x=f.x+d*10;FX.add({type:'shock',x,y:FLOOR-2,life:22,max:240+L*120});FX.dust(x,FLOOR,14+L*6);
+      FX.add({type:'drop',life:70,parts:Array.from({length:14+L*8},()=>({x:x+rnd(-10,10),y:FLOOR-2,vx:rnd(-4,4),vy:-rnd(2,6),s:Math.random()<.4?2:1,c:Math.random()<.5?'#6a6070':'#9a90a0'}))});
+      FX.add({type:'crack',x,y:FLOOR-1,life:140,lines:Array.from({length:7+L*2},()=>{const a=Math.PI+rnd(.1,Math.PI-.1),l=rnd(14,40+L*10);return[Math.cos(a)*l,Math.sin(a)*l*.25];})});}}};})(DEFS.itsuki.tick);
+/* Ikato's first ○: a real front kick now — knee chambered high, he leans back into it, the arms swing out for balance, the leg snaps back */
+DEFS.ikato.tick=(function(prev){return function(f){if(prev)prev(f);const m=f.move&&f.move.def;if(!m||m.id!=='heavy.1'||m._ikFix||!m.windupF)return;m._ikFix=1;
+  m.windupF=Object.assign({},m.windupF,{t:-2,h:-4,lF0:80,lF1:-122,lB0:-14,lB1:-20,aF0:40,aF1:96,aB0:-8,aB1:90});
+  m.strikeF=Object.assign({},m.strikeF,{rx:5,t:-17,h:-2,lF0:72,lF1:-8,lB0:-10,lB1:-18,aF0:28,aF1:70,aB0:-34,aB1:56,fpF:.6});
+  m.postF=Object.assign({},m.postF,{t:-6,h:-4,lF0:68,lF1:-94,lB0:-14,lB1:-16,aF0:44,aF1:96,aB0:0,aB1:100});};})(DEFS.ikato.tick);
+DEFS.kamo.tick=function(f){kmAuraTick(f);};
+DEFS.kamo.poseHook=function(f){return DEFS.zalo.poseHook(f);};   // floating: legs hang loose, toes down, the lean when he moves — the same as Zeylo
+/* Ikato hits harder: every skill +30% */
+{const S=DEFS.ikato.skills,sc=a=>Array.isArray(a)?a.map(sc):typeof a==='number'?Math.round(a*1.3):a;for(const k of['k','kd','l'])if(S[k]&&S[k].dmg)S[k].dmg=sc(S[k].dmg);}
+/* idle: when he isn't doing anything he smokes — the free hand brings the cigarette up, a slow drag, smoke out the nose */
+DEFS.anzai.poseHook=function(f){if(f.state!=='idle'||!f.grounded||f.noCig||Game.ult)return null;const P=f.def.poseF,c=(f.st+150)%200;
+  let k=0,ex=0;if(c<22)k=c/22;else if(c<58)k=1;else if(c<84){k=1-(c-58)/26;ex=1;}if(k<=0)return null;k=k*k*(3-2*k);
+  const b=Math.sin(f.t*f.S.idleRate)*f.S.idleAmp,p=Object.assign({},P.stance),T=ex?P.exhale:P.smoke;p.t+=b*1.2;p.lF1-=b*3;p.lB1-=b*2.4;p.aF0+=b*2.5;
+  for(const key of['aB0','aB1','t','h'])p[key]+=(T[key]-p[key])*k*(key==='t'||key==='h'?.5:1);
+  if(f._azIdleT!==f.t){f._azIdleT=f.t;
+    if(c>24&&c<56&&c%4===0){const q=azTip(f);FX.add({type:'mote',x:q.x,y:q.y,vy:-.3,life:8,c:'#ff7a2a'});}   // the ember glows on the drag
+    if(c===60){const m=azMouth(f);for(let i=0;i<4;i++)FX.add({type:'smoke',x:m.x+f.facing*2,y:m.y,vx:f.facing*rnd(.2,.6),r0:1,r1:6+rnd(0,5),life:46,drift:.6,thin:i>1});}}
+  return p;};
 DEFS.anzai.skills={
   /* R1 — SMOKE STEP: he dissolves into smoke, reforms behind them and blows an explosive breath of smoke into their back */
   k:{name:'SMOKE STEP',costBy:[2,3,4],ground:true,dmg:[150,210,290],R:[20,32,50],
@@ -8002,12 +8160,12 @@ DEFS.anzai.skills={
         if(sp.t>=30){f.sp=null;f.setState('idle');}}},
     ai:(me,op,adx)=>adx<200&&Math.random()<.03},
   /* ↓ R1 — SMOKE CLOUD: he pulls the cigarette out and breathes a cloud in front of him; inside it, the smoke cuts */
-  kd:{name:'SMOKE CLOUD',costBy:[2,3,4],ground:true,quick:true,R:[30,55,85],life:[200,240,280],
+  kd:{name:'SMOKE CLOUD',costBy:[2,3,4],ground:true,quick:true,R:[38,56,72],life:[280,400,540],
     start(f,lv){f.sp={sk:this,t:0,lv:Math.min(lv,3),pose:f.def.poseF.smoke,ph:'drag'};f.setState('special');f.vx=0;},
     update(f){const sp=f.sp,P=f.def.poseF,L=sp.lv-1;sp.t++;f.vx=0;
       if(sp.t<12){sp.pose=P.smoke;return;}
       sp.pose=P.exhale;if(sp.t===13){const m=azMouth(f),R=this.R[L];azPuff(m.x,m.y,6+L*4,f.facing,true);Snd.play('dash');
-        Game.haz.push({kind:'azCloud',owner:f,lv:sp.lv,x:clamp(f.x+f.facing*(R*.7+24),WALL_L,WALL_R),y:FLOOR-Math.max(46,R*.6),R,r:4,life:this.life[L],t:0,cuts:[]});}
+        for(let c=0;c<=L;c++){const off=R*.7+24+c*(R*1.35+10);Game.haz.push({kind:'azCloud',owner:f,lv:sp.lv,x:clamp(f.x+f.facing*off,WALL_L,WALL_R),y:FLOOR-Math.max(46,R*.6)-(c%2)*10,R,r:4,life:this.life[L]-c*30,t:-c*6,cuts:[]});}/* one cloud per level, rolled out one after another */}
       if(sp.t>=26){f.sp=null;f.setState('idle');}},
     ai:(me,op,adx)=>adx>40&&adx<160&&Math.random()<.02},
   /* R2 — ASHTRAY: smoke-step behind them, kick them down, sit on them, one slow drag — and he puts the cigarette out on their face */
@@ -8045,7 +8203,7 @@ DEFS.anzai.skills={
         if(sp.t>=30){o.poseOv=null;o.stun=0;o.pull=0;o.vx=0;o.vy=0;o.setState('down');o.st=0;end();}}},
     ai:(me,op,adx)=>adx<220&&Math.random()<.02},
   /* ↓ R2 — HOTBOX: a mouthful of smoke into their face. They get high, sway, start coughing — and pass out */
-  ld:{name:'HOTBOX',costBy:[2,3,4],ground:true,dmg:[110,160,230],high:[70,100,140],
+  ld:{name:'HOTBOX',costBy:[2,3,4],ground:true,dmg:[110,160,230],high:[160,210,270],
     start(f,lv){f.sp={sk:this,t:0,lv:Math.min(lv,3),pose:f.def.poseF.stance,ph:'step',k:0};f.setState('special');f.vx=0;Game.cine={f,out:0};},
     update(f){const sp=f.sp,o=f.opp,P=f.def.poseF,OP=o.def.poseF,L=sp.lv-1,H=this.high[L],D=this.dmg[L];sp.t++;
       const end=()=>{f.sp=null;f.setState('idle');};
@@ -8055,16 +8213,10 @@ DEFS.anzai.skills={
       if(sp.ph==='blow'){lockVic(o,f);sp.pose=sp.t<8?P.smoke:P.breathe;
         if(sp.t>=8&&sp.t%2===0){const m=azMouth(f);FX.add({type:'smoke',x:m.x+f.facing*4,y:m.y,vx:f.facing*rnd(1,2),r0:2,r1:7+L*2,life:30,drift:.1});}
         if(sp.t>=20){sp.ph='high';sp.t=0;setTag(o,'HIGH','#b8b6c4');}return;}
-      if(sp.ph==='high'){lockVic(o,f);o.stun=999;const q=sp.t/H;                                         // they sway, he just walks off
-        o.poseOv=(sp.t>>4)%2?OP.hurt:OP.stance;o.x=clamp(o.x+Math.sin(sp.t*.09)*.5,WALL_L,WALL_R);
-        if(sp.t%10===0)FX.add({type:'ring',x:o.x,y:o.y-92,r0:6,r1:3,life:12,col:'#9a98a6',a:.6});
-        if(sp.t%24===12)lockHit(f,o,D*.12,{col:'#9a98a6'});
-        sp.pose=P.smoke;f.facing=o.x>f.x?-1:1;f.x=clamp(f.x+f.facing*.6,WALL_L,WALL_R);f.walkPh=(f.walkPh||0)+.12;const w=f.def.walk,wp=f.walkPh;sp.pose=Object.assign({},P.smoke,{lF0:w.base+w.hip*Math.sin(wp),lF1:-(8+w.knee*Math.max(0,Math.cos(wp))),lB0:w.base+w.hip*Math.sin(wp+Math.PI),lB1:-(8+w.knee*Math.max(0,Math.cos(wp+Math.PI)))});   // turns his back and strolls off
-        if(q>.6&&sp.t%8===0){const J=o.lastJ,m=J?jW(o,J.head):{x:o.x,y:o.y-80};FX.add({type:'smoke',x:m.x-o.facing*-4,y:m.y+3,r0:1,r1:5,life:20,drift:.2,thin:true});o.poseOv=OP.hurt2;}   // coughing
-        if(sp.t>=H){sp.ph='fall';sp.t=0;o.poseOv=null;lockHit(f,o,D*.64,{col:'#9a98a6',heavy:true});setTag(o,'OUT COLD','#b8b6c4');
-          Object.assign(o,{state:'hit',st:0,stun:8,kdForce:true,vy:-1.2,vx:-o.facing*.8,grounded:false,pull:0});}
-        return;}
-      if(sp.ph==='fall'){sp.pose=P.smoke;if(sp.t>=20)end();}},
+      if(sp.ph==='high'){   // they're high: frozen on the spot for a few seconds — he is free to do whatever he wants with them
+        if(sp.t===1){o.poseOv=null;o.stun=0;o.pull=0;lockHit(f,o,D*.25,{col:'#9a98a6'});o.highT=H;o.highOwner=f;setTag(o,'HIGH','#b8b6c4');
+          const J=o.lastJ,m=J?jW(o,J.head):{x:o.x,y:o.y-80};for(let i=0;i<10+L*4;i++)FX.add({type:'smoke',x:m.x+rnd(-6,6),y:m.y+rnd(-4,4),vx:rnd(-.5,.5),r0:2,r1:8+rnd(0,6),life:40,drift:.4});}
+        sp.pose=P.exhale;if(sp.t>=10)end();return;}},
     ai:(me,op,adx)=>adx<120&&Math.random()<.025}
 };
 /* ULTRA — LAST DRAG: they charge at him, he trips them and laughs, then one long breath of smoke — and a skeleton is what is left */
@@ -8073,25 +8225,35 @@ function ultLastDrag(U){const f=U.f,o=U.o,t=U.t,P=f.def.poseF,OP=o.def.poseF,sp=
   if(t===1){ultLock(o,f);if(f.x<WALL_L+40||f.x>WALL_R-40)f.x=clamp(f.x,WALL_L+40,WALL_R-40);const side=o.x>=f.x?1:-1;o.x=clamp(f.x+side*170,WALL_L,WALL_R);if(Math.abs(o.x-f.x)<120)o.x=clamp(f.x-side*170,WALL_L,WALL_R);
     f.facing=o.x>f.x?1:-1;o.facing=-f.facing;o.y=FLOOR;o.grounded=true;U.ph='run';U.cloud=0;}
   const D=f.facing;
-  if(U.ph==='run'){sp.pose=P.smoke;o.poseOv=OP.dash;o.x-=D*4.6;o.facing=-D;if(t%4===0)FX.dust(o.x,FLOOR,2,D);U.cam={x:(f.x+o.x)/2,y:H/2,z:1.2};
-    if((o.x-f.x)*D<=36){U.ph='trip';U.t0=t;sp.pose=P.trip;Object.assign(f.disp,sp.pose);Snd.play('kick');}return;}
+  const MV=(o.def.moves&&(o.def.moves['heavy.1']||o.def.moves['ground.neutral']))||{},WU=MV.windupF||OP.dash,SK=MV.strikeF||OP.dash;
+  if(U.ph==='run'){sp.pose=P.smoke;o.poseOv=OP.dash;o.x-=D*4.8;o.facing=-D;if(t%4===0)FX.dust(o.x,FLOOR,2,D);U.cam={x:(f.x+o.x)/2,y:H/2,z:1.2};   // they charge at him
+    if((o.x-f.x)*D<=64){U.ph='swing';U.t0=t;}return;}
   const k=t-U.t0;
-  if(U.ph==='trip'){sp.pose=P.trip;const q=Math.min(1,k/14);o.poseOv=Object.assign({},OP.ko,{rot:88*q});o.x=clamp(o.x-D*(6.5*(1-q)+1),WALL_L,WALL_R);o.y=FLOOR;       // they go flying over his foot, face first
-    if(k===14){Snd.play('thud');FX.dust(o.x,FLOOR,12,-D);Game.shake=5;U.ph='laugh';U.t0=t;}return;}
-  if(U.ph==='laugh'){f.facing=o.x>f.x?1:-1;sp.pose=(k>>3)%2?P.laugh:P.exhale;if(k%16===2)setTag(f,k<20?'HA.':'HA HA.','#b8b6c4');U.cam={x:(f.x+o.x)/2,y:H/2+10,z:1.4};
-    if(k>=44){U.ph='breath';U.t0=t;U.lethal=o.hp<=FINAL+10*50;}return;}
-  if(U.ph==='breath'){f.facing=o.x>f.x?1:-1;const D=f.facing;sp.pose=P.breathe;const m=azMouth(f);if(k%2===0)FX.add({type:'smoke',x:m.x+D*6,y:m.y+4,vx:D*rnd(1.5,3),r0:3,r1:14,life:40,drift:.05});U.cloud=Math.min(1,k/20);U.cx=o.x-D*6;U.cy=FLOOR-20;
-    if(k===4){Snd.play('burst');Snd.play('dash');}
-    if(k>=22){U.ph='eat';U.t0=t;}return;}
-  if(U.ph==='eat'){sp.pose=P.smoke;U.cloud=1;o.hidden=true;U.dark=Math.min(.5,k*.02);                                         // inside the smoke, it strips them to the bone
-    if(k%8===0){ultTick(U,50);Snd.play(k%16?'flesh':'slice');bleed(U.cx+rnd(-12,12),U.cy-rnd(0,16),14,Math.random()<.5?1:-1);U.red=.25;Game.shake=3;}
-    if(k>=84){U.ph='reveal';U.t0=t;o.hidden=false;if(U.lethal)o.skeleton=true;else{for(let i=0;i<12;i++)wound(o,f,o.x+rnd(-8,8),o.y-rnd(4,40),160,{special:true});}
-      ultFinal(U,FINAL);o.vx*=.08;o.vy=-1;Snd.play('burst');}
+  if(U.ph==='swing'){sp.pose=P.smoke;o.poseOv=k<8?WU:SK;if(k<10)o.x-=D*2.4;   // they swing — and hit nothing but smoke
+    if(k===9){const ox=f.x,oy=f.y-44;f.hidden=true;Snd.play('burst');Snd.play('dash');Game.shake=6;Game.flash=.2;
+      for(let i=0;i<26;i++)FX.add({type:'smoke',x:ox+rnd(-14,14),y:oy+rnd(-30,30),vx:rnd(-3,3),vy:rnd(-1.6,1),r0:4,r1:16+rnd(0,12),life:44+rnd(0,20),drift:.15});
+      FX.add({type:'ring',x:ox,y:oy,r0:6,r1:70,life:16,col:'#c8c6d4',a:.9});
+      f.x=clamp(o.x+D*-150,WALL_L+20,WALL_R-20);if(Math.abs(f.x-o.x)<100)f.x=clamp(o.x+D*150,WALL_L+20,WALL_R-20);U.cx=o.x;U.cy=FLOOR-46;U.cloud=.25;}
+    if(k===22){f.hidden=false;f.facing=o.x>f.x?1:-1;azPuff(f.x,f.y-44,12,0,true);Snd.play('dash');}
+    if(k>=22){sp.pose=P.exhale;o.poseOv=OP.stance;}
+    if(k>=34){U.ph='grow';U.t0=t;U.lethal=o.hp<=FINAL+12*50;}return;}
+  if(U.ph==='grow'){f.facing=o.x>f.x?1:-1;sp.pose=k<20?P.smoke:P.exhale;U.cloud=Math.min(1.4,.25+k*.03);U.cx=o.x;U.cy=FLOOR-46;   // the smoke he left behind closes in around them
+    o.poseOv=(k>>3)%2?OP.hurt:OP.stance;U.cam={x:(f.x+o.x)/2,y:H/2+6,z:1.35};if(k===2)setTag(f,'...','#b8b6c4');
+    if(k>=38){U.ph='eat';U.t0=t;U.cuts=[];}return;}
+  if(U.ph==='eat'){sp.pose=P.smoke;U.cloud=1.4;U.dark=Math.min(.45,k*.015);o.poseOv=k%10<5?OP.hurt:OP.hurt2;   // inside it: cut after cut
+    if(k%6===0){ultTick(U,50);Snd.play(k%12?'flesh':'slice');const cx=o.x+rnd(-12,12),cy=o.y-rnd(14,80);U.cuts.push({x:cx,y:cy,a:rnd(0,3.14),t:0});
+      bleed(cx,cy,10,Math.random()<.5?1:-1);wound(o,f,cx,cy,160,{special:true});U.red=.22;Game.shake=3;}
+    for(const c of U.cuts)c.t++;U.cuts=U.cuts.filter(c=>c.t<10);
+    if(k>=84){U.ph='reveal';U.t0=t;ultFinal(U,FINAL);o.vx*=.08;Snd.play('burst');
+      if(U.lethal){o.poseOv=null;}else o.poseOv=null;}
     return;}
-  if(U.ph==='reveal'){U.cloud=Math.max(0,1-k/40);U.dark*=.95;sp.pose=k<30?P.smoke:P.exhale;if(k>=70)ultEnd(U);}}
-function drawLastDrag(g,U){if(!(U.cloud>0))return;const t=U.t,r=46*U.cloud;
-  for(let i=0;i<12;i++){const a=i*2.1+t*.04,dd=r*(.2+.55*((i*37)%10)/10);azCloudBlob(g,U.cx+Math.cos(a)*dd,U.cy+Math.sin(a)*dd*.5,r*.5,t+i);}
-  if(U.ph==='eat'&&t%8<3){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.4;g.fillStyle='#c42020';discP(g,U.cx+rnd(-8,8),U.cy+rnd(-8,4),r*.35);g.restore();}}
+  if(U.ph==='reveal'){U.cloud=Math.max(0,1.4-k/30);U.dark*=.95;sp.pose=k<30?P.smoke:P.exhale;U.cuts=[];
+    if(U.lethal&&k%4===0&&k<60){const p=o.x+rnd(-20,20);FX.add({type:'drop',life:90,parts:[{x:p,y:FLOOR-1,vx:0,vy:0,s:2,c:Math.random()<.5?'#8e1010':'#5a0808'}]});}   // they bleed out where they lie
+    if(k>=80)ultEnd(U);}}
+function drawLastDrag(g,U){if(!(U.cloud>0))return;const t=U.t,r=46*U.cloud,ring=U.ph==='eat'||U.ph==='grow';   // a ring of smoke around them: you see what it does to them
+  for(let i=0;i<14;i++){const a=i*(ring?.449:2.1)+t*.04,dd=ring?r*(.75+.25*((i*37)%10)/10):r*(.2+.55*((i*37)%10)/10);azCloudBlob(g,U.cx+Math.cos(a)*dd,U.cy+Math.sin(a)*dd*.8,r*(ring?.34:.5),t+i);}
+  if(U.ph==='eat'&&t%8<3){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.35;g.fillStyle='#c42020';discP(g,U.cx+rnd(-8,8),U.cy+rnd(-8,4),r*.35);g.restore();}
+  if(U.cuts&&U.cuts.length){g.save();for(const c of U.cuts){const k=1-c.t/10,L=22*k+8,ca=Math.cos(c.a),sa=Math.sin(c.a);g.globalAlpha=k;g.fillStyle='#f4f2ff';lineP(g,c.x-ca*L,c.y-sa*L,c.x+ca*L,c.y+sa*L);g.fillStyle='#c42020';lineP(g,c.x-ca*L*.6+sa,c.y-sa*L*.6-ca,c.x+ca*L*.6+sa,c.y+sa*L*.6-ca);}g.restore();}}
 ULT.lastdrag=ultLastDrag;
 /* =====================================================================
    NIGHT PARADE v2 — the nights lit the way the street is lit.
@@ -9809,6 +9971,16 @@ const STG={
     F(na,'#8a8898',wl,FT,lx-wl,1);F(na,'#4a4858',wl,FT+1,lx-wl,1);
     for(let y=FT;y<H;y++){for(let x=lx-8;x<lx;x++)F(na,((x+y)>>2)%2?'#c8a020':'#141210',x,y,1,1);for(let x=wl;x<wl+8;x++)F(na,((x-y)>>2)%2?'#c8a020':'#141210',x,y,1,1);}
     F(na,'#5a5868',lx,FT-1,2,H);F(na,'#0c0b12',lx+2,FT,4,H);F(na,'#5a5868',wl-2,FT-1,2,H);F(na,'#0c0b12',wl-6,FT,4,H);
+    /* the drop past both edges: the building's outer wall falls away into a dark shaft, the street glows far below. It has to read at a glance: here you fall */
+    for(const[x0,x1,d]of[[lx+2,BW,1],[0,wl-2,-1]]){if(x1<=x0)continue;VG(na,x0,FT,x1-x0,H-FT,[[0,'#020206'],[.55,'#06060e'],[1,'#1a1222']]);
+      const ex=d>0?x0:x1-12;VG(na,ex,FT+1,12,H-FT,[[0,'#3a3848'],[1,'#141220']]);F(na,'#6a6878',d>0?x0:x1-2,FT,2,H-FT);
+      for(let y=FT+10;y<H;y+=12)F(na,'#0e0c16',ex+3,y,6,5);   // its windows, dark
+      for(let i=0;i<40;i++){const x=r(d>0?x0+16:x0,d>0?x1:x1-16);F(na,pick(['#8a6a38','#6a5430','#3a5068','#a04838']),x,r(H-30,H-3),1,1);}}
+    for(const ex of[lx-10,wl]){F(na,'#ffd040',ex,FT-1,10,2);F(ne,'#ffd040',ex,FT-1,10,2);}   // a bright painted lip on the very edge
+    for(const[px,d]of[[lx-22,1],[wl+20,-1]]){F(na,'#7a7888',px,FT-34,2,34);F(na,'#141210',px-7,FT-48,16,15);F(na,'#e8b020',px-6,FT-47,14,13);F(ne,'#ffc830',px-6,FT-47,14,13);
+      F(na,'#141210',px,FT-45,2,6);F(na,'#141210',px,FT-37,2,2);F(ne,'#141210',px,FT-45,2,6);F(ne,'#141210',px,FT-37,2,2);   // a warning sign: "!"
+      F(na,'#141210',px+(d>0?9:-11),FT-44,4,1);F(na,'#e8b020',px+(d>0?9:-11),FT-45,4,1);
+      S.lights.push({x:VL+px+1,y:FT-51,beacon:1});}
     S.pud=[];for(let i=0;i<9;i++){const px=r(wl+30,lx-30),py=r(FT+8,H-8),pw=r(18,60),ph=pw*r(.12,.2);S.pud.push([px,py,pw,ph]);}
     /* light: ambient, the city's glow washing over the parapet, the door lamp, the exit sign, the vending machine */
     VG(nl,0,0,BW,H,[[0,'#2a1e34'],[.7,'#221c30'],[.8,'#28243a'],[1,'#141620']]);nl.globalCompositeOperation='lighter';
@@ -9829,7 +10001,7 @@ const STG={
     for(const l of S.lights)if(l.far&&((t+l.ph*30)%80)<40){g.fillStyle='#ff3030';g.fillRect(fx+l.x,l.y,1,1);g.globalAlpha=.3;g.fillRect(fx+l.x-1,l.y-1,3,3);g.globalAlpha=1;}
     const RF=S.farRefl,RH=RF.height;g.save();g.beginPath();g.rect(VL+S.wl,FLOOR_TOP,S.lx-S.wl,H);g.clip();for(let k=0;k<RH;k+=1){const dx=Math.round(Math.sin(k*.8+t*.2)*1.3+Math.sin(k*.31-t*.07));g.drawImage(RF,0,k,RF.width,1,fx+dx,FLOOR_TOP+k,RF.width,1);}g.restore();
     g.drawImage(S.near,VL,0);
-    for(const l of S.lights)if(l.lamp){g.globalAlpha=.1+.03*Math.sin(t*.2);g.fillStyle='#ffe0a0';discP(g,l.x,l.y,16);g.globalAlpha=1;}},
+    for(const l of S.lights){if(l.lamp){g.globalAlpha=.1+.03*Math.sin(t*.2);g.fillStyle='#ffe0a0';discP(g,l.x,l.y,16);g.globalAlpha=1;}else if(l.beacon&&(t%44)<26){g.fillStyle='#ff3a2a';g.fillRect(l.x-1,l.y-1,3,3);g.globalAlpha=.25;discP(g,l.x,l.y,10);g.globalAlpha=1;}}},
   /* in front of the fighters: splashes on the roof around the camera */
   over(g,cl,z,S){const t=Game.frame,w=W/z;if(S.splash.length<60)for(let i=0;i<4;i++)S.splash.push({x:cl+Math.random()*w,y:FLOOR_TOP+2+Math.random()*(H-FLOOR_TOP-2),t:0,l:8+Math.random()*6});
     g.save();g.fillStyle='#c8d4ff';for(const s of S.splash){s.t++;const k=s.t/s.l,rr=1+k*4;g.globalAlpha=.45*(1-k);g.fillRect(Math.round(s.x-rr),Math.round(s.y),Math.round(rr*2),1);if(s.t<3){g.fillRect(Math.round(s.x-1-s.t*.5),Math.round(s.y-1-s.t),1,1);g.fillRect(Math.round(s.x+1+s.t*.5),Math.round(s.y-1-s.t),1,1);}}g.restore();S.splash=S.splash.filter(s=>s.t<s.l);},
@@ -9979,9 +10151,9 @@ const Tag={on:false,teams:null,next:[1,1],t:0,side:-1,N:null,
     $('#hn'+n).textContent=f.def.name;$('#plate'+n).style.setProperty('--acc',f.def.accent);hudCache.length=0;},
   step(){const i=this.side,S=Game.f[1-i],V=Game.f[i];this.t++;const t=this.t;
     if(t===54&&V&&!V.hidden){V.hidden=true;FX.dust&&FX.dust(V.x,FLOOR,10,1);FX.add({type:'ring',x:V.x,y:FLOOR-6,r0:4,r1:40,life:14,col:'#8a8494',a:.6});}   // the fallen one is gone
-    if(t===64){const E=this.teams[i][this.next[i]++],gap=160,room=(x)=>x>WALL_L+40&&x<WALL_R-40;
+    if(t===64){const E=this.teams[i].find(m=>!m.down&&m!==V._tm)||this.teams[i][this.next[i]],gap=160,room=(x)=>x>WALL_L+40&&x<WALL_R-40;this.next[i]++;
       let side=i===0?-1:1;if(!room(S.x+side*gap))side=-side;const xl=clamp(S.x+side*gap,WALL_L+40,WALL_R-40);
-      const N=new Fighter(vsDef(E.id,E.L),xl+side*300,side>0?-1:1);E.f=N;N._tm=E;N.opp=S;S.opp=N;Game.f[i]=N;pactArm(N,E.L);
+      let N=E.f;if(N&&N.hp>0){Tag.revive(N,xl+side*300,side>0?-1:1);}else{N=new Fighter(vsDef(E.id,E.L),xl+side*300,side>0?-1:1);pactArm(N,E.L);}E.f=N;N._tm=E;N.opp=S;S.opp=N;Game.f[i]=N;   // someone who tagged out comes back with the life they left with
       if(i===1&&!this.q)N.aura={tier:[0,0,1,2,3][Game.cpuLv]|0,cols:AURA_COL[E.id]||['#b3a4ff'],seed:Math.random()*99};
       Object.assign(this,{N,x0:N.x,x1:xl,y0:FLOOR-250});N.y=this.y0;N.grounded=false;N.state='air';N.facing=S.x>xl?1:-1;
       this.shinDown(S);vis(()=>{this.hud(i);this.chips();});Game.combo[0]={n:0,t:0,dmg:0};Game.combo[1]={n:0,t:0,dmg:0};
@@ -9999,7 +10171,7 @@ const Tag={on:false,teams:null,next:[1,1],t:0,side:-1,N:null,
 {const _sf=startFight;startFight=function(pid,oid){Tag.off();const r=_sf.apply(this,arguments);if(Game.duo2&&!Game.online&&!Game.watch&&!Game.tower&&!Game.wave)Tag.setup(pid,oid);return r;};}
 {const _sw=startWave;startWave=function(){Tag.off();return _sw.apply(this,arguments);};}
 {const _fs=fightStep;fightStep=function(){const r=_fs();if(Tag.on&&Game.sub==='tag'&&!Game.wave)Tag.step();return r;};}
-{const _ko=koSequence;koSequence=function(att,vic){if(Tag.on&&!Game.wave&&Game.sub!=='tag'){const i=Game.f.indexOf(vic);if(i>=0&&Tag.next[i]<Tag.teams[i].length){Tag.start(att,vic);return;}}
+{const _ko=koSequence;koSequence=function(att,vic){if(Tag.on&&!Game.wave&&Game.sub!=='tag'){const i=Game.f.indexOf(vic);if(i>=0&&Tag.teams[i].some(m=>!m.down&&m!==vic._tm)){Tag.start(att,vic);return;}}
   return _ko.apply(this,arguments);};}
 /* ---------------- select: your fighter → teammate → opponent 1 → opponent 2 ---------------- */
 function tagSel(){return Game.duo2&&!Sel.online&&!Game.watch&&!Game.tower&&!Game.waveMode;}
@@ -10255,7 +10427,8 @@ const Q={st:'off',role:null,code:null,pub:false,ph:null,hn:-1,n:0,myP:{},rd:0,vi
   lockOn(){return this.st==='on'&&this.ph==='fight'&&this.ready&&Game.online&&Game.mode==='fight';},
   ctl(i){const f=Game.f[i];return f&&f._tm&&Number.isInteger(f._tm.slot)?f._tm.slot:-1;},
   human(s,N){return s>=0&&!!this.M.ro[s]&&!(this.drops[s]&&N>=this.drops[s].f);},
-  needed(){const o=[];for(const i of[0,1]){const s=this.ctl(i);if(s!==this.slot&&this.human(s,this.f)&&!o.includes(s))o.push(s);}return o;},
+  needed(){const o=[];for(const i of[0,1]){const s=this.ctl(i);if(s!==this.slot&&this.human(s,this.f)&&!o.includes(s))o.push(s);
+      const b=Tag.on&&Tag.q?Tag.benchSlot(i):-1;if(b>=0&&b!==this.slot&&this.human(b,this.f)&&!o.includes(b))o.push(b);}return o;},   // the teammate on the bench is in the lockstep too, so either of them can ask for the switch
   pubIn(){if(!this.M)return;const hi=this.sched,lo=Math.max(0,hi-47);let d='';for(let k=lo;k<=hi;k++)d+=(this.my.get(k)||0).toString(16).padStart(5,'0');
     this.put({in:{q:1,i:this.M.id,c:this.code,a:lo,d,D:this.D,v:this.adv()}});},
   readIn(id,P){if(!this.M||this.ph!=='fight')return;const s=this.M.ro.indexOf(id);if(s<0||s===this.slot)return;const I=P&&P.in;
@@ -10276,6 +10449,7 @@ const Q={st:'off',role:null,code:null,pub:false,ph:null,hn:-1,n:0,myP:{},rd:0,vi
         if(this.human(s,N))o=nDec(s===this.slot?(this.my.get(N)||0):this.inp[s].get(N));
         else{const f=Game.f[i],c=this.cpu&&this.cpu[i];o=Object.assign({},f&&c&&f.opp&&Game.sub==='play'?c.think(f,f.opp):NEUTRAL);}   // an empty or dropped seat: the CPU plays it, the same on every page
         netAcc(i,o);}
+      Tag.netReq(N);
       step();}catch(e){shinErr('2v2 step',e);}finally{SEEDED=false;}
     this.f++;if(this.f%60===0)this.snap();
     if(kin[0]!==this.ctl(0)||kin[1]!==this.ctl(1))this.names();
@@ -10334,6 +10508,59 @@ Object.assign(Tag,{setupQ(M){const[a,b]=Game.f;this.css();this.on=true;this.q=tr
 {const _vn=vssNav;vssNav=function(ev){if(!VSS.q)return _vn(ev);Q.vsNav(ev,_vn);};}
 {const _h=Tag.hud;Tag.hud=function(i){const r=_h.apply(this,arguments);if(this.q)Q.names();return r;};}
 
+
+/* =====================================================================
+   2 VS 2 · SWITCH. The two of a team can swap who is fighting: one asks, the other agrees, and they switch.
+   Each keeps their own life. Offline you play both of your fighters, so your press is both "yes"es; the bots switch
+   on their own when the one fighting is in trouble. Online: whoever presses first asks, the teammate presses too
+   within 3 s, and it happens on every page at the same frame. A K.O. still brings the teammate in by itself.
+   Button: G on the keyboard · TOUCHPAD on the PlayStation pad (rarely pressed by accident). 5 s cool-down.
+   ===================================================================== */
+addEventListener('keydown',e=>{if(e.repeat||e.code!=='KeyG')return;if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;In.tag=(In.tag|0)+1;},true);
+{const _rp=readP1;readP1=function(){const o=_rp.apply(this,arguments);o.tg=In.tag>0?1:0;In.tag=0;if(o.tg&&!Game.online&&Tag.on&&!Tag.q)Tag.reqOff=1;return o;};}
+Object.assign(Tag,{pend:[0,0],ask:[-1,-1],cd:[0,0],sw:null,reqOff:0,
+  benchSlot(i){const T=this.teams&&this.teams[i];if(!T)return-1;const a=Game.f[i]&&Game.f[i]._tm,b=T.find(m=>m!==a);return b&&Number.isInteger(b.slot)?b.slot:-1;},
+  bench(i){const T=this.teams&&this.teams[i];if(!T)return null;const a=Game.f[i]&&Game.f[i]._tm;return T.find(m=>m!==a&&!m.down)||null;},
+  ready(i){const f=Game.f[i];return Game.sub==='play'&&!Game.ult&&!this.sw&&this.cd[i]<=0&&!!this.bench(i)&&f&&f.hp>0&&f.state!=='ko'&&f.state!=='hit'&&f.state!=='special'&&f.state!=='attack'&&f.grounded&&!f.grabbedBy;},
+  revive(N,x,face){Object.assign(N,{x,y:FLOOR,vx:0,vy:0,facing:face,hidden:false,gone:false,move:null,sp:null,stun:0,poseOv:null,pull:0,state:'idle',st:0,grounded:true,flip:0,dashInv:0,jumpInv:0,headless:false,skeleton:false,ribs:0,highT:0,burn:null,dcOffY:0,dcClip:false});N.t=0;},
+  /* online: requests come in through the lockstep, so every page sees the same */
+  netReq(N){if(!this.on||!this.q||!Game.online||typeof Q==='undefined')return;
+    for(const i of[0,1]){if(this.cd[i]>0)this.cd[i]--;if(this.pend[i]>0&&--this.pend[i]===0)this.ask[i]=-1;
+      const a=Q.ctl(i),b=this.benchSlot(i);if(b<0||!this.bench(i))continue;
+      const rd=s=>s<0?0:(Q.human(s,N)?nDec(s===Q.slot?(Q.my.get(N)||0):(Q.inp[s].get(N)||0)).tg:0);
+      const pa=rd(a),pb=rd(b);
+      if(!this.pend[i]){const who=pa?a:pb?b:-1;if(who>=0&&this.ready(i)){if(!Q.human(who===a?b:a,N)){this.swap(i);continue;}this.pend[i]=180;this.ask[i]=who;vis(()=>this.chips());}}   // either one asks; a CPU partner agrees at once
+      else if(this.ready(i)&&((this.ask[i]===a&&pb)||(this.ask[i]===b&&pa))){this.pend[i]=0;this.ask[i]=-1;this.swap(i);}}},   // the other one agrees: switch
+  /* the switch itself: the one fighting leaps out, the teammate drops in where they stood */
+  swap(i){const A=Game.f[i],E=this.bench(i),S=Game.f[1-i];if(!A||!E||!S)return false;
+    this.sw={i,t:0,A,E,x:clamp(A.x,WALL_L+30,WALL_R-30),face:S.x>A.x?1:-1};this.cd[i]=300;Game.sub='swap';Snd.play('dash');
+    vis(()=>{FX.add({type:'ring',x:A.x,y:A.y-40,r0:4,r1:46,life:14,col:A.def.accent||'#ffffff',a:.9});banner('SWITCH','ko');});return true;},
+  swapStep(){const W0=this.sw;if(!W0)return;const{i,A,E}=W0,S=Game.f===undefined?null:(W0.i===0?Game.f[1]:Game.f[0]);W0.t++;const t=W0.t;
+    if(t<=10){A.vx=0;A.y=FLOOR-t*t*1.6;A.grounded=false;if(t%2===0)vis(()=>Ghost.snap(A,A.def.accent||'#ffffff'));}   // up and out
+    if(t===10){A.hidden=true;let N=E.f;if(N&&N.hp>0)this.revive(N,W0.x,W0.face);else{N=new Fighter(vsDef(E.id,E.L),W0.x,W0.face);pactArm(N,E.L);if(i===1&&!this.q)N.aura={tier:[0,0,1,2,3][Game.cpuLv]|0,cols:AURA_COL[E.id]||['#b3a4ff'],seed:Math.random()*99};}
+      E.f=N;N._tm=E;N.opp=S;S.opp=N;Game.f[i]=N;N.y=FLOOR-170;N.grounded=false;N.state='air';W0.N=N;
+      vis(()=>{this.hud(i);this.chips();});Game.combo[0]={n:0,t:0,dmg:0};Game.combo[1]={n:0,t:0,dmg:0};}
+    if(t>10&&t<=26&&W0.N){const N=W0.N,k=(t-10)/16;N.x=W0.x;N.y=FLOOR-170*(1-k*k);N.vx=0;N.vy=0;N.grounded=false;N.state='air';N.facing=S.x>N.x?1:-1;if(t%2===0)vis(()=>Ghost.snap(N,N.def.accent||'#ffffff'));}
+    if(t===26&&W0.N){const N=W0.N;N.y=FLOOR;N.grounded=true;N.setState('idle');Game.shake=6;Snd.play('heavy');
+      vis(()=>{FX.add({type:'ring',x:N.x,y:FLOOR-2,r0:6,r1:80,life:16,col:'#ffffff',a:.8});FX.add({type:'shock',x:N.x,y:FLOOR-10,life:20,max:180});if(FX.dust){FX.dust(N.x,FLOOR,10,1);FX.dust(N.x,FLOOR,10,-1);}});}
+    if(t>=34){this.sw=null;Game.sub='play';vis(()=>banner(''));}}
+});
+/* the waiting teammate's chip says when a switch is asked, and who has to press */
+{const _ch=Tag.chips;Tag.chips=function(){_ch.apply(this,arguments);if(!this.on)return;for(let i=0;i<2;i++){const c=this.chipEl(i);if(!c||c.hidden)continue;const b=this.bench(i);
+    if(b&&this.pend&&this.pend[i]>0){const me=this.q&&typeof Q!=='undefined'?Q.slot:-2,mine=(me===this.benchSlot(i)||me===Q.ctl(i))&&this.ask[i]!==me;c.querySelector('i').textContent=mine?'SWITCH? PRESS G / TOUCHPAD':'SWITCH ASKED…';}
+    else if(b&&this.cd&&this.cd[i]>0&&!c.classList.contains('ko'))c.querySelector('i').textContent='READY · '+Math.ceil(this.cd[i]/60)+'s';}};}
+{const _fs2=fightStep;fightStep=function(){
+  if(Tag.on&&!Game.wave){
+    if(Game.sub==='swap'){Tag.swapStep();vis(()=>{FX.step();Ghost.step();});return;}
+    if(!Game.online){for(const i of[0,1])if(Tag.cd[i]>0)Tag.cd[i]--;
+      if(Tag.reqOff){Tag.reqOff=0;if(Tag.ready(0))Tag.swap(0);}                                    // offline: you hold both votes
+      else if(Game.sub==='play'&&Tag.ready(1)){const f=Game.f[1],b=Tag.bench(1);const bh=b&&b.f?b.f.hp/b.f.S.hp:1;     // the bot team switches when the one fighting is hurting and the other is fresher
+        if(f.hp/f.S.hp<.3&&bh>f.hp/f.S.hp+.25&&Math.random()<.004)Tag.swap(1);}
+      if(Game.frame%15===0)vis(()=>Tag.chips());}
+    else if(Game.frame%15===0)vis(()=>Tag.chips());}
+  return _fs2();};}
+{const _so=Tag.setup;Tag.setup=function(){this.pend=[0,0];this.ask=[-1,-1];this.cd=[0,0];this.sw=null;this.reqOff=0;return _so.apply(this,arguments);};}
+{const _sq=Tag.setupQ;Tag.setupQ=function(){this.pend=[0,0];this.ask=[-1,-1];this.cd=[0,0];this.sw=null;this.reqOff=0;return _sq.apply(this,arguments);};}
 /* L1 / R1 on the VS screen of a 2 vs 2 against bots (Q / E on the keyboard) */
 addEventListener('keydown',e=>{if(e.repeat||typeof VSS==='undefined'||!VSS.open||!VSS.duo||VSS.q)return;if(e.target&&e.target.tagName==='INPUT')return;
   if(e.code==='KeyQ'||e.code==='KeyE'){e.preventDefault();e.stopImmediatePropagation();vssNav(e.code==='KeyQ'?'tabL':'tabR');}},true);
@@ -10359,8 +10586,14 @@ Object.assign(DRAW,{
   umsmoke(g,e){const t=e.age/e.life,x=e.x+(e.vx||0)*e.age,y=e.y-(e.drift==null?.4:e.drift)*e.age,r=e.r0+(e.r1-e.r0)*Math.sqrt(t);   // black smoke curling off him
     g.globalAlpha=(e.a||.55)*(1-t)*(t<.15?t/.15:1);g.fillStyle=t<.4?'#040406':'#0c0c10';discP(g,x,y,r);if(r>3){g.globalAlpha*=.5;g.fillStyle='#1c1c24';discP(g,x-r*.3,y-r*.3,r*.35);}g.globalAlpha=1;},
   umslash(g,e){const t=e.age/e.life,ca=Math.cos(e.a),sa=Math.sin(e.a),L=e.len*(t<.2?t/.2:1);g.save();   // a black claw cut with a white edge
-    g.globalAlpha=1-t;g.fillStyle='#000000';for(let w=-2;w<=2;w++)lineP(g,e.x-ca*L-sa*w,e.y-sa*L+ca*w,e.x+ca*L-sa*w,e.y+sa*L+ca*w);
-    g.globalAlpha=Math.max(0,1-t*1.6);g.fillStyle='#ffffff';lineP(g,e.x-ca*L-sa*3,e.y-sa*L+ca*3,e.x+ca*L-sa*3,e.y+sa*L+ca*3);g.restore();}
+    const W=e.thin?0:1;g.globalAlpha=1-t;g.fillStyle='#000000';for(let w=-W;w<=W;w++)lineP(g,e.x-ca*L-sa*w,e.y-sa*L+ca*w,e.x+ca*L-sa*w,e.y+sa*L+ca*w);
+    g.globalAlpha=Math.max(0,1-t*1.6);g.fillStyle='#ffffff';lineP(g,e.x-ca*L-sa*(W+1),e.y-sa*L+ca*(W+1),e.x+ca*L-sa*(W+1),e.y+sa*L+ca*(W+1));g.restore();},
+  umwrap(g,e){const o=e.o;if(!o)return;const t=e.age/e.life,R=22-14*Math.min(1,t*2.2),cy=o.y-48;g.save();   // shadow bands snap shut around them
+    for(let i=0;i<5;i++){const yy=cy-24+i*11,ph=e.seed+i*1.3;g.globalAlpha=(1-t)*.95;g.fillStyle='#000000';
+      for(let a=0;a<6.3;a+=.12){const x=o.x+Math.cos(a+ph)*R*(1-i*.06),y=yy+Math.sin(a+ph)*R*.22;if(Math.sin(a+ph)>-.2)pxR(g,x,y);}
+      g.fillStyle='#e8e8f0';g.globalAlpha=(1-t)*.5;pxR(g,o.x+Math.cos(ph)*R,yy+Math.sin(ph)*R*.22);}
+    g.globalAlpha=(1-t)*.6;g.fillStyle='#000000';for(let k=-2;k<=2;k++){const x=o.x+k*6;lineP(g,x,FLOOR,x+Math.sin(e.seed+k)*3,cy+10);}   // rising out of their own shadow
+    g.restore();}
 });
 /* the pixel pass: every body pixel pure black, only the eyes stay white; a faint cold rim on top edges */
 const UM_W=C('#e6e6ee'),UM_WRIM=C('#ffffff'),UM_WEDGE=C('#8a8a9c'),UM_WEYE=C('#050507');
@@ -10370,18 +10603,21 @@ for(let y=Math.max(1,b[1]);y<=b[3];y++)for(let x=b[0];x<=b[2];x++){const i=y*SW+
 const UM_BLK=C('#060608'),UM_RIM=C('#262632'),UM_EDGE=C('#1c1c26');
 DEFS.umbra.pxPass=umPass;DEFS.umbra.stats.power*=1.6;DEFS.umbra.stats.def=(DEFS.umbra.stats.def||1)*1;              // hidden tuning on top of his POWER 4 (from CPU sims)
 DEFS.umbra.tick=function(f){if(f.preview||Game.mode!=='fight'&&Game.mode!=='tower')return;const ph=f.phaseT>0;
+  if(ph&&f.buff&&!Game.ult&&f._umHp!=null&&f.hp<f._umHp&&f.state!=='ko'){f.hp=f._umHp;f.burn=null;}f._umHp=f.hp;   // JP: in Shadow Form nothing hurts him — not even fire or poison
   if(f.hidden||f.dcClip)return;
   if(Game.frame%(ph?1:4)===0){const p=nfJoint(f);FX.add({type:'umsmoke',x:p.x,y:p.y,r0:ph?2:1.5,r1:ph?7:4,life:ph?30:24,drift:.5,vx:rnd(-.2,.2),a:ph?.7:.5});}};
 function umTCols(f){const sk=nfSkin(f);if(sk==='light')return[['#8a8a9c',1,.7],['#ececf2',0,.95]];if(METAL[sk]){const r=METAL[sk].r;return[[r[1],1,.7],[r[3],0,.95]];}return[['#2a2a38',1,.6],['#040406',0,.95]];}   // the smoke takes the skin's colour
 function umTendrils(g,f){const J=f.lastJ;if(!J||f.state==='ko')return;const t=nfClock(f),ph=f.phaseT>0?1.5:1,C0=jW(f,J.at(J.d.to*.5,0));   // black smoke curling off his edges, outward and up
   const P=[J.head,J.head,J.head,J.neck,J.sh,J.sh,J.aF.m,J.aB.m,J.aF.e,J.aB.e,J.hip,J.lB.m,J.lF.m,J.lB.e,J.lF.e,J.at(J.d.to*.6,-6),J.at(J.d.to*.3,-6),J.at(J.d.to*.8,5),J.at(J.d.to*.5,-7),J.at(J.d.to,-5)];
-  const T=[];for(let i=0;i<P.length;i++){const p=jW(f,P[i]),dx=p.x-C0.x,dy=p.y-C0.y,d=Math.hypot(dx,dy)||1,L=(16+((i*7)%11))*ph;let a0=Math.atan2(dy/d-.9,dx/d);let x=p.x+dx/d*2,y=p.y+dy/d*2;const pts=[];
-    for(let s=0;s<L;s++){const a=a0+Math.sin(t*.07+i*1.3+s*.3)*.9;x+=Math.cos(a)*1.3;y+=Math.sin(a)*1.3;pts.push([x,y,Math.max(.6,4.2*(1-s/L))]);}T.push(pts);}
+  const T=[];for(let i=0;i<P.length;i++){const p=jW(f,P[i]),dx=p.x-C0.x,dy=p.y-C0.y,d=Math.hypot(dx,dy)||1,L=(16+((i*7)%11))*ph;let a0=Math.atan2(dy/d-.9,dx/d);let x=p.x-dx/d*2.5,y=p.y-dy/d*2.5;const pts=[[x,y,5.4],[x+dx/d*1.2,y+dy/d*1.2,5]];   /* rooted inside the body, so they grow out of him */
+    for(let s=0;s<L;s++){const a=a0+Math.sin(t*.07+i*1.3+s*.3)*.9*Math.min(1,s/4);x+=Math.cos(a)*1.3;y+=Math.sin(a)*1.3;pts.push([x,y,Math.max(.6,4.8*(1-s/L))]);}T.push(pts);}
   g.save();for(const[col,e,al]of umTCols(f)){g.fillStyle=col;for(const pts of T)for(let s=0;s<pts.length;s++){const[x,y,w]=pts[s],ww=w+e;g.globalAlpha=al*(1-s/pts.length*.7);g.fillRect(Math.round(x-ww/2),Math.round(y-ww/2),Math.max(1,Math.round(ww)),Math.max(1,Math.round(ww)));}}
   g.restore();g.globalAlpha=1;}
 DEFS.umbra.sprFxAll=true;   // the smoke is drawn into his sprite, so it lights up, fades and sinks with his body
 DEFS.umbra.sprFx=function(g,f){umTendrils(g,f);if(!f.preview||nfSkin(f)==='light')return;const e1=nfEye(f,1.6,-1.4),e2=nfEye(f,5.7,-1.3);g.save();g.globalCompositeOperation='lighter';for(const e of[e1,e2]){g.globalAlpha=.12;g.fillStyle='#e8e8ff';discP(g,e.x,e.y,3);g.globalAlpha=.25;discP(g,e.x,e.y,1.4);}g.restore();};   // select / VS screens: the smoke and the glow are part of the picture
-DEFS.umbra.overDraw=function(g,f){if(f.hidden||f.dcClip)return;if(!f.preview&&Game.frame%11===0){const p=nfJoint(f);FX.add({type:'mote',x:p.x,y:p.y,vy:-rnd(.3,.8),life:26,c:Math.random()<.5?'#ff8a3a':'#c85a1a'});}const ko=f.state==='ko',k=(ko?.35:1)*(nfSkin(f)==='light'?0:1);   // the eyes glow
+DEFS.umbra.overDraw=function(g,f){if(f.hidden||f.dcClip)return;if(!f.preview&&f.state!=='ko'&&!LowFx.on){if(Game.frame%4===0)FX.add({type:'umsmoke',x:f.x+rnd(-14,14),y:FLOOR-rnd(0,6),r0:3,r1:9+rnd(0,6),life:34,drift:.15,vx:rnd(-.3,.3)});   /* a low black mist around his feet */
+    if(Game.frame%9===0){const J=f.lastJ;if(J){const p=jW(f,J.at(J.d.to*rnd(.2,.9),rnd(-6,6)));FX.add({type:'umsmoke',x:p.x,y:p.y,r0:2,r1:7,life:26,drift:.35,vx:rnd(-.4,.4)});}}}   /* and a faint shadow haze coming off him */
+  if(!f.preview&&Game.frame%11===0){const p=nfJoint(f);FX.add({type:'mote',x:p.x,y:p.y,vy:-rnd(.3,.8),life:26,c:Math.random()<.5?'#ff8a3a':'#c85a1a'});}const ko=f.state==='ko',k=(ko?.35:1)*(nfSkin(f)==='light'?0:1);   // the eyes glow
   const e1=nfEye(f,1.6,-1.4),e2=nfEye(f,5.7,-1.3);g.save();g.globalCompositeOperation='lighter';
   for(const e of[e1,e2]){g.globalAlpha=.1*k;g.fillStyle='#e8e8ff';discP(g,e.x,e.y,3);g.globalAlpha=.22*k;discP(g,e.x,e.y,1.4);}g.restore();g.globalAlpha=1;};
 function umEyesOnTop(g,f,a){if(!f||f.hidden)return;const e1=nfEye(f,1.6,-1.4),e2=nfEye(f,5.7,-1.3);g.save();g.globalAlpha=a;g.fillStyle='#ffffff';
@@ -10490,7 +10726,7 @@ DEFS.umbra.skills={
         if(sp.t>=10){if(ok&&Math.abs(o.x-f.x)<24&&o.y>FLOOR-60){if(L<2&&skNull(f,o)){sp.ph='up';sp.t=0;return;}sp.ph='erupt';sp.t=0;azBehind(f,o,22);f.facing=o.x>f.x?1:-1;lockVic(o,f);Snd.play('corrupt');return;}
           sp.ph='up';sp.t=0;}return;}
       if(sp.ph==='up'){f.hidden=false;sp.pose=P.stance;f.dcOffY=Math.max(0,100-sp.t*10);sp.pool=Math.max(0,14-sp.t);if(sp.t>=12)end();return;}
-      const d=f.facing;
+      const d=f.facing;if(sp.ax==null)sp.ax=f.x;f.x=sp.ax;f.vx=0;   // JP: he stays where he came up — nobody slides away
       if(sp.ph==='erupt'){f.hidden=false;lockVic(o,f);o.stun=999;o.x=clamp(f.x+d*22,WALL_L,WALL_R);sp.pose=P.rise;f.dcOffY=Math.max(0,100-sp.t*17);sp.pool=Math.max(4,14-sp.t);
         if(sp.t===5){FX.add({type:'umslash',x:o.x,y:o.y-50,a:-1.35,len:30,life:12});nfHit(f,o,D[0],{col:'#d8d8e8',heavy:true});Game.shake=6;o.poseOv=OP.hurtAir;}
         if(sp.t>=5){o.y=Math.max(FLOOR-44,o.y-6);o.grounded=false;}
@@ -10540,8 +10776,8 @@ function ultNightfall(U){const f=U.f,o=U.o,t=U.t,P=f.def.poseF,OP=o.def.poseF,sp
   if(U.ph==='drag'){                                   // the mass sinks back into the floor — and takes them with it, or throws them out
     if(U.lethal){o.dcClip=true;o.dcOffY=Math.min(110,k*1.6);o.poseOv=OP.hurtAir;U.pool=Math.min(34,k*.8);if(k%6===0)bleed(o.x,FLOOR-2,3,Math.random()<.5?1:-1);}
     U.mass=Math.max(0,1-k/(U.lethal?70:30));U.black=Math.max(.0,1-Math.max(0,k-40)/40);
-    if(k===(U.lethal?72:30)){if(U.lethal){o.hidden=true;o.dcClip=false;o.dcOffY=0;}U.eyes.length=0;ultFinal(U,FINAL);if(U.lethal){o.gone=true;o.vx=0;o.vy=0;}else{for(let i=0;i<10;i++)wound(o,f,o.x+rnd(-8,8),o.y-rnd(4,60),160,{special:true});}Snd.play('burst');}
-    if(k>=(U.lethal?72:30)+46){if(U.lethal)U.pool=Math.max(0,U.pool-1);ultEnd(U);}return;}
+    if(k===(U.lethal?72:30)){if(U.lethal){o.hidden=true;o.dcClip=false;o.dcOffY=0;}U.eyes.length=0;ultFinal(U,FINAL);if(U.lethal&&o.hp<=0){o.gone=true;o.vx=0;o.vy=0;}else if(U.lethal){o.hidden=false;o.dcClip=false;o.dcOffY=0;o.y=FLOOR;o.poseOv=null;U.lethal=false;}else{for(let i=0;i<10;i++)wound(o,f,o.x+rnd(-8,8),o.y-rnd(4,60),160,{special:true});}Snd.play('burst');}
+    if(k>=(U.lethal?72:30)+46){if(U.lethal)U.pool=Math.max(0,U.pool-1);if(o.hp>0&&o.state!=='ko'){o.hidden=false;o.gone=false;o.dcClip=false;o.dcOffY=0;o.y=FLOOR;o.poseOv=null;}ultEnd(U);}return;}   // JP: whoever survives the night comes back up out of the floor
 }
 ULT.nightfall=ultNightfall;
 ULTU.nightfall=function(g,U){if(U.pool>0)umPool(g,U.o.x,U.pool,.95,.25);};
@@ -10575,7 +10811,8 @@ Object.assign(DRAW,{umfloor(g,e){const t=e.age/e.life,k=t<.3?t/.3:Math.max(0,1-(
 function umFloorFx(f,m){const o=f.opp,d=f.facing,reach=(m.def.hit.off||30)+70,dist=o?Math.min(reach,Math.max(18,Math.abs(o.x-f.x))):reach,x=f.x+d*dist,big=m.def.hit.dmg>=24;
   FX.add({type:'umfloor',x,r:big?20:14,n:big?5:3,h:big?80:52,seed:(Math.random()*99)|0,life:big?26:20});for(let i=0;i<(big?8:4);i++)FX.add({type:'umsmoke',x:x+rnd(-12,12),y:FLOOR-rnd(0,20),r0:2,r1:8,life:22,drift:.6});Snd.play('swing',.6);}
 CharFX.umbra={
-  active(f,m){if(m.def.umRange){if(m.def.umFx==='floor')umFloorFx(f,m);else{umLash(f,m);if(m.def.umFx==='claw'){const o=f.opp;if(o)FX.add({type:'umslash',x:o.x-f.facing*4,y:o.y-rnd(40,60),a:rnd(-1,1),len:22,life:12});}}}const p=limbPt(m.J,m.def.hit.limbs[0]);FX.add({type:'umsmoke',x:f.x+p.x*f.facing,y:f.y+p.y,r0:2,r1:6,life:14,drift:.2,vx:f.facing*.8});},
+  active(f,m){if(m.def.umRange){if(m.def.umFx==='floor')umFloorFx(f,m);else if(m.def.umFx==='claw'){const o=f.opp;if(o&&m.t===m.su+1){FX.add({type:'umwrap',o,life:18,seed:Math.random()*6});const a=rnd(-.9,-.4)*f.facing;for(let k=-1;k<=1;k++)FX.add({type:'umslash',x:o.x-f.facing*4+k*4,y:o.y-rnd(46,54)+k*3,a,len:14,life:12,thin:1});}}   /* △: the dark grabs them where they stand */
+    else umLash(f,m);}const p=limbPt(m.J,m.def.hit.limbs[0]);FX.add({type:'umsmoke',x:f.x+p.x*f.facing,y:f.y+p.y,r0:2,r1:6,life:14,drift:.2,vx:f.facing*.8});},
   hit(att,vic,m,cx,cy){FX.spark(cx,cy,'#ffffff','#2a2a34',m.def.hit.dmg>=30?8:5);for(let i=0;i<3;i++)FX.add({type:'umsmoke',x:cx+rnd(-4,4),y:cy+rnd(-4,4),r0:2,r1:6,life:16,drift:.3});}
 };
 
@@ -10853,7 +11090,7 @@ function tgBig(att,vic,cx,cy){const d=att.facing;Game.hitstop=Math.max(Game.hits
 function tgTeeth(x,y,d,n){FX.add({type:'drop',life:90,parts:Array.from({length:n},()=>({x:x+rnd(-2,2),y:y+rnd(-2,2),vx:d*rnd(1,3)+rnd(-.6,.6),vy:-rnd(1.5,3.4),s:1,c:Math.random()<.7?'#f4f0e6':'#d8ccb4'}))});}   // teeth
 function tgCharge(f){f.escT=Game.frame;if((f.esc|0)<TG_ESC.length)f.esc=(f.esc|0)+1;}
 DEFS.tiger.dmgHook=function(att,vic,m){if(m.def.special)return 1;if(Game.frame-(att.bigT|0)<40)return .8;const n=att.esc|0;att.escT=Game.frame;if(n>=TG_ESC.length){att.esc=0;att._tgBig=1;att.bigT=Game.frame;return 12;}att.esc=n+1;return TG_ESC[n];};
-DEFS.tiger.onSkHit=function(f){tgCharge(f);};                                        // his skill hits fill the bar too (they don't use it up)
+DEFS.tiger.onSkHit=function(f){};   // JP: only his normal melee hits fill the bar                                        // his skill hits fill the bar too (they don't use it up)
 DEFS.tiger.hitHook=function(att,vic,m,dealt,cx,cy){if(att._tgBig){att._tgBig=0;tgBig(att,vic,cx,cy);}};
 DEFS.tiger.tick=function(f){if(f.preview)return;if(f.state==='ko'||(f.esc&&Game.frame-(f.escT|0)>300))f.esc=0;   // stop hitting for five seconds and it resets
   const o=f.opp;if(o&&o._tgKD){const d=o._tgKD;o._tgKD=0;if(o.state==='hit'){o.kdForce=true;o.vx=d*6/o.S.weight;o.vy=-4.4;o.grounded=false;o.launched=true;}}
@@ -10949,7 +11186,7 @@ DEFS.tiger.skills={
         if((sp.k|0)>=D.length-1&&ph===every-1){sp.ph='upper';sp.t=0;}return;}
       if(sp.ph==='upper'){sp.pose=sp.t<5?P.crouchLow:P.upper;tgHold(f,o,36,0,sp.t<5?TG_BENT:TG_SNAP);
         if(sp.t===5){Object.assign(f.disp,P.upper);Game.hitstop=14;Game.shake=9;Snd.play('crack');Snd.play('heavy');tgTeeth(face.x,face.y+3,d,4+L*2);hsSpray(face.x,face.y+3,d*.3,-1,16,4.4);bleed(face.x,face.y,14,d);
-          setTag(f,skName(f,this),'#ff5a2a');tgFree(o);slamOut(f,o,D[D.length-1],d,-3.6);o.vx=d*5;f.esc=TG_ESC.length;f.escT=Game.frame+60;sp.ph='done';sp.t=0;}   // primed: the next hit is ×12
+          setTag(f,skName(f,this),'#ff5a2a');tgFree(o);slamOut(f,o,D[D.length-1],d,-3.6);o.vx=d*5;sp.ph='done';sp.t=0;}   // primed: the next hit is ×12
         return;}
       if(sp.ph==='done'){sp.pose=P.upper;if(sp.t>=20)end();}},
     ai:(me,op,adx)=>adx<120&&Math.random()<.035},
@@ -11008,8 +11245,16 @@ function ultFinalRound(U){const f=U.f,o=U.o,t=U.t,P=f.def.poseF,OP=o.def.poseF,s
       FX.add({type:'impact',x:hitAt.x,y:hitAt.y,life:10+Math.round(esc*3),col:'#ff5a2a',seed:Math.random()*6});FX.spark(hitAt.x,hitAt.y,'#ffffff','#ff6a2a',Math.round(5+esc*2));
       hsSpray(hitAt.x,hitAt.y,d,-.3,Math.round(4+esc*6),3+esc*.4);bleed(hitAt.x,hitAt.y,Math.round(3+esc*4),d);if(esc>=1.4)tgTeeth(hitAt.x,hitAt.y,d,1);
       if(esc>=2)FX.add({type:'shock',x:hitAt.x,y:hitAt.y,life:14,max:80+esc*30});U.red=Math.min(.35,esc*.08);setTag(f,'×'+esc,esc>=2?'#ffffff':'#ff8a3a');
-      U.i++;U.nt=k+gap;if(U.i>=TG_ULT_SEQ.length){U.ph='step';U.t0=t+gap;}}
+      U.i++;U.nt=k+gap;if(U.i>=TG_ULT_SEQ.length){if(o.hp<=FINAL+10){U.ph='gut';U.t0=t+gap;U.g=0;U.nt=0;}else{U.ph='step';U.t0=t+gap;}}}
     else if(k-U.last>1)sp.pose=P.stance;return;}
+  if(U.ph==='gut'){if(t<U.t0)return;const kk=t-U.t0;U.cam={x:(f.x+o.x)/2,y:f.y-48,z:2};   // it doesn't stop: body shot after body shot until the chest gives
+    if(kk>=U.nt){const M=f.def.moves[U.g%2?'h.2':'j.3'],J=o.lastJ,b=J?jW(o,J.at(J.d.to*.62,1)):{x:o.x,y:o.y-50};sp.pose=M.strikeF;Object.assign(f.disp,M.strikeF);U.last=kk;
+      o.poseOv=Object.assign({},TG_BENT,{t:26+U.g*2,h:4+(U.g%2)*4});Object.assign(o.disp,o.poseOv);o.ribs=Math.min(1,(o.ribs||0)+.13);
+      Game.hitstop=4+(U.g>>1);Game.shake=4+(U.g>>1);Snd.play('heavy');Snd.play(U.g%2?'crack':'flesh');U.red=Math.min(.45,.15+U.g*.03);
+      hsSpray(b.x,b.y,d,-.2,14+U.g*3,4);bleed(b.x,b.y,8+U.g*2,d);FX.add({type:'impact',x:b.x,y:b.y,life:12,col:'#ff5a2a',seed:Math.random()*6});
+      if(U.g>=3)FX.add({type:'drop',life:100,parts:Array.from({length:6+U.g},()=>({x:b.x+rnd(-3,3),y:b.y+rnd(-3,3),vx:d*rnd(.5,3.5),vy:-rnd(.5,3),s:Math.random()<.4?2:1,c:Math.random()<.5?'#ece4d4':'#8e1010'}))});   // bone chips
+      setTag(f,'×'+(5+U.g),'#ffffff');U.g++;U.nt=kk+Math.max(4,9-U.g);if(U.g>=8){U.ph='step';U.t0=t+6;}}
+    else if(kk-U.last>1)sp.pose=P.stance;return;}
   if(U.ph==='step'){if(t<U.t0)return;const kk=t-U.t0;sp.pose=P.hookLoad;if(kk<8)f.x-=d*2;o.poseOv=Object.assign({},TG_BENT,{t:18,h:-10,aF:[10,20],aB:[-6,24]});                                 // one step back
     if(kk>=8){U.ph='wind';U.t0=t;}return;}
   if(U.ph==='wind'){const kk=t-U.t0;o.poseOv=Object.assign({},TG_BENT,{t:14+Math.sin(kk*.4)*6,h:-6,aF:[10,20],aB:[-6,24]});sp.pose=P.hookLoad;U.cam={x:(f.x+o.x)/2,y:f.y-56,z:2.2};   // loads the hook — everything slows down
@@ -12339,7 +12584,7 @@ function drawC4(g,p,b){const x=Math.round(p.x),y=Math.round(p.y),L=b.lv,rate=[40
     g.fillStyle='#d02a2a';g.fillRect(x+6,y-7,1,4);g.fillStyle='#2a5ad0';g.fillRect(x+7,y-6,1,3);g.fillStyle='#e0c020';g.fillRect(x-6,y-6,1,3);
     g.fillStyle=blink?'#ff3a2a':'#5a0a0a';g.fillRect(x-5,y-5,2,1);}
   if(blink){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.3;g.fillStyle='#ff2a2a';discP(g,x,y,L*2+2);g.restore();}}
-function hsExplode(f,v,b,last){const p=hsBombPos(v,b),L=b.lv-1,R=[20,34,56][L],DMG=[70,110,170][L],dir=p.x>=f.x?1:-1;
+function hsExplode(f,v,b,last){const p=hsBombPos(v,b),L=b.lv-1,R=[22,36,58][L],DMG=[80,125,190][L],dir=p.x>=f.x?1:-1;
   snBoom(p.x,p.y,R,L===2?'twin':'red',L===0);if(L===0)Snd.play('boom');Snd.play('heavy');
   Game.shake=Math.max(Game.shake,4+L*3);Game.flash=Math.max(Game.flash,.2+L*.15);if(L>=1)Game.impact={t:3+L*2,x:p.x,y:p.y,col:'#ff7a2a'};
   if(L===2){FX.add({type:'shock',x:p.x,y:p.y,life:30,max:520});Game.slow=Math.max(Game.slow,14);}
@@ -13626,6 +13871,8 @@ function checkHit(att,vic){
   for(const n of h.limbs){const p=limbPt(m.J,n);let wx=0,wy=att.y+p.y,inside=false;
     const nS=h.off?Math.ceil(h.off/(h.r*1.3)):0,ca=Math.cos(m.aimA||0),sa=Math.sin(m.aimA||0);if(h.minR&&Math.abs(vic.x-att.x)<h.minR-18)return;if(h.maxR&&Math.abs(vic.x-att.x)>h.maxR)return;for(let si=0;si<=nS&&!inside;si++){const o=nS?h.off*si/nS:0;if(h.minR&&p.x+o*ca<h.minR)continue;wx=att.x+(p.x+o*ca)*att.facing;wy=att.y+p.y+o*sa;if(circRect(wx,wy,h.r,hb)){inside=true;break;}
       if(h.colH)for(let cy=h.r;cy<=h.colH;cy+=h.r){if(circRect(wx,wy-cy,h.r,hb)){wy-=cy;inside=true;break;}}}   // colH: a wall of stone also catches them in the air   // off: a stretched limb hits along its whole length
+    if(!inside&&!m.def.special&&!h.minR&&!h.off){   // JP: point-blank the fist or foot can reach past the body — the forearm / shin still lands
+      const IN={handF:'elbowF',handB:'elbowB',footF:'kneeF'}[n];if(IN){const q=limbPt(m.J,IN);for(const k of[.5,0]){const qx=q.x+(p.x-q.x)*k,qy=q.y+(p.y-q.y)*k,tx=att.x+qx*att.facing,ty=att.y+qy;if(circRect(tx,ty,h.r,hb)){wx=tx;wy=ty;inside=true;break;}}}}
     if(!inside)continue;
     if(vic.isInvuln()||(vic.isLow()&&m.def.dir!=='down'&&!m.def.special&&!m.def.grab)){   // a clinch catches crouchers too        // dodged: leave a pale echo, attack keeps going
       if(!m.dodged){m.dodged=true;Ghost.snap(vic,'#e4e8ff');}return;}
@@ -13931,7 +14178,7 @@ function drawFtr(g,f){if(f.def.underDraw&&!f.gone)f.def.underDraw(g,f);if(f.gone
     if(f.def.id==='itsuki'&&f.state==='special'&&!Game.ult)drawGlow(g,f,'#ff2a2a',.6);
     if(f.def.id==='akito'&&f.state==='special')drawGlow(g,f,'#8f7cff');
     if(f.def.id==='daichi'&&Game.ult&&Game.ult.f===f&&Game.ult.strain>0)drawGlow(g,f,'#ffb040',Math.min(1,Game.ult.strain*.6));   // straining: the Shin burns out of him
-    g.globalAlpha=(f.isInvuln()?.6:1)*(f.def.phantom?.5+.08*Math.sin(Game.frame*.13):1);if(f.skeleton)drawSkeleton(g,f);else if(f.cut&&f.cut.t>0)drawCutSpr(g,f);else if(f.dcOffY||f.dcClip)drawSpr(g,f,f.x+jit,f.y+(f.dcOffY||0),f.gs||1,FLOOR+1);else drawSpr(g,f,f.x+jit,f.y,f.gs||1);g.globalAlpha=1;drawTrail(g,f);if((f.shinLv>=3||f.awake)&&!f.headless)drawEyes(g,f);if(f.def.overDraw)f.def.overDraw(g,f);if(f.emo)drawEmo(g,f);}
+    g.globalAlpha=(f.isInvuln()?.6:1)*(f.def.phantom?.5+.08*Math.sin(Game.frame*.13):1);if(f.skeleton)drawSkeleton(g,f);else if(f.cut&&f.cut.t>0)drawCutSpr(g,f);else if(f.dcOffY||f.dcClip)drawSpr(g,f,f.x+jit,f.y+(f.dcOffY||0),f.gs||1,FLOOR+1);else drawSpr(g,f,f.x+jit,f.y,f.gs||1);g.globalAlpha=1;if(f.ribs&&!f.hidden&&!f.skeleton)drawRibs(g,f);drawTrail(g,f);if((f.shinLv>=3||f.awake)&&!f.headless)drawEyes(g,f);if(f.def.overDraw)f.def.overDraw(g,f);if(f.emo)drawEmo(g,f);}
 let cineOn=false;
 function renderFight(g){
   if(Game.wave)return renderWave(g);
@@ -18776,12 +19023,13 @@ function rgTeamStep0(R){const A=rgAct(R);if(!A.length){R.allOver=1;return;}
   for(const pl of A){rgCtx(R,pl);rgTeamCmd(R);}
   let busy=0;for(const pl of A){if(pl.left)continue;rgCtx(R,pl);if(R.pending>0&&R.state==='play'&&!R.down&&!R.won)rgLevelUp(R);
     if(R.state==='levelup'&&R.ov){busy++;R.ov.t++;if(R.ov.t>=RG_LV_AUTO)rgPickChoice(R,Math.floor(Math.random()*R.ov.ch.length));}}   // too slow: a random card (seeded, so every machine draws the same one)
-  R.frozen=busy;if(busy)return;                 // somebody is choosing a card or opening a chest: the whole night holds still until the last one has picked
+  R.frozen=0;   // v145 (JP): the night NEVER holds still any more — whoever chooses a card stands still and nothing can hurt them, everyone else plays on
   R.time++;rgClockTick(R);vis(()=>{FX.step();Ghost.step();});
   /* the players move (or lie on the ground) */
   for(const pl of A){if(pl.left)continue;rgCtx(R,pl);
     if(R.state==='play'&&!R.down){rgPlayerStep(R);rgPactPlayer(R);}
-    else if(R.down){const f=R.f;f.vx*=.8;rgPhys(f);if(R.iT>0)R.iT--;}}
+    else if(R.down){const f=R.f;f.vx*=.8;rgPhys(f);if(R.iT>0)R.iT--;}
+    else if(R.state==='levelup'){const f=R.f;f.vx*=.8;rgPhys(f);}}   // choosing: stands still (falls to the ground if in the air)
   if(window.__TEAM_GOD)for(const pl of A){if(pl.left)continue;rgCtx(R,pl);if(!R.down)R.hp=R.st.hp;}   // tests only
   const A2=rgAct(R);if(!A2.length){R.allOver=1;return;}rgPactFrame(R);
   /* the parade: spawned around one player after another, each yokai hunts the one nearest to it */
