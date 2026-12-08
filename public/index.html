@@ -6335,7 +6335,7 @@ function wsRoom(url){                                       // the same room int
         pend=Object.assign({},myP);setConn(true);flush();notify();}                       // re-assert my whole presence after a reconnect
       else if(m.t==='up'&&typeof m.peer==='string'){const v=peers.get(m.peer)||{dir:{}};v.pub=m.presence&&typeof m.presence==='object'?m.presence:{};v.t=Date.now();v.fz=null;peers.set(m.peer,v);notify();}
       else if(m.t==='dir'&&typeof m.peer==='string'){const v=peers.get(m.peer);if(!v||!m.f||typeof m.f!=='object')return;for(const k in m.f){if(m.f[k]===null)delete v.dir[k];else v.dir[k]=m.f[k];}v.fz=null;
-        if(m.f.in&&Net.st==='fight'&&Net.opp===m.peer){Net.readIn(Object.assign({},v.pub,v.dir));}if(m.f.in&&Tm.st==='run'){Tm.readIn(m.peer,{in:m.f.in});tmKick();}if(m.f.in&&Q.st==='on'&&Q.ph==='fight')Q.readIn(m.peer,{in:m.f.in});if(!m.f.in||Object.keys(m.f).length>1||Tm.st!=='run')notify();}          // a rival's inputs count the moment they land: every ms here is a frame less of waiting
+        if(m.f.in&&Net.st==='fight'&&Net.opp===m.peer){Net.readIn(Object.assign({},v.pub,v.dir));qKick();}if(m.f.in&&Tm.st==='run'){Tm.readIn(m.peer,{in:m.f.in});tmKick();}if(m.f.in&&Q.st==='on'&&Q.ph==='fight'){Q.readIn(m.peer,{in:m.f.in});qKick();}if(!m.f.in||Object.keys(m.f).length>1||Tm.st!=='run')notify();}          // a rival's inputs count the moment they land: every ms here is a frame less of waiting
       else if(m.t==='left'){peers.delete(m.peer);notify();}};
     ws.onclose=()=>{ws=null;setConn(false);retry();};ws.onerror=()=>{};}
   function retry(){tries++;setTimeout(connect,Math.min(8000,400*tries));}
@@ -10412,7 +10412,7 @@ const Q={st:'off',role:null,code:null,pub:false,ph:null,hn:-1,n:0,myP:{},rd:0,vi
     if(ev==='left'||ev==='right'){base(ev);this.L=VSS.A.L;this.pubP();}},
   /* ---------- the fight: lockstep, only the two on screen count ---------- */
   startMatch(M){this.M=M;this.lastMid=M.id;this.resMid=M.id;this.ph='fight';this.slot=M.ro.indexOf(Net.me);this.vote=null;
-    Object.assign(this,{f:0,D:6,sched:-1,drops:{},stallRun:0,stallSec:0,secT:0,calm:0,holdT:0,dE:0,lastCk:-1,desync:0,miss:{},waitFor:-1,ready:false,selfDrop:0});
+    Object.assign(this,{f:0,D:5,ml:99,sched:-1,drops:{},stallRun:0,stallSec:0,secT:0,calm:0,holdT:0,dE:0,lastCk:-1,desync:0,miss:{},waitFor:-1,ready:false,selfDrop:0});
     this.my.clear();this.snaps.clear();this.inp=[0,1,2,3].map(()=>new Map());this.last=[-1,-1,-1,-1];this.Ds=[6,6,6,6];this.advs=[0,0,0,0];
     for(let k=0;k<this.D;k++)this.my.set(k,0);this.sched=this.D-1;
     this.put({tr:{c:this.code,i:M.id,ro:M.ro.filter(Boolean)},qk:null,qd:null});this.pubIn();this.pubP();
@@ -10477,7 +10477,11 @@ const Q={st:'off',role:null,code:null,pub:false,ph:null,hn:-1,n:0,myP:{},rd:0,vi
     if(this.slot===this.auth()){const now=performance.now();
       for(let s=0;s<4;s++){if(s===this.slot||!this.human(s,this.f))continue;const gone=!this.peer(this.M.ro[s]),stuck=this.waitFor===s&&this.stallRun>0;
         if(gone||stuck){if(!this.miss[s])this.miss[s]=now;if(now-this.miss[s]>(gone?3000:10000)){delete this.miss[s];this.drop(s);}}else delete this.miss[s];}}
-    if(++this.secT>=60){this.secT=0;if(this.stallSec>3&&this.D<14){this.D=Math.min(14,this.D+(this.stallSec>12?2:1));this.calm=0;}else if(!this.stallSec&&++this.calm>=8&&this.D>3){this.D--;this.calm=0;}if(this.stallSec)this.calm=0;this.stallSec=0;}},
+    for(const s of this.needed()){if(this.last[s]>=0){const ld=this.last[s]-this.f;this.ml=Math.min(this.ml==null?99:this.ml,ld);}}   /* how far ahead of us their inputs are: the room we have to cut the delay */
+    if(++this.secT>=60){this.secT=0;const ml=this.ml==null?99:this.ml;this.ml=99;this.mlLast=ml;   /* the delay follows the line: up when we really waited, down as soon as inputs land with room to spare */
+      if(this.stallSec>5&&this.D<14){this.D=Math.min(14,this.D+(this.stallSec>15?2:1));this.calm=0;}
+      else if(this.stallSec<=1&&ml>=3&&ml<99&&this.D>3&&++this.calm>=2){this.D--;this.calm=0;}
+      else if(this.stallSec>1)this.calm=0;this.stallSec=0;}},
   /* ---------- after the fight ---------- */
   toResult(){this.ready=false;this.vote=null;this.put({in:null,tr:null});this.pubP();$('#rm-main').textContent='LEAVE LOBBY';this.resUI();
     if(this.orphan)setTimeout(()=>{if(this.st==='on'&&this.orphan)this.leave('THE HOST LEFT · THE LOBBY IS CLOSED');},4000);},
@@ -20083,6 +20087,7 @@ function tick(now,draw){LowFx.tick(now-last);{let dt=now-last;if(dt>STEP-2.5&&dt
   if(lock&&n<8&&LK.behind()>3)LK.tryStep();                              // fell behind: catch up
   Net.frame();Tm.frame();Q.frame();Music.update();if(draw){try{render();}catch(e){shinErr('render',e);}}}
 /* a team night waiting on someone's inputs goes on the moment they land, not at the next screen refresh */
+function qKick(){const L=Q.lockOn()?Q:(Game.online&&Net.st==='fight'&&Game.mode==='fight'?Net:null);if(!L||!(L.stallRun>0))return;const now=performance.now();acc+=Math.min(250,now-last);last=now;if(acc>=STEP&&L.tryStep())acc-=STEP;}   // a waiting fight goes on the moment the input lands
 function tmKick(){if(!Tm.lockOn()||!(Tm.stallRun>0))return;const now=performance.now();acc+=Math.min(250,now-last);last=now;if(acc>=STEP&&Tm.tryStep())acc-=STEP;}
 if(LowFx.on)document.body.classList.add('lowfx');
 /* =====================================================================
@@ -20237,7 +20242,7 @@ var SHIN_ERR={n:0,last:''};function shinErr(where,e){SHIN_ERR.n++;SHIN_ERR.last=
 function shinErrShow(t){try{let d=document.getElementById('shinerr');if(!d){d=document.createElement('div');d.id='shinerr';d.style.cssText='position:fixed;left:4px;right:4px;bottom:4px;z-index:99999;padding:6px 8px;font:12px/1.4 monospace;color:#fff;background:rgba(160,20,30,.92);pointer-events:none;white-space:pre-wrap;word-break:break-all';document.body.appendChild(d);}d.textContent='SHIN ERROR (bitte Screenshot an Claude): '+t;}catch(_){}}
 window.addEventListener('error',ev=>shinErrShow('load: '+ev.message+' @'+ev.lineno));
 requestAnimationFrame(loop);
-tmTicker(()=>{if(document.hidden&&Tm.st==='run'){try{tick(performance.now(),false);}catch(e){shinErr('tick',e);}}});   // a hidden tab still keeps a team night going
+tmTicker(()=>{if(document.hidden&&(Tm.st==='run'||Q.lockOn()||(Game.online&&Net.st==='fight'&&Game.mode==='fight'))){try{tick(performance.now(),false);}catch(e){shinErr('tick',e);}}});   // a hidden tab (someone in Discord) keeps the fight going for everyone   // a hidden tab still keeps a team night going
 /* =====================================================================
    FEEL — the 1v1 fight hits hard and moves clean (JP: "jeder Hit muss sich anfühlen, als würde er wirklich
    was mit dem Gegner machen", "jeder Move muss clean aussehen").  Only in the fight mode (FEEL.on).
