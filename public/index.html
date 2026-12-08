@@ -1340,22 +1340,23 @@ DEFS.akito={
     l:{name:'GRAVITY PULL',names:['GRAVITY PULL','GRAVITY PULL','EVENT PULL'],costBy:[1,1,2],ground:true,quick:true,freeze:12,
       /* JP: a small black hole flickers open in his palm and yanks the opponent straight in front of him — cheap, fast,
          no damage worth talking about: it just brings them to him so he can follow up */
-      range:[200,240,290],dmg:[20,30,45],
+      range:[340,430,540],dmg:[20,30,45],
       start(f,lv){const L=Math.min(lv,3)-1;f.sp={sk:this,t:0,lv:L+1,pose:f.def.poseF.palmPrep};f.setState('special');f.vx=0;
         const hole={kind:'sling',owner:f,x:f.x+f.facing*40,y:f.y-56,t:0,life:1e9,lv:L+1,rs:.2};f.sp.hole=hole;Game.haz.push(hole);Snd.play('hole');},
       update(f){const sp=f.sp,o=f.opp,h=sp.hole,t=++sp.t,L=sp.lv-1,P=f.def.poseF;f.vx=0;
         const end=()=>{h.dead=true;f.sp=null;f.setState('idle');};
         if(t<=7){sp.pose=P.palmOut;h.x=f.x+f.facing*40;h.y=f.y-56;h.rs=.2+t/7*(1.4+L*.5);return;}
         if(t===8){const dist=Math.abs(o.x-f.x);
-          if(dist>this.range[L]||o.isInvuln()||o.state==='ko'||o.state==='down'||o.state==='rise'||(o.y<FLOOR-90)||skNull(f,o)){sp.miss=true;}
+          if(dist>this.range[L]||o.isInvuln()||o.state==='ko'||o.state==='down'||o.state==='rise'||skNull(f,o)){sp.miss=true;}
           else{o.move=null;o.sp=null;o.hidden=false;o.state='hit';o.st=0;o.stun=26;o.kdForce=false;o.blown=0;o.vx=0;o.vy=0;sp.got=true;Snd.play('heavy');Game.flash=.12;}}
         if(sp.miss){h.rs*=.8;if(t>=20)end();return;}
-        if(sp.got&&t<=16){const tx=f.x+f.facing*30,dx=tx-o.x;o.x+=dx*.45;o.y+=(FLOOR-o.y)*.4;o.grounded=o.y>=FLOOR-1;o.vx=0;o.vy=0;o.stun=Math.max(o.stun,20);o.facing=-f.facing;
+        if(sp.got&&t<=18){const tx=f.x+f.facing*30,dx=tx-o.x;o.x+=dx*.4;o.y+=(FLOOR-o.y)*.4;o.grounded=o.y>=FLOOR-1;o.vx=0;o.vy=0;o.stun=Math.max(o.stun,20);o.facing=-f.facing;
+          FX.add({type:'umlash',x0:h.x,y0:h.y,x1:o.x,y1:o.y-46,r:2.4,wob:3,ang:Math.atan2(o.y-46-h.y,o.x-h.x),life:4});   /* the pull you can see: a dark thread from his palm to them */
           Ghost.snap(o,'#b3a4ff',4);FX.add({type:'speed',x:o.x+rnd(-8,8),y:o.y-rnd(10,70),len:rnd(16,30),dir:Math.sign(dx)||1,life:6,col:t%2?'#b3a4ff':'#ffffff'});
-          if(t===16){hazardHit(f,o,{dmg:this.dmg[L],stun:24,stop:6,cx:o.x-f.facing*6,cy:o.y-46,col:'#b3a4ff',kbx:0,kby:0});h.rs=0.1;setTag(f,skName(f,this),'#b3a4ff');}
+          if(t===18){hazardHit(f,o,{dmg:this.dmg[L],stun:24,stop:6,cx:o.x-f.facing*6,cy:o.y-46,col:'#b3a4ff',kbx:0,kby:0});h.rs=0.1;setTag(f,skName(f,this),'#b3a4ff');}
           return;}
         h.rs*=.7;if(t>=24)end();},
-      ai:(me,op,adx)=>adx>90&&adx<230&&Math.random()<.035},
+      ai:(me,op,adx)=>adx>90&&adx<380&&Math.random()<.035},
     /* ↑/↓ + K — WHITE CANNON: hold to charge a white hole in front of the palm, release to fire it.
        Charge stages: Lv1 → stage 1 only · Lv2 → up to stage 2 · Lv3 → up to stage 3 */
     kd:{name:'WHITE CANNON',costBy:[1,1,1],ground:true,quick:true,stCost:[0,1,1],
@@ -2443,7 +2444,7 @@ DEFS.sunny={
         if(sp.ph==='fall'){sp.pose=f.grounded?P.land:P.fall;if(f.grounded&&sp.t>=4){f.sp=null;f.setState('idle');}else if(sp.t>90){f.sp=null;f.setState('air');}}},
       ai:(me,op,adx)=>adx>70&&adx<320&&Math.random()<.03},
     /* ↓ + R1 — SOLAR AURA: a ring of fire around her body. Touch it, hit her, or get hit by her and you catch fire. Bigger + hotter per level */
-    kd:{name:'SOLAR AURA',instant:true,costBy:[1,1,2],drain:[1/160,1/120,1/90],R:[24,34,48],burn:[3,5,8],
+    kd:{name:'SOLAR AURA',instant:true,costBy:[1,1,2],drain:[1/160,1/120,1/90],R:[46,64,86],burn:[10,16,24],
       start(f,lv,slot){const L=Math.min(lv,3)-1;f.buff={slot:'kd',sk:this,drain:this.drain[L],lv:L+1,R:this.R[L],burn:this.burn[L]};
         FX.add({type:'ring',x:f.x,y:f.y-44,r0:6,r1:this.R[L]+20,life:18,col:'#ff6a1a',a:.95});castTier(f,L+1);Snd.play('fire');},
       stop(f){f.buff=null;FX.add({type:'ring',x:f.x,y:f.y-44,r0:24,r1:4,life:12,col:'#ff6a1a',a:.6});},
@@ -3388,7 +3389,7 @@ const UM_SHOT=(name,dmg,off,ov)=>Object.assign({name,umRange:true,umFx:'lash',no
 const UM_FLOOR=(name,dmg,off,ov)=>Object.assign(UM_SHOT(name,dmg,off),{umFx:'floor',hit:{limbs:['handF'],r:14,off,minR:10,maxR:off+84,dmg,kb:[1,-.8],stun:18,stop:6}},UM_P(UP.raise,UP.palmFloor),ov||{});
 const UM_GRAB=(name,dmg,off,ov)=>{const m=Object.assign(UM_SHOT(name,dmg,off),{umFx:'claw'},UM_P(UP.claw2,UP.claw),ov||{});m.hit=Object.assign({},m.hit,{kb:[-1.6,-.2],stun:21});return m;};   // △ pulls them in
 SEQ.umbra={
-  j:{name:'SHADE LASH',m:[['ground.neutral',UM_SHOT('Shade Lash',14,24)],['chain.2',UM_SHOT('Shade Lash',15,26)],['chain.3',UM_SHOT('Hollow Whip',18,30)],['chain.4',UM_SHOT('Night Spear',27,40,{hit:{limbs:['handF'],r:12,off:40,minR:10,maxR:120,dmg:27,kb:[2.8,-1.4],stun:22,stop:9}})]]},
+  j:{name:'SHADE LASH',m:[['ground.neutral',UM_SHOT('Shade Lash',14,24,{su:3,re:9})],['chain.2',UM_SHOT('Shade Lash',15,26,{su:3,re:9})],['chain.3',UM_SHOT('Hollow Whip',18,30,{su:4,re:10})],['chain.4',UM_SHOT('Night Spear',27,40,{su:5,re:14,hit:{limbs:['handF'],r:12,off:40,minR:10,maxR:120,dmg:27,kb:[2.8,-1.4],stun:22,stop:9}})]]},
   h:{name:'UNDERHANDS',m:[['heavy.1',UM_FLOOR('Grave Hand',16,20)],['heavy.2',UM_FLOOR('Grave Hand',18,24)],['heavy.3',UM_FLOOR('Black Bloom',22,28)],['heavy.4',UM_FLOOR('Night Rising',30,34,{hit:{limbs:['handF'],r:16,off:34,minR:10,maxR:118,dmg:30,kb:[.8,-7.4],stun:30,stop:10},launcher:true,windup:UP.palmFloor,strike:UP.rise,post:UP.rise})]]},
   t:{name:'DUSK',m:[['tri.1',UM_GRAB('Grasp',15,22)],['tri.2',UM_GRAB('Maw',18,26,UM_P(UP.claw,UP.claw2))],['tri.3',UM_SHOT('Void Spike',30,38,{hit:{limbs:['handF'],r:14,off:38,minR:10,maxR:118,dmg:30,kb:[3,-3],stun:26,stop:10}})]]}};
 
@@ -3768,7 +3769,7 @@ const XP_MUL={zalo:[1.0,1.0],tiger:[0.95,0.95],flakur:[1.05,1.0],umbra:[1.1,1.05
    the damage you deal (shinXP) and never drops, so abilities get stronger over the fight. */
 const START_SHIN=0;                    // everyone starts with empty bars
 /* what a Shin level gives you: [Lv1, Lv2, Lv3]  (MAX uses Lv3 + a little extra damage) */
-const LV_REGEN_T=[150*60,30*60,11*60]; // frames to refill a full reservoir over time (Lv1 barely refills)
+const LV_REGEN_T=[50*60,24*60,11*60]; // frames to refill a full reservoir over time (Lv1 barely refills)
 const LV_HIT_GAIN=[.6,1.6,3];          // Shin gained per damage dealt, multiplier
 const LV_SKILL_DMG=[.7,1,1.2];         // Shiki Genkai damage by level
 function skLv(att){const i=Math.min(att.shinLv,3)-1,c=att.def.skLv;return LV_SKILL_DMG[i]*(c?c[i]:1);}   // …with a per-fighter tuning on top
@@ -3788,6 +3789,8 @@ if(this.state!==s){this.state=s;this.st=0;}}
   phase(){const m=this.move;if(!m)return -1;return m.t<=m.su?0:m.t<=m.su+m.ac?1:2;}
   update(inp){
     this.t++;this.st++;if(this.def.tick)this.def.tick(this);
+    {const free=!Game.ult&&this.state!=='ko'&&!this.sp&&!this.move&&!this.grabbedBy&&!(this.opp&&this.opp.sp)&&!this.gone&&Game.sub==='play';   // safety net: nobody stays stuck under the floor or invisible once no move is holding them there
+      if(free&&(this.dcClip||(this.dcOffY||0)>0||this.hidden)){if((this._stuckT=(this._stuckT|0)+1)>=6){this.dcClip=false;if((this.dcOffY||0)>0)this.dcOffY=0;this.hidden=false;if(this.y>FLOOR){this.y=FLOOR;this.grounded=true;}this._stuckT=0;}}else this._stuckT=0;}
     if(this.highT>0){this.highT--;   // HOTBOX: high — frozen, swaying, coughing; one knockdown and it's over
       if(this.state==='ko'||this.state==='down'||Game.ult)this.highT=0;
       else if(this.grounded&&this.state!=='special'){this.move=null;this.stun=Math.max(this.stun,3);if(this.state!=='hit')this.setState('hit');this.vx*=.5;
@@ -3814,8 +3817,9 @@ if(this.state!==s){this.state=s;this.st=0;}}
     if(Game.frame-this.lastHitF>45&&this.stance>0)this.stance=Math.max(0,this.stance-.7);        // stance recovers when the pressure stops
     if(Game.frame-this.lastBlockF>60&&this.guard>0)this.guard=Math.max(0,this.guard-.4);          // …and so does the guard
     if(inp.ult)this.ultBuf=12;else if(this.ultBuf>0)this.ultBuf--;
-    if(inp.s1)this.s1Buf=7;else if(this.s1Buf>0)this.s1Buf--;
-    if(inp.s2)this.s2Buf=7;else if(this.s2Buf>0)this.s2Buf--;
+    if(inp.d||inp.u)this.lastDU=this.t;const duNear=(this.t-(this.lastDU==null?-99:this.lastDU))<=6;
+    if(inp.s1){this.s1Buf=7;this.s1T=this.t;this.s1D=duNear?1:0;}else if(this.s1Buf>0){this.s1Buf--;if(inp.d||inp.u)this.s1D=1;}   // ↓ / ↑ held at the press (or during its buffer) picks the variant, even if released a frame early
+    if(inp.s2){this.s2Buf=7;this.s2T=this.t;this.s2D=duNear?1:0;}else if(this.s2Buf>0){this.s2Buf--;if(inp.d||inp.u)this.s2D=1;}
     if(this.flash>0)this.flash--;
     if(!this.preview&&this.state!=='ko'){                  // Shin fuel: buffs drain it, otherwise it refills
       const sh=this.def.shin;
@@ -3885,7 +3889,8 @@ if(this.state!==s){this.state=s;this.st=0;}}
     const S=this.def.skills;if(!S)return false;
     for(const slot of['k','l']){
       const buf=slot==='k'?'s1Buf':'s2Buf';if(!this[buf])continue;
-      const sk=((inp.d||inp.u)&&S[slot+'d'])||S[slot];if(!sk){this[buf]=0;continue;}
+      const dv=(slot==='k'?this.s1D:this.s2D)||inp.d||inp.u;if(!dv&&S[slot+'d']&&this.t-((slot==='k'?this.s1T:this.s2T)|0)<2)continue;   /* a 2-frame grace: ↓ pressed a hair after R2 still counts */
+      const sk=(dv&&S[slot+'d'])||S[slot];if(!sk){this[buf]=0;continue;}
       if((where==='any')!==!!sk.instant)continue;
 
       if((where==='free'||where==='cancel')&&!sk.ground)continue;
@@ -7083,11 +7088,17 @@ const ULT={
       if(MT%12===0){ultTick(U,U.lethal?0:40);Snd.play(MT%24?'crack':'flesh');Game.shake=3;}
       if(MT%3===0){const hp=handW(f,'handF');U.parts.push({x:hp.x+rnd(-3,3),y:hp.y+rnd(-3,3),vx:rnd(-.6,.6),vy:-rnd(.3,1.2),life:14,c:Math.random()<.3?'#ffffff':V});}
       return;}
-    if(MT<=104){const k=(MT-50)/54;sp.pose=LIFT;hold(Math.min(.92,k*1.1));o.y+=Math.sin(MT*.9)*1.2;   // the body caves in on itself — a heap of meat in his fist
+    if(MT<=104){const k0=(MT-50)/54,k=U.lethal?k0:k0*.4;sp.pose=LIFT;hold(Math.min(.92,k*1.1));o.y+=Math.sin(MT*.9)*1.2;   // lethal: the body caves in to a heap of meat · survivable: it is crushed and twisted, not destroyed
       o.hidden=true;U.meltV={k:.3+k*.7,m:Math.min(.92,k*1.1),wr:3+k*8};U.cam={x:(f.x+o.x)/2,y:o.y-30,z:2.3};
       if(MT%8===0){Snd.play('flesh');bleed(o.x+rnd(-6,6),o.y-rnd(4,30)*(1-k),8,Math.random()<.5?1:-1);Game.shake=2+k*3;}if(MT%18===0)Snd.play('crack');
       return;}
-    if(MT===105){U.meltV=null;U.meat={x:o.x,y:o.y-6,vy:0,flat:0};sp.pose=P.stance;Snd.play('swing');}   // he lets go
+    if(MT===105){U.meltV=null;sp.pose=P.stance;Snd.play('swing');if(U.lethal)U.meat={x:o.x,y:o.y-6,vy:0,flat:0};else{o.hidden=false;o.poseOv=OP.hurtAir;U.body={vy:0};}}   // he lets go
+    if(U.body&&MT<=170){const B=U.body;if(o.y<FLOOR){B.vy+=.7;o.y=Math.min(FLOOR,o.y+B.vy);o.poseOv=OP.hurtAir;if(o.y>=FLOOR){o.grounded=true;o.poseOv=OP.ko;Snd.play('thud');FX.dust(o.x,FLOOR,12);Game.shake=5;}}else o.poseOv=OP.ko;   // the survivor drops in a heap…
+      U.cam={x:(f.x+o.x)/2,y:FLOOR-40,z:2};if(MT>=122&&MT<138){sp.pose=RAISE;f.x+=(o.x-d2*18-f.x)*.2;}
+      if(MT===138){sp.pose=STOMP;Object.assign(f.disp,STOMP);Game.hitstop=14;Game.shake=9;Game.flash=.3;U.red=.5;Snd.play('crack');Snd.play('boom');FX.add({type:'shock',x:o.x,y:FLOOR-2,life:26,max:420});FX.add({type:'impact',x:o.x,y:FLOOR-10,life:20,col:V,seed:7});for(let q=0;q<2;q++)bleed(o.x,FLOOR-6,20,q%2?1:-1);ultFinal(U,FINAL);o.poseOv=OP.ko;}   // …and he stamps on it
+      if(MT>138&&MT<150)sp.pose=STOMP;else if(MT>=150)sp.pose=P.stance;
+      if(MT===170){o.poseOv=null;o.state='down';o.st=0;o.y=FLOOR;o.grounded=true;U.body=null;}
+      return;}
     const M=U.meat;
     if(M&&MT<=170){if(M.y<FLOOR-3){M.vy+=.7;M.y=Math.min(FLOOR-3,M.y+M.vy);if(M.y>=FLOOR-3){Snd.play('flesh');Snd.play('thud');bleed(M.x,FLOOR-3,16,1);bleed(M.x,FLOOR-3,16,-1);Game.shake=4;}}
       U.cam={x:(f.x+M.x)/2,y:FLOOR-40,z:2};
@@ -7099,8 +7110,6 @@ const ULT={
         for(let q=0;q<3;q++)bleed(M.x,FLOOR-4,30,q%2?1:-1);
         if(U.lethal){ultFinal(U,FINAL);o.hidden=true;o.gone=true;o.x=M.x;}}
       if(MT>138&&MT<150)sp.pose=STOMP;else if(MT>=150)sp.pose=P.stance;
-      if(!U.lethal&&MT===160){U.meat=null;o.hidden=false;o.neckBent=0;o.poseOv=null;o.y=FLOOR;o.grounded=true;o.x=M.x;Game.impact={t:6,x:o.x,y:o.y-30,col:V};Snd.play('mutate');   // the body pulls itself back together
-        ultFinal(U,FINAL);o.state='down';o.st=0;}
       return;}
     U.dark*=.92;sp.pose=P.stance;if(MT>=200){U.meat=null;f.awake=false;f.awakeGlow=0;ultEnd(U);}
   }
@@ -7360,6 +7369,19 @@ function ikMinionDraw(g,x,y,s,t,dir,ph){
   limb(K(3,9),K(8,8+cr*2),K(11,0));limb(K(2,7),K(6,4-cr),K(8,0));                           // clawing front arms
   const hd=K(5+cr*.5,12);g.fillStyle=IKP.out;discP(g,hd.x,hd.y,3.8*s);g.fillStyle=IKP.base;discP(g,hd.x,hd.y,2.9*s);
   g.fillStyle='#120408';pxR(g,hd.x+dir*1,hd.y-1);pxR(g,hd.x+dir*2.4,hd.y);g.fillStyle=IKP.meat;lineP(g,hd.x+dir*.5,hd.y+1.6,hd.x+dir*2.6,hd.y+1.2);   // hollow eyes, torn mouth
+  const lv=ikMinionDraw.lv||1;ikMinionDraw.lv=1;if(lv<2||ph==='fly')return;
+  /* Lv2: it has grown — a second pair of arms out of its sides, ribs through the skin, more bone, eyes that glow */
+  limb(K(0,8),K(4,13+cr),K(9,15-cr*2));limb(K(-3,9),K(-1,15),K(4,18+cr));
+  ikSpike(g,K(0,13).x,K(0,13).y,K(-1,19).x,K(-1,19).y,1);ikSpike(g,K(-5,10).x,K(-5,10).y,K(-10,14).x,K(-10,14).y,1);
+  g.fillStyle='#e8d8c8';for(let i=0;i<3;i++){const a=K(-3+i*1.6,7),b=K(-2+i*1.6,4.5);lineP(g,a.x,a.y,b.x,b.y);}
+  g.fillStyle='#d080ff';pxR(g,hd.x+dir*1,hd.y-1);pxR(g,hd.x+dir*2.4,hd.y);
+  if(lv<3)return;
+  /* Lv3: an abomination — a second head splitting out of the shoulder, a mouth torn open in its belly, a whip of a tail, a violet glow */
+  const h2=K(-1+cr*.6,15);g.fillStyle=IKP.out;discP(g,h2.x,h2.y,3.2*s);g.fillStyle=IKP.base;discP(g,h2.x,h2.y,2.4*s);g.fillStyle='#d080ff';pxR(g,h2.x+dir*1.2,h2.y-.6);
+  g.fillStyle=IKP.out;for(let k=-1;k<=1;k++)lineP(g,h2.x+dir*.4,h2.y+1.2+k*.4,h2.x+dir*2.4,h2.y+1.6);
+  const mo=K(1,6.5),op=1.6+Math.abs(cr)*1.8;g.fillStyle='#120408';discP(g,mo.x,mo.y,op*s*.5);g.fillStyle='#f0e6dc';for(let i=-1;i<=1;i++){pxR(g,mo.x+i*s,mo.y-op*s*.35);pxR(g,mo.x+i*s+.5,mo.y+op*s*.35);}   // belly maw
+  {let p=K(-6,7);for(let i=1;i<=6;i++){const q=K(-6-i*2.2,7+Math.sin(t*.25+i*.9)*2.4+i*.6);g.fillStyle=IKP.out;for(let k=-1;k<=1;k++)lineP(g,p.x,p.y+k*.4,q.x,q.y+k*.4);g.fillStyle=i%2?IKP.shade:IKP.base;lineP(g,p.x,p.y,q.x,q.y);p=q;}ikSpike(g,p.x,p.y,p.x-dir*4*s,p.y-2*s,1);}   // tail
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.16+.06*Math.sin(t*.2);g.fillStyle='#a040ff';discP(g,K(0,8).x,K(0,8).y,11*s);g.restore();
 }
 const meltC=document.createElement('canvas');meltC.width=SW;meltC.height=SH;const meltG=meltC.getContext('2d');
 function drawMelt(g,o,k,m,wr,t){                         // the victim's body writhes, then melts down toward the floor
@@ -7427,7 +7449,7 @@ Object.assign(HazK,{
     draw(g,h){
       if(h.ph==='fly'){g.fillStyle=IKP.out;discP(g,h.x,h.y,3.4);g.fillStyle=IKP.meat;discP(g,h.x,h.y,2.5);g.fillStyle=IKP.base;pxR(g,h.x-1,h.y-1);return;}
       const s=h.ph==='grow'?Math.max(.2,(h.t-h.g0)/18):h.ph==='die'?Math.max(0,1-(h.t-h.d0)/14):1;
-      ikMinionDraw(g,h.x,FLOOR-(h.hop||0),s*2.1,h.t+(h.atk>0?h.atk*3:0),h.dir,h.ph);}}
+      ikMinionDraw.lv=h.lv||1;ikMinionDraw(g,h.x,FLOOR-(h.hop||0),s*2.1*(1+.14*((h.lv||1)-1)),h.t+(h.atk>0?h.atk*3:0),h.dir,h.ph);}}
 });
 CharFX.ikato={
   active(f,m){if(f.shinLv<2)return;const p=limbPt(m.J,m.def.hit.limbs[0]),x=f.x+p.x*f.facing,y=f.y+p.y;for(let i=0;i<f.shinLv;i++)FX.add({type:'mote',x:x+rnd(-4,4),y:y+rnd(-4,4),vy:-rnd(.3,1),life:10,c:i%2?'#e0b0ff':'#b04dff'});},
@@ -7900,16 +7922,16 @@ function snMane(J,f,o){const c=J.head,a=J.ha,ca=Math.cos(a),sa=Math.sin(a),tf=(x
   ln(tf(-6,-12),tf(-12,-10),hi);ln(tf(-13,-4),tf(-17,1),hi);ln(tf(-12,6),tf(-15,11),hi);ln(tf(-7,12),tf(-9,16),hi);}
 function snIsCpu(f){return Game.mode==='fight'&&!Game.online&&(f===Game.f[1]||(Game.watch&&f===Game.f[0]));}
 const SN_COL={red:['#fff4d0','#ffb040','#ff4a10','#9a1808'],yellow:['#ffffff','#fff080','#ffc020','#e0640c'],twin:['#ffffff','#ffd060','#ff6a14','#a01c08']};
-function drawSun(g,x,y,r,kind,t){if(r<=.5)return;const c=SN_COL[kind]||SN_COL.red;
+function drawSun(g,x,y,r,kind,t){if(r<=.5)return;const c=SN_COL[kind]||SN_COL.red;   /* a real little sun: a white-hot core, a churning surface, long corona spikes and prominences arcing off it */
   g.save();g.globalCompositeOperation='lighter';
-  {const gr=g.createRadialGradient(x,y,r*.4,x,y,r*3.2);gr.addColorStop(0,c[1]);gr.addColorStop(.25,c[2]);gr.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=.42;g.fillStyle=gr;g.fillRect(x-r*3.2,y-r*3.2,r*6.4,r*6.4);}   // the heat it throws off
-  g.globalAlpha=.55;g.fillStyle=c[2];const nt=Math.max(6,Math.round(r*.7));for(let i=0;i<nt;i++){const a=i/nt*6.283-t*.05+Math.sin(t*.11+i)*.3,L=r*(1.35+.55*Math.abs(Math.sin(t*.21+i*1.7)));   // flame tongues licking off it
-    for(let k=-1;k<=1;k++){const b=a+k*.09;lineP(g,x+Math.cos(b)*r*.7,y+Math.sin(b)*r*.7,x+Math.cos(a)*L,y+Math.sin(a)*L);}}
-  g.globalAlpha=.22;g.fillStyle=c[2];discP(g,x,y,r*2);g.globalAlpha=.3;discP(g,x,y,r*1.45);
-  g.globalAlpha=.8;g.fillStyle=c[1];const n=Math.max(8,Math.round(r*1.4));for(let i=0;i<n;i++){const a=i/n*6.283+t*.03,L=r*(1.15+.35*Math.abs(Math.sin(t*.3+i*2.1)));lineP(g,x+Math.cos(a)*r*.8,y+Math.sin(a)*r*.8,x+Math.cos(a)*L,y+Math.sin(a)*L);}   // corona
+  {const gr=g.createRadialGradient(x,y,r*.3,x,y,r*4);gr.addColorStop(0,c[1]);gr.addColorStop(.18,c[2]);gr.addColorStop(.5,'rgba(255,80,10,.18)');gr.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=.55;g.fillStyle=gr;g.fillRect(x-r*4,y-r*4,r*8,r*8);}   // the heat haze around it
+  const ns=Math.max(10,Math.round(r*1.3));for(let i=0;i<ns;i++){const a=i/ns*6.283+t*.012*(i%2?1:-1),L=r*(1.5+.9*Math.abs(Math.sin(t*.13+i*2.7)))+(i%3===0?r*.6:0),w=r*(.13+.05*(i%2));   // corona spikes: long thin rays, every one breathing
+    const ca=Math.cos(a),sa=Math.sin(a),px=-sa,py=ca;g.globalAlpha=.5;g.fillStyle=i%3?c[2]:c[1];g.beginPath();g.moveTo(x+ca*r*.8+px*w,y+sa*r*.8+py*w);g.lineTo(x+ca*L,y+sa*L);g.lineTo(x+ca*r*.8-px*w,y+sa*r*.8-py*w);g.closePath();g.fill();}
+  if(r>4){g.globalAlpha=.7;g.strokeStyle=c[1];g.lineWidth=Math.max(1,r*.12);for(let k=0;k<3;k++){const a=t*.03+k*2.1,a2=a+.7+.2*Math.sin(t*.05+k);g.beginPath();g.arc(x+Math.cos((a+a2)/2)*r*1.05,y+Math.sin((a+a2)/2)*r*1.05,r*.42,a+Math.PI*.9,a+Math.PI*2.1);g.stroke();}}   // prominences: loops of fire off the edge
   g.restore();
-  g.fillStyle=c[3];discP(g,x,y,r);g.fillStyle=c[2];discP(g,x-r*.08,y-r*.08,r*.86);g.fillStyle=c[1];discP(g,x-r*.15,y-r*.15,r*.6);g.fillStyle=c[0];discP(g,x-r*.2,y-r*.22,r*.3);
-  if(r>6){g.fillStyle=c[3];for(let i=0;i<Math.round(r*.8);i++){const a=i*2.4+t*.05,d=r*(.35+.55*((i*37)%10)/10);pxR(g,x+Math.cos(a)*d,y+Math.sin(a)*d);}}}   // the churning surface
+  {const gr=g.createRadialGradient(x-r*.25,y-r*.25,r*.05,x,y,r);gr.addColorStop(0,c[0]);gr.addColorStop(.35,c[1]);gr.addColorStop(.8,c[2]);gr.addColorStop(1,c[3]);g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,6.283);g.fill();}   // the body
+  if(r>3){g.save();g.beginPath();g.arc(x,y,r,0,6.283);g.clip();g.globalAlpha=.45;for(let i=0;i<Math.round(r*1.6);i++){const a=i*2.399+t*.04,d=r*Math.sqrt(((i*37)%100)/100),bx=x+Math.cos(a)*d,by=y+Math.sin(a)*d,s2=Math.max(1,r*.16*(.6+.4*Math.sin(t*.2+i)));g.fillStyle=(i+(t>>2))%3?c[1]:c[3];g.fillRect(Math.round(bx-s2/2),Math.round(by-s2/2),Math.round(s2),Math.round(s2));}g.restore();}   // the surface boils
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.9;g.fillStyle=c[0];discP(g,x-r*.15,y-r*.18,r*.35);g.restore();}   // white-hot heart
 function snBoom(x,y,R,kind,small){FX.add({type:'sunboom',x,y,R,kind,life:small?12:22+Math.round(R*.3)});
   const n=Math.round(small?R*.8:R*1.4);FX.add({type:'drop',life:small?30:60,parts:Array.from({length:n},()=>{const a=rnd(0,6.283),v=rnd(1,small?2.4:4+R*.05);return{x:x+rnd(-2,2),y:y+rnd(-2,2),vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.4,s:Math.random()<.3?2:1,c:Math.random()<.4?'#fff0c0':Math.random()<.5?'#ffc04a':'#ff9a3a'};})});
   if(!small){for(let i=0;i<6+R*.2;i++)FX.add({type:'smoke',x:x+rnd(-R*.5,R*.5),y:y+rnd(-R*.5,R*.3),vx:rnd(-1,1),vy:-rnd(.4,1.4),r0:3,r1:R*.35+rnd(0,8),life:50+rnd(0,30),drift:.3});   // black smoke rolls up off the blast
@@ -8080,9 +8102,9 @@ function azCloudBlob(g,x,y,r,t){g.save();g.globalAlpha=.75;for(let i=0;i<7;i++){
 HazK.azCloud={step(h){const f=h.owner,o=f.opp,L=h.lv-1;h.r=Math.min(h.R,h.r+h.R/14);
     if(h.t%3===0)FX.add({type:'smoke',x:h.x+rnd(-h.R,h.R)*.8,y:h.y+rnd(-h.R,h.R)*.45,r0:4,r1:10+h.R*.2,life:40,drift:.08});
     if(h.t<0)return;
-    const inside=o.state!=='ko'&&Math.abs(o.x-h.x)<h.r+8&&Math.abs(o.y-44-h.y)<h.r*.6+30;if(inside)o.snare=Math.max(o.snare,4);/* thick smoke: walk out slowly */
-    if(inside&&h.t%12===0&&h.t>8){const cx=o.x+rnd(-8,8),cy=o.y-rnd(24,70);h.cuts.push({x:cx,y:cy,a:rnd(0,3.14),t:0});
-      if(hazardHit(f,o,{dmg:[8,10,12][L],stun:14,stop:2,cx,cy,col:'#9a98a6',kbx:0,kby:0,noScale:true})){Snd.play('slice');if(Math.random()<.5)bleed(cx,cy,3,Math.random()<.5?1:-1);}}
+    const inside=o.state!=='ko'&&Math.abs(o.x-h.x)<h.r+8&&Math.abs(o.y-44-h.y)<h.r*.6+30;
+    if(inside&&h.t%26===0&&h.t>8){const cx=o.x+rnd(-8,8),cy=o.y-rnd(24,70);h.cuts.push({x:cx,y:cy,a:rnd(0,3.14),t:0});
+      if(hazardHit(f,o,{dmg:[9,12,15][L],stun:5,stop:2,cx,cy,col:'#9a98a6',kbx:0,kby:0,noScale:true})){Snd.play('slice');if(Math.random()<.5)bleed(cx,cy,3,Math.random()<.5?1:-1);}}
     for(const c of h.cuts)c.t++;h.cuts=h.cuts.filter(c=>c.t<10);
     if(h.t>=h.life){h.r*=.9;if(h.t>h.life+20)h.dead=true;}},
   draw(g,h){const r=h.r;if(r<=1||h.t<0)return;g.save();g.globalAlpha=.5;g.fillStyle='#24222c';discP(g,h.x,h.y+r*.15,r*.7);for(let i=0;i<16;i++){const a=i*2.4+h.t*.02,d=r*(.3+.5*((i*37)%10)/10);g.globalAlpha=.35;g.fillStyle=i%3?'#4a4856':'#6a6876';discP(g,h.x+Math.cos(a)*d,h.y+Math.sin(a)*d*.55,r*.42);}g.restore();},
@@ -8123,11 +8145,6 @@ function itFx(f,sp){const S=f.def.skills,d=f.facing,L=(sp.lv||1)-1;
     else if(!sp._itLand&&f.grounded&&f.y>=FLOOR-1&&sp.t>2){sp._itLand=1;const x=f.x+d*10;FX.add({type:'shock',x,y:FLOOR-2,life:22,max:240+L*120});FX.dust(x,FLOOR,14+L*6);
       FX.add({type:'drop',life:70,parts:Array.from({length:14+L*8},()=>({x:x+rnd(-10,10),y:FLOOR-2,vx:rnd(-4,4),vy:-rnd(2,6),s:Math.random()<.4?2:1,c:Math.random()<.5?'#6a6070':'#9a90a0'}))});
       FX.add({type:'crack',x,y:FLOOR-1,life:140,lines:Array.from({length:7+L*2},()=>{const a=Math.PI+rnd(.1,Math.PI-.1),l=rnd(14,40+L*10);return[Math.cos(a)*l,Math.sin(a)*l*.25];})});}}}
-/* Ikato's first ○: a real front kick now — knee chambered high, he leans back into it, the arms swing out for balance, the leg snaps back */
-DEFS.ikato.tick=(function(prev){return function(f){if(prev)prev(f);const m=f.move&&f.move.def;if(!m||m.id!=='heavy.1'||m._ikFix||!m.windupF)return;m._ikFix=1;
-  m.windupF=Object.assign({},m.windupF,{t:-2,h:-4,lF0:80,lF1:-122,lB0:-14,lB1:-20,aF0:40,aF1:96,aB0:-8,aB1:90});
-  m.strikeF=Object.assign({},m.strikeF,{rx:5,t:-17,h:-2,lF0:72,lF1:-8,lB0:-10,lB1:-18,aF0:28,aF1:70,aB0:-34,aB1:56,fpF:.6});
-  m.postF=Object.assign({},m.postF,{t:-6,h:-4,lF0:68,lF1:-94,lB0:-14,lB1:-16,aF0:44,aF1:96,aB0:0,aB1:100});};})(DEFS.ikato.tick);
 DEFS.kamo.tick=function(f){kmAuraTick(f);};
 DEFS.kamo.poseHook=function(f){return DEFS.zalo.poseHook(f);};   // floating: legs hang loose, toes down, the lean when he moves — the same as Zeylo
 /* Ikato hits harder: every skill +30% */
@@ -8161,12 +8178,13 @@ DEFS.anzai.skills={
         if(sp.t>=30){f.sp=null;f.setState('idle');}}},
     ai:(me,op,adx)=>adx<200&&Math.random()<.03},
   /* ↓ R1 — SMOKE CLOUD: he pulls the cigarette out and breathes a cloud in front of him; inside it, the smoke cuts */
-  kd:{name:'SMOKE CLOUD',costBy:[2,3,4],ground:true,quick:true,R:[38,56,72],life:[280,400,540],
+  kd:{name:'SMOKE CLOUD',costBy:[2,3,4],ground:true,quick:true,R:[36,48,60],life:[220,280,340],
     start(f,lv){f.sp={sk:this,t:0,lv:Math.min(lv,3),pose:f.def.poseF.smoke,ph:'drag'};f.setState('special');f.vx=0;},
     update(f){const sp=f.sp,P=f.def.poseF,L=sp.lv-1;sp.t++;f.vx=0;
       if(sp.t<12){sp.pose=P.smoke;return;}
       sp.pose=P.exhale;if(sp.t===13){const m=azMouth(f),R=this.R[L];azPuff(m.x,m.y,6+L*4,f.facing,true);Snd.play('dash');
-        for(let c=0;c<=L;c++){const off=R*.7+24+c*(R*1.35+10);Game.haz.push({kind:'azCloud',owner:f,lv:sp.lv,x:clamp(f.x+f.facing*off,WALL_L,WALL_R),y:FLOOR-Math.max(46,R*.6)-(c%2)*10,R,r:4,life:this.life[L]-c*30,t:-c*6,cuts:[]});}/* one cloud per level, rolled out one after another */}
+        {const mine=Game.haz.filter(h=>h.kind==='azCloud'&&h.owner===f&&!h.dead);for(const h of mine)if(h.t<h.life)h.t=h.life;}   /* JP nerf: a new cast clears his old clouds — never a whole map of smoke */
+        for(let c=0;c<=Math.min(L,1);c++){const off=R*.7+24+c*(R*1.35+10);Game.haz.push({kind:'azCloud',owner:f,lv:sp.lv,x:clamp(f.x+f.facing*off,WALL_L,WALL_R),y:FLOOR-Math.max(46,R*.6)-(c%2)*10,R,r:4,life:this.life[L]-c*30,t:-c*6,cuts:[]});}/* one cloud per level, rolled out one after another */}
       if(sp.t>=26){f.sp=null;f.setState('idle');}},
     ai:(me,op,adx)=>adx>40&&adx<160&&Math.random()<.02},
   /* R2 — ASHTRAY: smoke-step behind them, kick them down, sit on them, one slow drag — and he puts the cigarette out on their face */
@@ -10692,15 +10710,15 @@ DEFS.umbra.skills={
   /* R1 — SHADOW FORM: he stops being solid. Everything passes through him — he can still hit */
   /* R1 — SHADOW FORM: a toggle. It costs one bar to step into, then it eats his Shin while he stays in it — the more Shin, the longer.
      Press again to come back out; it also ends when the Shin runs dry. */
-  k:{name:'SHADOW FORM',instant:true,costBy:[1,1,1],drain:75,
-    start(f,lv,slot){const L=Math.min(lv,3)-1,rate=1/(this.drain*((f.pk&&f.pk.umVeil)||1));f.phaseT=999;
+  k:{name:'SHADOW FORM',instant:true,costBy:[1,1,1],drain:[260,210,170],
+    start(f,lv,slot){const L=Math.min(lv,3)-1,rate=1/((Array.isArray(this.drain)?this.drain[L]:this.drain)*((f.pk&&f.pk.umVeil)||1));f.phaseT=999;
       f.buff={slot,sk:this,lv:L+1,tick:(f)=>{f.phaseT=999;f.shin=Math.max(0,f.shin-rate);if(Game.frame%20===0){const p=nfJoint(f);FX.add({type:'umsmoke',x:p.x,y:p.y,r0:2,r1:8,life:26,drift:.6,a:.7});}if(f.shin<=0)this.stop(f);}};
       for(let i=0;i<14;i++){const p=nfJoint(f);FX.add({type:'umsmoke',x:p.x,y:p.y,r0:3,r1:10,life:30,drift:.6,vx:rnd(-1,1),a:.8});}
       FX.add({type:'ring',x:f.x,y:f.y-44,r0:40,r1:6,life:14,col:'#000000',a:.9});Snd.play('void');setTag(f,'SHADOW FORM','#c8c8d4');},
     stop(f){f.buff=null;f.phaseT=0;for(let i=0;i<8;i++){const p=nfJoint(f);FX.add({type:'umsmoke',x:p.x,y:p.y,r0:2,r1:7,life:20,drift:.4,a:.6});}},
     ai:(me,op,adx)=>(!me.buff&&me.shin>=2.5&&adx<140&&Math.random()<.06)||(me.buff&&me.buff.sk&&me.buff.sk.name==='SHADOW FORM'&&me.shin<1.2&&Math.random()<.05)},
   /* ↓ R1 — SHADOW BIND */
-  kd:{name:'SHADOW BIND',names:['SHADOW BIND','SHADOW BIND','BLACK THORNS'],costBy:[2,3,4],ground:true,R:[230,290,350],arms:[10,14,22],ticks:[6,9,14],tick:[12,12,10],fin:[120,150,220],
+  kd:{name:'SHADOW BIND',names:['SHADOW BIND','SHADOW BIND','BLACK THORNS'],costBy:[1,2,3],ground:true,R:[230,290,350],arms:[10,14,22],ticks:[6,9,14],tick:[12,12,10],fin:[120,150,220],
     start(f,lv){const L=Math.min(lv,3)-1;f.sp={sk:this,t:0,lv:L+1,pose:f.def.poseF.palmFloor,ph:'reach'};f.setState('special');f.vx=0;Game.cine={f,out:0};
       const n=this.arms[L],arms=[];for(let i=0;i<n;i++){const side=i%2?1:-1;arms.push({rx:0,side,dist:rnd(18,70),j:(i*5+3)%14,ox:rnd(-2,2),oy:rnd(-2,2),seed:(i*131+7)|0,delay:i*.6});}
       const hz={kind:'umBind',owner:f,x0:f.x+f.facing*10,x:f.x+f.facing*10,t:0,pool:0,hands:0,n,arms,spk:[]};Game.haz.push(hz);f.sp.hz=hz;Snd.play('void');},
@@ -10727,7 +10745,7 @@ DEFS.umbra.skills={
         if(sp.t>=26)end();}},
     ai:(me,op,adx)=>op.grounded&&adx>50&&adx<260&&Math.random()<.02},
   /* R2 — SHADOW DIVE: he sinks into the floor, his shadow slides under them — and he comes up out of THEIR shadow */
-  l:{name:'SHADOW DIVE',names:['SHADOW DIVE','SHADOW DIVE','UNDERTOW'],costBy:[2,3,4],ground:true,R:[240,300,360],dmg:[[60,190],[48,40,40,230],[42,36,36,36,48,300]],
+  l:{name:'SHADOW DIVE',names:['SHADOW DIVE','SHADOW DIVE','UNDERTOW'],costBy:[1,2,3],ground:true,R:[240,300,360],dmg:[[60,190],[48,40,40,230],[42,36,36,36,48,300]],
     start(f,lv){const L=Math.min(lv,3)-1;f.sp={sk:this,t:0,lv:L+1,pose:f.def.poseF.sink,ph:'sink'};f.setState('special');f.vx=0;Game.cine={f,out:0};Snd.play('void');},
     update(f){const sp=f.sp,o=f.opp,P=f.def.poseF,OP=o.def.poseF,L=sp.lv-1,D=this.dmg[L];sp.t++;f.vx=0;
       const end=()=>{f.dcClip=false;f.dcOffY=0;f.hidden=false;f.sp=null;f.setState('idle');};
@@ -10758,7 +10776,7 @@ DEFS.umbra.skills={
         if(sp.t>=24)end();}},
     ai:(me,op,adx)=>adx>70&&adx<280&&Math.random()<.02},
   /* ↓ R2 — ECLIPSE */
-  ld:{name:'ECLIPSE',names:['ECLIPSE','ECLIPSE','TOTAL ECLIPSE'],costBy:[2,3,4],ground:true,quick:true,life:[260,320,400],every:[44,38,32],
+  ld:{name:'ECLIPSE',names:['ECLIPSE','ECLIPSE','TOTAL ECLIPSE'],costBy:[1,2,3],ground:true,quick:true,life:[260,320,400],every:[44,38,32],
     start(f,lv){const L=Math.min(lv,3)-1;f.sp={sk:this,t:0,lv:L+1,pose:f.def.poseF.raise};f.setState('special');f.vx=0;
       for(const h of Game.haz)if(h.kind==='umEclipse')h.life=Math.min(h.life,h.t+10);
       Game.haz.push({kind:'umEclipse',owner:f,lv:L+1,t:0,life:this.life[L],every:this.every[L],traps:[],dark:0});Snd.play('hole');Snd.play('rumble');},
@@ -11105,7 +11123,7 @@ function tgCharge(f){f.escT=Game.frame;if((f.esc|0)<TG_ESC.length)f.esc=(f.esc|0
 DEFS.tiger.dmgHook=function(att,vic,m){if(m.def.special)return 1;if(Game.frame-(att.bigT|0)<40)return .8;const n=att.esc|0;att.escT=Game.frame;if(n>=TG_ESC.length){att.esc=0;att._tgBig=1;att.bigT=Game.frame;return 12;}att.esc=n+1;return TG_ESC[n];};
 DEFS.tiger.onSkHit=function(f){};   // JP: only his normal melee hits fill the bar                                        // his skill hits fill the bar too (they don't use it up)
 DEFS.tiger.hitHook=function(att,vic,m,dealt,cx,cy){if(att._tgBig){att._tgBig=0;tgBig(att,vic,cx,cy);}};
-DEFS.tiger.tick=function(f){if(f.preview)return;if(f.state==='ko'||(f.esc&&Game.frame-(f.escT|0)>300))f.esc=0;   // stop hitting for five seconds and it resets
+DEFS.tiger.tick=function(f){if(f.preview)return;if(f.state==='ko')f.esc=0;else if(f.esc&&Game.frame-(f.escT|0)>480){f.esc--;f.escT=Game.frame-480+90;}   // JP: the charge holds 8 s after his last hit, then drains one step every 1.5 s instead of resetting
   const o=f.opp;if(o&&o._tgKD){const d=o._tgKD;o._tgKD=0;if(o.state==='hit'){o.kdForce=true;o.vx=d*6/o.S.weight;o.vy=-4.4;o.grounded=false;o.launched=true;}}
   if(o&&o.tgArm>0)o.tgArm--;if(o&&o.tgGut>0){o.tgGut--;if(Game.frame%12===0&&o.hp>1&&o.state!=='ko'){o.hp-=Math.min(o.hp-1,7);o.chipHold=30;const gp=o.lastJ?jW(o,o.lastJ.at(7,2)):{x:o.x,y:o.y-32};bleed(gp.x,gp.y,4,Math.random()<.5?1:-1);}
     if(Game.frame%5===0&&o.lastJ){const gp=jW(o,o.lastJ.at(7,2));FX.add({type:'drop',life:40,parts:[{x:gp.x+rnd(-2,2),y:gp.y,vx:rnd(-.3,.3),vy:rnd(.2,.8),s:1,c:Math.random()<.5?'#c42020':'#8e1010'}]});}}};   // it runs out of the belly
@@ -12597,7 +12615,7 @@ function drawC4(g,p,b){const x=Math.round(p.x),y=Math.round(p.y),L=b.lv,rate=[40
     g.fillStyle='#d02a2a';g.fillRect(x+6,y-7,1,4);g.fillStyle='#2a5ad0';g.fillRect(x+7,y-6,1,3);g.fillStyle='#e0c020';g.fillRect(x-6,y-6,1,3);
     g.fillStyle=blink?'#ff3a2a':'#5a0a0a';g.fillRect(x-5,y-5,2,1);}
   if(blink){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.3;g.fillStyle='#ff2a2a';discP(g,x,y,L*2+2);g.restore();}}
-function hsExplode(f,v,b,last){const p=hsBombPos(v,b),L=b.lv-1,R=[22,36,58][L],DMG=[80,125,190][L],dir=p.x>=f.x?1:-1;
+function hsExplode(f,v,b,last){const p=hsBombPos(v,b),L=b.lv-1,R=[28,46,72][L],DMG=[110,170,260][L],dir=p.x>=f.x?1:-1;
   snBoom(p.x,p.y,R,L===2?'twin':'red',L===0);if(L===0)Snd.play('boom');Snd.play('heavy');
   Game.shake=Math.max(Game.shake,4+L*3);Game.flash=Math.max(Game.flash,.2+L*.15);if(L>=1)Game.impact={t:3+L*2,x:p.x,y:p.y,col:'#ff7a2a'};
   if(L===2){FX.add({type:'shock',x:p.x,y:p.y,life:30,max:520});Game.slow=Math.max(Game.slow,14);}
@@ -13151,7 +13169,17 @@ function drawTemple(g,cx,top,t){if(top>=FLOOR-2)return;
     g.fillStyle=G;for(const s of[-1,1]){for(let k=0;k<6;k++)g.fillRect(Math.round(cx+s*(w/2+k)-(s<0?1:0)),Math.round(y-k*.7-1),1,2);}};                // upturned eaves
   roof(wy,120,12);g.fillStyle='#3a0e12';g.fillRect(Math.round(cx-26),Math.round(wy-30),52,18);g.fillStyle=G;for(const x of[-26,20])g.fillRect(Math.round(cx+x),Math.round(wy-30),6,18);
   roof(wy-30,84,10);roof(wy-52,48,8);g.fillStyle=G;g.fillRect(Math.round(cx-1),Math.round(wy-80),3,20);g.fillStyle=GL;discP(g,cx,wy-82,3);   // spire
-  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.12+.06*Math.sin(t*.1);g.fillStyle='#ffd66b';discP(g,cx,wy-20,70);g.restore();}
+  /* more weight and light: weathered stone, metal-gold sheen, tiled roofs, hanging lanterns, light pouring out of the door */
+  {const R=mulberry(77);g.fillStyle='rgba(0,0,0,.28)';for(let i=0;i<60;i++){const x=cx-34+R()*68,y=top+6+R()*(FLOOR-top-8);g.fillRect(Math.round(x),Math.round(y),1+(R()*3|0),1);}   // pitted stone
+    g.fillStyle='rgba(10,6,14,.8)';for(let i=0;i<5;i++){let x=cx-30+R()*60,y=FLOOR-2;for(let k=0;k<8;k++){const nx=x+(R()-.5)*8,ny=y-6-R()*8;lineP(g,x,y,nx,ny);x=nx;y=ny;if(y<top+10)break;}}}   // cracks running up the pillar
+  {const sh=g.createLinearGradient(cx-64,0,cx+64,0);sh.addColorStop(0,'rgba(255,240,180,0)');sh.addColorStop(.45+.1*Math.sin(t*.03),'rgba(255,250,220,.45)');sh.addColorStop(1,'rgba(255,240,180,0)');
+    g.save();g.globalCompositeOperation='lighter';g.fillStyle=sh;g.fillRect(cx-64,top-3,128,5);g.fillRect(cx-60,wy-12,120,10);g.fillRect(cx-42,wy-40,84,9);g.restore();}   // light gliding over the gold
+  g.fillStyle='rgba(60,30,8,.6)';for(const[yy,w]of[[wy-2,116],[wy-32,80],[wy-54,44]])for(let x=-w/2;x<w/2;x+=4)g.fillRect(Math.round(cx+x),Math.round(yy-8),1,7);   // roof tiles
+  for(const lx of[-58,-30,30,58]){const sw=Math.sin(t*.06+lx)*1.5,ly=wy-2+10+sw*.3,x=cx+lx+sw;g.fillStyle='#2a1a10';lineP(g,cx+lx,wy-2,x,ly-5);g.fillStyle='#b81e1e';g.fillRect(Math.round(x-3),Math.round(ly-5),6,9);g.fillStyle='#ff8a3a';g.fillRect(Math.round(x-2),Math.round(ly-4),4,7);g.fillStyle='#2a1a10';g.fillRect(Math.round(x-3),Math.round(ly-6),6,1);g.fillRect(Math.round(x-3),Math.round(ly+4),6,1);
+    g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.25+.08*Math.sin(t*.3+lx);g.fillStyle='#ff9a40';discP(g,x,ly,10);g.restore();}   // paper lanterns swinging on the eaves
+  g.save();g.globalCompositeOperation='lighter';{const rg=g.createLinearGradient(0,wy+10,0,wy+80);rg.addColorStop(0,'rgba(255,214,107,.45)');rg.addColorStop(1,'rgba(255,214,107,0)');g.fillStyle=rg;g.beginPath();g.moveTo(cx-8,wy+10);g.lineTo(cx+8,wy+10);g.lineTo(cx+34,wy+80);g.lineTo(cx-34,wy+80);g.closePath();g.fill();}   // light pouring out of the door
+  g.globalAlpha=.12+.06*Math.sin(t*.1);g.fillStyle='#ffd66b';discP(g,cx,wy-20,70);g.restore();
+  g.save();g.globalAlpha=.35;g.fillStyle='#a24dff';for(let i=0;i<4;i++){const y=FLOOR-((t*1.2+i*40)%(FLOOR-top));g.fillRect(Math.round(cx-36),Math.round(y),72,1);}g.restore();}   // pulses of corruption climbing the pillar
 /* a sea of yokai: heads, eyes, teeth and claws churning up out of the floor */
 function drawSeaBack(g,lvl,t){const sc=lvl/84,top=FLOOR-lvl*1.15;   // the far rows, behind everyone: tall horned shapes in the dark
   for(let i=0;i<22;i++){const bx=Game.ult.mx-W/2+(i*31+Math.sin(i*2.1)*12)%(W+40)-20,s=(18+(i*7)%14)*sc,by=top-s*.4+Math.sin(t*.05+i)*3;   // the far row: big horned shapes in the dark
@@ -13164,7 +13192,11 @@ function drawSea(g,lvl,t,foc,maw,mx){if(lvl<=0)return;const top=FLOOR-lvl*.55,sc
   for(let i=0;i<44;i++){const bx=Game.ult.mx-W/2+(i*15+Math.sin(i*1.7)*8+(i%3)*5)%(W+20)-10,near=foc!=null?Math.max(0,1-Math.abs(bx-foc)/80):0,   // the churning heads
       s=(8+(i*7)%10)*sc*(1+near*.2),by=top+10+((i*13)%16)-Math.sin(t*.12+i)*4-near*4;
     if(i%3===0){g.fillStyle='#1a0d22';for(let k=0;k<3;k++){const a=-Math.PI/2+(k-1)*.5+Math.sin(t*.2+i)*.3;lineP(g,bx,by,bx+Math.cos(a)*s*2.6,by+Math.sin(a)*s*2.6);lineP(g,bx+1,by,bx+1+Math.cos(a)*s*2.6,by+Math.sin(a)*s*2.6);}g.fillStyle='#cfc4d8';pxR(g,bx-Math.sin(t*.2+i)*s,by-s*2.6);}   // claws reaching up
-    g.fillStyle='#05020a';discP(g,bx,by,s+1);g.fillStyle=i%3?'#1e0e2a':'#2a1238';discP(g,bx,by,s);g.fillStyle='#3a1a52';discP(g,bx-s*.3,by-s*.35,s*.45);
+    const ty=i%4;   // four kinds of demon: horned oni, pale skull-faced ghouls, red hannya masks, many-eyed shadows
+    if(ty===0||ty===2){g.fillStyle='#05020a';for(const d of[-1,1]){for(let k=0;k<s*.9;k++){const hx=bx+d*(s*.45+k*.28),hy=by-s*.55-k*.9+k*k*.03;pxR(g,hx,hy);pxR(g,hx+d*.6,hy+.6);}}g.fillStyle=ty===2?'#e8d8b0':'#6a4a3a';for(const d of[-1,1])pxR(g,bx+d*(s*.45+s*.25),by-s*1.3);}   // horns
+    g.fillStyle='#05020a';discP(g,bx,by,s+1);g.fillStyle=ty===1?'#4a423c':ty===2?'#3a0c10':(i%3?'#1e0e2a':'#2a1238');discP(g,bx,by,s);g.fillStyle=ty===1?'#6a6058':ty===2?'#5a1416':'#3a1a52';discP(g,bx-s*.3,by-s*.35,s*.45);
+    if(ty===1){g.fillStyle='#120408';discP(g,bx-s*.35,by-s*.25,s*.22);discP(g,bx+s*.3,by-s*.25,s*.22);}   // skull sockets
+    if(ty===3){g.fillStyle='#ffd66b';for(let k=0;k<5;k++)pxR(g,bx+Math.cos(k*1.3+i)*s*.55,by-s*.2+Math.sin(k*1.3+i)*s*.4);}   // a cluster of eyes
     const ey=by-s*.3,ec=i%5===0?'#ff3b3b':'#ffd66b';g.fillStyle=ec;pxR(g,bx-s*.35,ey);pxR(g,bx+s*.3,ey);if(s>10){pxR(g,bx,ey-s*.3);pxR(g,bx-s*.1,ey+s*.05);}
     const mo=Math.max(0,Math.sin(t*.25+i*1.3))*s*.6+1;g.fillStyle='#3a0610';g.fillRect(Math.round(bx-s*.6),Math.round(by+s*.1),Math.round(s*1.2),Math.round(mo));
     g.fillStyle='#f4eee6';for(let k=0;k<5;k++){const tx=bx-s*.55+k*s*.27;pxR(g,tx,by+s*.1);pxR(g,tx+1,by+s*.1+mo);}}
@@ -13946,7 +13978,7 @@ function applyHit(att,vic,m,cx,cy){
   const dealt=Math.min(vic.hp,Math.round((m.dmg!=null?m.dmg:h.dmg)*(d.special?1:att.S.power)*att.mods.dmg*dmgSc*cMul*(d.special?skLv(att):1)*(vic.snare>0?1.25:1)*(vic.golem?DC_DR[vic.golem-1]:1)*(att.def.dmgHook?att.def.dmgHook(att,vic,m):1)*(att.tgArm>0&&!d.special?.8:1)));
   if(att.def.hitHook)att.def.hitHook(att,vic,m,dealt,cx,cy);vic.hp-=dealt;vic.chipHold=36;att.gainShin(dealt*(d.shinMul||1),!d.special);
   
-  {const AU=DEFS.sunny.skills.kd;if(att.buff&&att.buff.sk===AU)burnOn(vic,att,60,att.buff.lv);if(vic.buff&&vic.buff.sk===AU&&!d.special)burnOn(att,vic,60,vic.buff.lv);}   // Solar Aura: touching her burns
+  {const AU=DEFS.sunny.skills.kd;if(att.buff&&att.buff.sk===AU)burnOn(vic,att,130,att.buff.lv);if(vic.buff&&vic.buff.sk===AU&&!d.special)burnOn(att,vic,60,vic.buff.lv);}   // Solar Aura: touching her burns
   wound(vic,att,cx,cy,dealt,{fx:d.fx,special:!!d.special});att.hitRun=0;if(!(att.def.id==='kamo'&&d.fx==='corrupt'))BloodFloor.stain(vic.x,dealt);
   if(!d.special)queueEcho(att,vic,dealt,cx,cy);
   if(vic.snare>0)FX.hole(cx,cy,4,att.facing,false);
