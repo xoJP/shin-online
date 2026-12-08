@@ -3791,8 +3791,8 @@ if(this.state!==s){this.state=s;this.st=0;}}
     if(this.highT>0){this.highT--;   // HOTBOX: high — frozen, swaying, coughing; one knockdown and it's over
       if(this.state==='ko'||this.state==='down'||Game.ult)this.highT=0;
       else if(this.grounded&&this.state!=='special'){this.move=null;this.stun=Math.max(this.stun,3);if(this.state!=='hit')this.setState('hit');this.vx*=.5;
-        if(this.highT%12===0)FX.add({type:'ring',x:this.x,y:this.y-94,r0:7,r1:3,life:14,col:'#b8b6c4',a:.6});
-        if(this.highT%20===0){const J=this.lastJ,m=J?jW(this,J.head):{x:this.x,y:this.y-80};FX.add({type:'smoke',x:m.x+this.facing*4,y:m.y+3,r0:1,r1:5,life:22,drift:.3,thin:true});}
+        if(this.highT%12===0)vis(()=>FX.add({type:'ring',x:this.x,y:this.y-94,r0:7,r1:3,life:14,col:'#b8b6c4',a:.6}));
+        if(this.highT%20===0)vis(()=>{const J=this.lastJ,m=J?jW(this,J.head):{x:this.x,y:this.y-80};FX.add({type:'smoke',x:m.x+this.facing*4,y:m.y+3,r0:1,r1:5,life:22,drift:.3,thin:true});});
         if(this.highT===0)setTag(this,'SOBER','#8a889a');}}
     if(this.snare>0)this.snare--;
     if(this.dashCD>0)this.dashCD--;
@@ -6211,9 +6211,9 @@ function vis(fn){const s=SEEDED;SEEDED=false;try{fn();}finally{SEEDED=s;}}      
 const NET_ALPH='ACDEFHJKMNPRTWXY3479',NET_CODE=/^[A-Z0-9]{4}$/;   // no look-alikes (B/8, S/5, Z/2, O/0, I/1, U/V, G/6) in new codes
 const codeKey=c=>String(c||'').toUpperCase().replace(/8/g,'B').replace(/5/g,'S').replace(/2/g,'Z').replace(/0/g,'O').replace(/1/g,'I').replace(/6/g,'G').replace(/V/g,'U');
 const NB=['l','r','u','d','b','uPress','attackPress','heavyPress','triPress','s1','s2','s1h','s2h','ult'],NBJ=1<<16,NPRESS=['uPress','attackPress','heavyPress','triPress','s1','s2','ult'];
-const NMASK=(1<<5)|(1<<6)|(1<<7)|(1<<8)|(1<<9)|(1<<10)|(1<<13)|(1<<14)|(1<<15)|(1<<17);   // one-shot presses: never repeated
-function nEnc(o){let v=0;for(let i=0;i<NB.length;i++)if(o[NB[i]])v|=1<<i;if(o.dash<0)v|=1<<14;else if(o.dash>0)v|=1<<15;if(o.jh)v+=NBJ;if(o.tg)v|=1<<17;return v;}
-function nDec(v){const o={};for(let i=0;i<NB.length;i++)o[NB[i]]=(v>>i)&1;o.dash=v&(1<<14)?-1:v&(1<<15)?1:0;o.jh=(v>>16)&1;o.tg=(v>>17)&1;return o;}
+const NMASK=(1<<5)|(1<<6)|(1<<7)|(1<<8)|(1<<9)|(1<<10)|(1<<13)|(1<<14)|(1<<15)|(1<<17)|(1<<18);   // one-shot presses: never repeated
+function nEnc(o){let v=0;for(let i=0;i<NB.length;i++)if(o[NB[i]])v|=1<<i;if(o.dash<0)v|=1<<14;else if(o.dash>0)v|=1<<15;if(o.jh)v+=NBJ;if(o.tg)v|=1<<17;if(o.tk)v|=1<<18;return v;}
+function nDec(v){const o={};for(let i=0;i<NB.length;i++)o[NB[i]]=(v>>i)&1;o.dash=v&(1<<14)?-1:v&(1<<15)?1:0;o.jh=(v>>16)&1;o.tg=(v>>17)&1;o.tk=(v>>18)&1;return o;}
 function netAcc(i,inp){const a=Net.acc[i];if(a){for(const k of NPRESS)if(a[k])inp[k]=1;if(!inp.dash&&a.dash)inp.dash=a.dash;}Net.acc[i]=inp;}   // presses wait through hitstop, like offline
 function netTake(i){if(Net.st!=='fight')return NEUTRAL;const a=Net.acc[i];if(!a)return NEUTRAL;const o=Object.assign({},a);for(const k of NPRESS)o[k]=0;o.dash=0;Net.acc[i]=o;return a;}
 
@@ -6276,7 +6276,7 @@ const Net={room:null,avail:null,conn:false,me:null,peers:[],P:{},st:'off',role:n
       if(m&&typeof m==='object'&&Number.isInteger(m.id)&&m.id>this.lastMid&&m.b===this.pick&&Sel.ids.includes(m.a)&&(m.s==='wave'?this.wave:STAGES[m.s]&&m.s!=='ruins')&&Number.isInteger(m.seed))this.startMatch(m);}
     if(s==='fight')this.readIn(O);},
   readIn(O){const I=O.in;if(!I||!this.match||I.i!==this.match.id||typeof I.d!=='string'||!Number.isInteger(I.a))return;
-    const n=Math.min(64,(I.d.length/5)|0);for(let k=0;k<n;k++){const fr=I.a+k;if(fr<this.f||this.oppIn.has(fr))continue;const v=parseInt(I.d.substr(k*5,5),16);if(v>=0&&v<(1<<17))this.oppIn.set(fr,v);}
+    const n=Math.min(64,(I.d.length/5)|0);for(let k=0;k<n;k++){const fr=I.a+k;if(fr<this.f||this.oppIn.has(fr))continue;const v=parseInt(I.d.substr(k*5,5),16);if(v>=0&&v<(1<<19))this.oppIn.set(fr,v);}
     this.oppLast=Math.max(this.oppLast,I.a+n-1);if(Number.isInteger(I.D))this.oppD=I.D;if(typeof I.v==='number'&&isFinite(I.v))this.oppAdv=I.v;
     if(Number.isInteger(I.k)&&I.k>this.lastK&&this.sentAt&&this.sentAt.has(I.k)){this.lastK=I.k;const r=performance.now()-this.sentAt.get(I.k);if(r>=0&&r<3000){if(!this.rtt)this.rtt=r;const e=r-this.rtt;this.rtt+=e*.08;this.jit+=(Math.abs(e)-this.jit)*.08;}for(const k of this.sentAt.keys()){if(k>=I.k)break;this.sentAt.delete(k);}}   // the round trip, from the rival's own words
     if(this.role==='guest'&&O.ck)this.check(O.ck);},
@@ -7516,10 +7516,10 @@ function kmCoatTop(J,o){const at=J.at,to=J.d.to,W=o.chest,Wa=o.waist,P=KM_COATP,
 function kmAuraTick(f){const idle=(f.state==='idle'||f.state==='walk')&&f.grounded&&!f.hidden&&!f.dcClip&&!Game.ult;
   const hurt=f.state==='ko'||f.stun>0||f.dcClip||f.hidden||f.gone,tgt=hurt?0:-(8+2*Math.sin((f.preview?Game.frame:f.t)*.07));   // he floats like Zeylo: a hand's width of air, a slow bob
   f.kmHov=(f.kmHov||0)+(tgt-(f.kmHov||0))*.18;if(!f.dcClip)f.dcOffY=Math.abs(f.kmHov)<.3?0:f.kmHov;
-  if(f.state!=='ko'&&!f.hidden&&!LowFx.on&&!f.preview){
+  if(f.state!=='ko'&&!f.hidden&&!LowFx.on&&!f.preview)vis(()=>{   // visual only: never touches the shared online dice
     if(f.t%7===0)FX.add({type:'drop',life:40,parts:[{x:f.x+rnd(-14,14),y:FLOOR-1,vx:rnd(-.3,.3),vy:-rnd(.6,1.6),s:Math.random()<.4?2:1,c:Math.random()<.5?'#2a2632':'#4a4258'}]});   // grit lifting off the floor
     if(f.t%5===0)FX.add({type:'mote',x:f.x+rnd(-12,12),y:FLOOR-rnd(2,30),vy:-rnd(.3,.9),life:24,c:Math.random()<.6?'#a24dff':'#e3b8ff'});
-    if(f.t%70===0)FX.add({type:'crack',x:f.x+rnd(-6,6),y:FLOOR-1,life:110,lines:Array.from({length:5},()=>{const a=Math.PI+rnd(.2,Math.PI-.2),l=rnd(6,18);return[Math.cos(a)*l,Math.sin(a)*l*.25];})});}}
+    if(f.t%70===0)FX.add({type:'crack',x:f.x+rnd(-6,6),y:FLOOR-1,life:110,lines:Array.from({length:5},()=>{const a=Math.PI+rnd(.2,Math.PI-.2),l=rnd(6,18);return[Math.cos(a)*l,Math.sin(a)*l*.25];})});});}
 /* arms: forearms and hands are scaly black corruption with a net of purple cracks; it climbs the upper arm with every level */
 function kmArm(a,T,o){const l=Math.min(4,kmLv()+1),W=T.wrap,up=[0,.35,.7,1][l-1];
   const net=(A,B,r,n)=>{const d={x:B.x-A.x,y:B.y-A.y},L=Math.hypot(d.x,d.y)||1,nn={x:-d.y/L,y:d.x/L};
@@ -8111,7 +8111,8 @@ function drawSkeleton(g,f){const J=f.lastJ;if(!J)return;const P=p=>jW(f,p),B='#e
 /* Itsuki's three Shiki Genkai each get their own signature, so they never read alike:
    BRAWL — white-orange speed lines and ghost fists, a barrage you can see · RUSH PUNCH / RED FIST / SHINKAI — a red blaze trailing the fist, red rings on the hit
    HAMMER DROP — a golden streak falling out of the sky, rock and dust thrown up in a ring when he lands */
-DEFS.itsuki.tick=(function(prev){return function(f){if(prev)prev(f);const sp=f.sp;if(!sp||f.hidden||LowFx.on)return;const S=f.def.skills,d=f.facing,L=(sp.lv||1)-1;
+DEFS.itsuki.tick=(function(prev){return function(f){if(prev)prev(f);const sp=f.sp;if(!sp||f.hidden||LowFx.on)return;vis(()=>itFx(f,sp));};})(DEFS.itsuki.tick);
+function itFx(f,sp){const S=f.def.skills,d=f.facing,L=(sp.lv||1)-1;
   if(sp.sk===S.kd){if(sp.ph!=='lunge'&&sp.t%2===0){const p=handW(f,sp.t%4?'handF':'handB');FX.add({type:'speed',x:p.x-d*6,y:p.y+rnd(-6,6),len:rnd(14,26),dir:-d,life:6,col:sp.t%6?'#ffffff':'#ff9a3a'});
       if(sp.t%6===0)FX.add({type:'ring',x:p.x+d*8,y:p.y,r0:2,r1:10+L*4,life:8,col:'#ffb060',a:.8});}
     if(sp.ph==='lunge'&&sp.t%2===0)FX.add({type:'speed',x:f.x-d*10,y:f.y-rnd(10,60),len:28,dir:-d,life:7,col:'#ff9a3a'});}
@@ -8121,7 +8122,7 @@ DEFS.itsuki.tick=(function(prev){return function(f){if(prev)prev(f);const sp=f.s
   else if(sp.sk===S.ld){if(sp.ph==='leap'){if(sp.t%2===0)FX.add({type:'mote',x:f.x+rnd(-6,6),y:f.y-rnd(20,60),vy:rnd(-.2,.4),life:12,c:Math.random()<.5?'#ffd060':'#fff0c0'});}
     else if(!sp._itLand&&f.grounded&&f.y>=FLOOR-1&&sp.t>2){sp._itLand=1;const x=f.x+d*10;FX.add({type:'shock',x,y:FLOOR-2,life:22,max:240+L*120});FX.dust(x,FLOOR,14+L*6);
       FX.add({type:'drop',life:70,parts:Array.from({length:14+L*8},()=>({x:x+rnd(-10,10),y:FLOOR-2,vx:rnd(-4,4),vy:-rnd(2,6),s:Math.random()<.4?2:1,c:Math.random()<.5?'#6a6070':'#9a90a0'}))});
-      FX.add({type:'crack',x,y:FLOOR-1,life:140,lines:Array.from({length:7+L*2},()=>{const a=Math.PI+rnd(.1,Math.PI-.1),l=rnd(14,40+L*10);return[Math.cos(a)*l,Math.sin(a)*l*.25];})});}}};})(DEFS.itsuki.tick);
+      FX.add({type:'crack',x,y:FLOOR-1,life:140,lines:Array.from({length:7+L*2},()=>{const a=Math.PI+rnd(.1,Math.PI-.1),l=rnd(14,40+L*10);return[Math.cos(a)*l,Math.sin(a)*l*.25];})});}}}
 /* Ikato's first ○: a real front kick now — knee chambered high, he leans back into it, the arms swing out for balance, the leg snaps back */
 DEFS.ikato.tick=(function(prev){return function(f){if(prev)prev(f);const m=f.move&&f.move.def;if(!m||m.id!=='heavy.1'||m._ikFix||!m.windupF)return;m._ikFix=1;
   m.windupF=Object.assign({},m.windupF,{t:-2,h:-4,lF0:80,lF1:-122,lB0:-14,lB1:-20,aF0:40,aF1:96,aB0:-8,aB1:90});
@@ -8136,9 +8137,9 @@ DEFS.anzai.poseHook=function(f){if(f.state!=='idle'||!f.grounded||f.noCig||Game.
   let k=0,ex=0;if(c<22)k=c/22;else if(c<58)k=1;else if(c<84){k=1-(c-58)/26;ex=1;}if(k<=0)return null;k=k*k*(3-2*k);
   const b=Math.sin(f.t*f.S.idleRate)*f.S.idleAmp,p=Object.assign({},P.stance),T=ex?P.exhale:P.smoke;p.t+=b*1.2;p.lF1-=b*3;p.lB1-=b*2.4;p.aF0+=b*2.5;
   for(const key of['aB0','aB1','t','h'])p[key]+=(T[key]-p[key])*k*(key==='t'||key==='h'?.5:1);
-  if(f._azIdleT!==f.t){f._azIdleT=f.t;
+  if(f._azIdleT!==f.t)vis(()=>{f._azIdleT=f.t;
     if(c>24&&c<56&&c%4===0){const q=azTip(f);FX.add({type:'mote',x:q.x,y:q.y,vy:-.3,life:8,c:'#ff7a2a'});}   // the ember glows on the drag
-    if(c===60){const m=azMouth(f);for(let i=0;i<4;i++)FX.add({type:'smoke',x:m.x+f.facing*2,y:m.y,vx:f.facing*rnd(.2,.6),r0:1,r1:6+rnd(0,5),life:46,drift:.6,thin:i>1});}}
+    if(c===60){const m=azMouth(f);for(let i=0;i<4;i++)FX.add({type:'smoke',x:m.x+f.facing*2,y:m.y,vx:f.facing*rnd(.2,.6),r0:1,r1:6+rnd(0,5),life:46,drift:.6,thin:i>1});}});
   return p;};
 DEFS.anzai.skills={
   /* R1 — SMOKE STEP: he dissolves into smoke, reforms behind them and blows an explosive breath of smoke into their back */
@@ -8215,7 +8216,7 @@ DEFS.anzai.skills={
         if(sp.t>=20){sp.ph='high';sp.t=0;setTag(o,'HIGH','#b8b6c4');}return;}
       if(sp.ph==='high'){   // they're high: frozen on the spot for a few seconds — he is free to do whatever he wants with them
         if(sp.t===1){o.poseOv=null;o.stun=0;o.pull=0;lockHit(f,o,D*.25,{col:'#9a98a6'});o.highT=H;o.highOwner=f;setTag(o,'HIGH','#b8b6c4');
-          const J=o.lastJ,m=J?jW(o,J.head):{x:o.x,y:o.y-80};for(let i=0;i<10+L*4;i++)FX.add({type:'smoke',x:m.x+rnd(-6,6),y:m.y+rnd(-4,4),vx:rnd(-.5,.5),r0:2,r1:8+rnd(0,6),life:40,drift:.4});}
+          vis(()=>{const J=o.lastJ,m=J?jW(o,J.head):{x:o.x,y:o.y-80};for(let i=0;i<10+L*4;i++)FX.add({type:'smoke',x:m.x+rnd(-6,6),y:m.y+rnd(-4,4),vx:rnd(-.5,.5),r0:2,r1:8+rnd(0,6),life:40,drift:.4});});}
         sp.pose=P.exhale;if(sp.t>=10)end();return;}},
     ai:(me,op,adx)=>adx<120&&Math.random()<.025}
 };
@@ -10427,13 +10428,12 @@ const Q={st:'off',role:null,code:null,pub:false,ph:null,hn:-1,n:0,myP:{},rd:0,vi
   lockOn(){return this.st==='on'&&this.ph==='fight'&&this.ready&&Game.online&&Game.mode==='fight';},
   ctl(i){const f=Game.f[i];return f&&f._tm&&Number.isInteger(f._tm.slot)?f._tm.slot:-1;},
   human(s,N){return s>=0&&!!this.M.ro[s]&&!(this.drops[s]&&N>=this.drops[s].f);},
-  needed(){const o=[];for(const i of[0,1]){const s=this.ctl(i);if(s!==this.slot&&this.human(s,this.f)&&!o.includes(s))o.push(s);
-      const b=Tag.on&&Tag.q?Tag.benchSlot(i):-1;if(b>=0&&b!==this.slot&&this.human(b,this.f)&&!o.includes(b))o.push(b);}return o;},   // the teammate on the bench is in the lockstep too, so either of them can ask for the switch
+  needed(){const o=[];for(const i of[0,1]){const s=this.ctl(i);if(s!==this.slot&&this.human(s,this.f)&&!o.includes(s))o.push(s);}return o;},
   pubIn(){if(!this.M)return;const hi=this.sched,lo=Math.max(0,hi-47);let d='';for(let k=lo;k<=hi;k++)d+=(this.my.get(k)||0).toString(16).padStart(5,'0');
     this.put({in:{q:1,i:this.M.id,c:this.code,a:lo,d,D:this.D,v:this.adv()}});},
   readIn(id,P){if(!this.M||this.ph!=='fight')return;const s=this.M.ro.indexOf(id);if(s<0||s===this.slot)return;const I=P&&P.in;
     if(!I||I.q!==1||I.i!==this.M.id||I.c!==this.code||typeof I.d!=='string'||!Number.isInteger(I.a))return;
-    const Mp=this.inp[s],n=Math.min(64,(I.d.length/5)|0);for(let k=0;k<n;k++){const fr=I.a+k;if(fr<this.f||Mp.has(fr))continue;const v=parseInt(I.d.substr(k*5,5),16);if(v>=0&&v<(1<<17))Mp.set(fr,v);}
+    const Mp=this.inp[s],n=Math.min(64,(I.d.length/5)|0);for(let k=0;k<n;k++){const fr=I.a+k;if(fr<this.f||Mp.has(fr))continue;const v=parseInt(I.d.substr(k*5,5),16);if(v>=0&&v<(1<<19))Mp.set(fr,v);}
     this.last[s]=Math.max(this.last[s],I.a+n-1);if(Number.isInteger(I.D))this.Ds[s]=I.D;if(typeof I.v==='number'&&isFinite(I.v))this.advs[s]=I.v;},
   readAll(){if(!this.M)return;this.M.ro.forEach((id,s)=>{if(id&&s!==this.slot)this.readIn(id,this.pres(id));});this.readDrops();if(this.slot!==this.auth())this.check();},
   adv(){const S=this.needed();if(!S.length)return 0;let lo=1e9;for(const s of S)lo=Math.min(lo,this.last[s]-this.Ds[s]);return lo<0?0:this.f-lo;},
@@ -10517,8 +10517,15 @@ Object.assign(Tag,{setupQ(M){const[a,b]=Game.f;this.css();this.on=true;this.q=tr
    Button: G on the keyboard · TOUCHPAD on the PlayStation pad (rarely pressed by accident). 5 s cool-down.
    ===================================================================== */
 addEventListener('keydown',e=>{if(e.repeat||e.code!=='KeyG')return;if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;In.tag=(In.tag|0)+1;},true);
-{const _rp=readP1;readP1=function(){const o=_rp.apply(this,arguments);o.tg=In.tag>0?1:0;In.tag=0;if(o.tg&&!Game.online&&Tag.on&&!Tag.q)Tag.reqOff=1;return o;};}
-Object.assign(Tag,{pend:[0,0],ask:[-1,-1],cd:[0,0],sw:null,reqOff:0,
+{const _rp=readP1;readP1=function(){const o=_rp.apply(this,arguments);const p=In.tag>0?1:0;In.tag=0;o.tg=0;o.tk=0;
+  if(!Game.online){if(p&&Tag.on&&!Tag.q)Tag.reqOff=1;return o;}
+  if(!(Tag.on&&Tag.q&&typeof Q!=='undefined'&&Q.M))return o;                                     // 1 vs 1 online: the switch bits are never sent
+  const t=Q.slot<2?0:1,act=Q.ctl(t)===Q.slot;
+  if(!act){if(p){Q.put({sw:{c:Q.code,i:Q.M.id,f:Q.f}});Tag.myAsk=Q.f;vis(()=>Tag.chips());}return o;}   // on the bench: the yes / the ask goes out through presence, never through the lockstep
+  const mate=Tag.mateAsk(t);o.tg=p;o.tk=mate&&(p||Tag.pend[t]>0)?1:0;return o;};}
+Object.assign(Tag,{pend:[0,0],ask:[-1,-1],cd:[0,0],sw:null,reqOff:0,myAsk:-999,
+  /* the teammate on the bench pressed the button in the last 3 s (seen through their presence) */
+  mateAsk(t){if(typeof Q==='undefined'||!Q.M)return false;const ms=t*2+(Q.slot%2?0:1),id=Q.seats()[ms],P=id&&Q.pres(id),w=P&&P.sw;return !!(w&&w.c===Q.code&&w.i===Q.M.id&&Number.isInteger(w.f)&&Q.f-w.f<=180&&Q.f-w.f>=-30);},
   benchSlot(i){const T=this.teams&&this.teams[i];if(!T)return-1;const a=Game.f[i]&&Game.f[i]._tm,b=T.find(m=>m!==a);return b&&Number.isInteger(b.slot)?b.slot:-1;},
   bench(i){const T=this.teams&&this.teams[i];if(!T)return null;const a=Game.f[i]&&Game.f[i]._tm;return T.find(m=>m!==a&&!m.down)||null;},
   ready(i){const f=Game.f[i];return Game.sub==='play'&&!Game.ult&&!this.sw&&this.cd[i]<=0&&!!this.bench(i)&&f&&f.hp>0&&f.state!=='ko'&&f.state!=='hit'&&f.state!=='special'&&f.state!=='attack'&&f.grounded&&!f.grabbedBy;},
@@ -10527,10 +10534,9 @@ Object.assign(Tag,{pend:[0,0],ask:[-1,-1],cd:[0,0],sw:null,reqOff:0,
   netReq(N){if(!this.on||!this.q||!Game.online||typeof Q==='undefined')return;
     for(const i of[0,1]){if(this.cd[i]>0)this.cd[i]--;if(this.pend[i]>0&&--this.pend[i]===0)this.ask[i]=-1;
       const a=Q.ctl(i),b=this.benchSlot(i);if(b<0||!this.bench(i))continue;
-      const rd=s=>s<0?0:(Q.human(s,N)?nDec(s===Q.slot?(Q.my.get(N)||0):(Q.inp[s].get(N)||0)).tg:0);
-      const pa=rd(a),pb=rd(b);
-      if(!this.pend[i]){const who=pa?a:pb?b:-1;if(who>=0&&this.ready(i)){if(!Q.human(who===a?b:a,N)){this.swap(i);continue;}this.pend[i]=180;this.ask[i]=who;vis(()=>this.chips());}}   // either one asks; a CPU partner agrees at once
-      else if(this.ready(i)&&((this.ask[i]===a&&pb)||(this.ask[i]===b&&pa))){this.pend[i]=0;this.ask[i]=-1;this.swap(i);}}},   // the other one agrees: switch
+      if(!Q.human(a,N))continue;const d=nDec(a===Q.slot?(Q.my.get(N)||0):(Q.inp[a].get(N)||0));   // only the fighting player's input — it is in the lockstep anyway
+      if(!this.pend[i]){if(d.tg&&this.ready(i)){if(!Q.human(b,N)||d.tk){this.swap(i);continue;}this.pend[i]=180;this.ask[i]=a;vis(()=>this.chips());}}   // a CPU partner, or a partner who already asked: switch now
+      else if(d.tk&&this.ready(i)){this.pend[i]=0;this.ask[i]=-1;this.swap(i);}}},                                                  // the partner said yes
   /* the switch itself: the one fighting leaps out, the teammate drops in where they stood */
   swap(i){const A=Game.f[i],E=this.bench(i),S=Game.f[1-i];if(!A||!E||!S)return false;
     this.sw={i,t:0,A,E,x:clamp(A.x,WALL_L+30,WALL_R-30),face:S.x>A.x?1:-1};this.cd[i]=300;Game.sub='swap';Snd.play('dash');
@@ -10547,7 +10553,10 @@ Object.assign(Tag,{pend:[0,0],ask:[-1,-1],cd:[0,0],sw:null,reqOff:0,
 });
 /* the waiting teammate's chip says when a switch is asked, and who has to press */
 {const _ch=Tag.chips;Tag.chips=function(){_ch.apply(this,arguments);if(!this.on)return;for(let i=0;i<2;i++){const c=this.chipEl(i);if(!c||c.hidden)continue;const b=this.bench(i);
-    if(b&&this.pend&&this.pend[i]>0){const me=this.q&&typeof Q!=='undefined'?Q.slot:-2,mine=(me===this.benchSlot(i)||me===Q.ctl(i))&&this.ask[i]!==me;c.querySelector('i').textContent=mine?'SWITCH? PRESS G / TOUCHPAD':'SWITCH ASKED…';}
+    const me=this.q&&typeof Q!=='undefined'&&Q.M?Q.slot:-2,myT=me<0?-1:(me<2?0:1);
+    if(b&&this.pend&&this.pend[i]>0){const mine=me===this.benchSlot(i);c.querySelector('i').textContent=mine?'SWITCH? PRESS G / TOUCHPAD':'SWITCH ASKED…';}
+    else if(b&&i===myT&&me===Q.ctl(i)&&this.mateAsk(i))c.querySelector('i').textContent='TEAMMATE WANTS TO SWITCH · PRESS G / TOUCHPAD';
+    else if(b&&i===myT&&me===this.benchSlot(i)&&Q.f-this.myAsk<=180)c.querySelector('i').textContent='ASKED · WAITING FOR TEAMMATE';
     else if(b&&this.cd&&this.cd[i]>0&&!c.classList.contains('ko'))c.querySelector('i').textContent='READY · '+Math.ceil(this.cd[i]/60)+'s';}};}
 {const _fs2=fightStep;fightStep=function(){
   if(Tag.on&&!Game.wave){
