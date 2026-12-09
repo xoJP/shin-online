@@ -11680,7 +11680,7 @@ function svBurn(f,o,r,o2){if(!r.hit||!o||o.state==='ko')return false;const tick=
 {const _ta=Fighter.prototype.tryAttack;Fighter.prototype.tryAttack=function(inp,grounded,forced){
   if(this.def.id==='savior'&&!forced&&!this.svGl&&this.state!=='attack'&&this.pickBtn()==='t'){const f=this;
     if(!f.spendSta(8))return false;f.clearBtns&&f.clearBtns();f.svGl={t:0,hits:0};
-    const hz=svBeamStart(f,{w:2.2,max:250,live:()=>!!f.svGl});hz.ang=svAim(f,f.facing>0?.25:Math.PI-.25,f.opp,1);f.svGl.hz=hz;
+    const hz=svBeamStart(f,{w:2.2,max:330,live:()=>!!f.svGl});hz.ang=svAim(f,f.facing>0?.25:Math.PI-.25,f.opp,1);f.svGl.hz=hz;
     f.sp={sk:SV_GLARE,t:0,svAir:!f.grounded,pose:f.grounded?f.def.poseF.svGlare:f.def.poseF.svGlareDn,noGrav:!f.grounded};if(!f.grounded)f.vy=0;f.setState('special');f.vx*=.3;Snd.play('pulse');return true;}
   return _ta.call(this,inp,grounded,forced);};}
 const SV_GLARE={update(f,inp){const sp=f.sp,g=f.svGl;f._svInp=inp;sp.t++;f.vx*=.8;if(!f.grounded){f.vy*=.6;sp.noGrav=true;}   // in the air he simply stays there while his eyes burn
@@ -11689,8 +11689,12 @@ const SV_GLARE={update(f,inp){const sp=f.sp,g=f.svGl;f._svInp=inp;sp.t++;f.vx*=.
   if(sp.t<3){h.w=1+sp.t*.6;return;}                                                                                       // the eyes light up — fast
   h.ang=svAim(f,h.ang,f.opp,.16);h.w=2.6+Math.min(1.4,(sp.t-3)/30);
   if(h.ray){svImpact(h.ray,1,false);const o=f.opp,hp0=o?o.hp:0;
-    if(g.hits===0&&h.ray.hit){h.age=0;svBurn(f,o,h.ray,{h,dmg:34,every:1,push:4.6,lift:-1.8,stun:18,stop:5,guard:22});g.hits++;Snd.play('zap');FX.add({type:'impact',x:h.ray.x1,y:h.ray.y1,life:12,col:'#ff3030',seed:sp.t});}   // the first contact: a hard zap that knocks them back
-    else if(g.hits>0){if(svBurn(f,o,h.ray,{h,dmg:15,every:5,push:3,lift:-.8,stun:14,guard:7}))g.hits++;}
+    if(g.hits===0&&h.ray.hit){h.age=0;svBurn(f,o,h.ray,{h,dmg:26,every:1,push:4.6,lift:-1.8,stun:16,stop:5,guard:22});g.hits++;Snd.play('zap');FX.add({type:'impact',x:h.ray.x1,y:h.ray.y1,life:12,col:'#ff3030',seed:sp.t});}   // the first contact: a hard zap that knocks them back
+    else if(g.hits>0&&g.hits<4){if(svBurn(f,o,h.ray,{h,dmg:10,every:6,push:3,lift:-.8,stun:5,guard:7}))g.hits++;}   // a short hitstun: they get a frame to block or move between the burns
+    else if(g.hits>=4&&h.ray.hit&&((h.age|0)%6)===0&&o.state!=='ko'&&!o.isInvuln()){                                                     // after that it only burns: no stun — they are free to block, jump or fight back
+      if(o.isBlocking()&&o.grounded){o.guard+=5;o.lastBlockF=Game.frame;if(o.guard>=GUARD_MAX)guardBreak(f,o,h.ray.x1,h.ray.y1);}
+      else{const dd=Math.min(o.hp-1,Math.round(7*f.mods.dmg));if(dd>0){o.hp-=dd;o.chipHold=30;o.flash=1;f.gainShin(dd,false);}o.vx+=(Math.cos(h.ray.ang)>=0?1:-1)*.8/o.S.weight;}
+      FX.spark(h.ray.x1,h.ray.y1,'#ffffff','#ff3030',3);g.hits++;}
     if(o&&o.hp<hp0)svRefill(f,hp0-o.hp);}
   if(sp.t%10===0)Snd.play('zap');}};
 /* the HUD's ◆ cost and the skill set */
