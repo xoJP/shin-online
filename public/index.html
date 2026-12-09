@@ -1360,9 +1360,9 @@ DEFS.akito={
         if(t<=7){sp.pose=P.palmOut;h.x=f.x+f.facing*40;h.y=f.y-56;h.rs=.2+t/7*(1.4+L*.5);return;}
         if(t===8){const dist=Math.abs(o.x-f.x);
           if(dist>this.range[L]||o.isInvuln()||o.state==='ko'||o.state==='down'||o.state==='rise'||skNull(f,o)){sp.miss=true;}
-          else{o.move=null;o.sp=null;o.hidden=false;o.state='hit';o.st=0;o.stun=26;o.kdForce=false;o.blown=0;o.vx=0;o.vy=0;sp.got=true;Snd.play('heavy');Game.flash=.12;}}
+          else{o.vx=0;sp.got=true;Snd.play('heavy');Game.flash=.12;}}   // JP: the pull drags them in, but they keep control — they can block it or hit back
         if(sp.miss){h.rs*=.8;if(t>=20)end();return;}
-        if(sp.got&&t<=18){const tx=f.x+f.facing*30,dx=tx-o.x;o.x+=dx*.4;o.y+=(FLOOR-o.y)*.4;o.grounded=o.y>=FLOOR-1;o.vx=0;o.vy=0;o.stun=Math.max(o.stun,20);o.facing=-f.facing;
+        if(sp.got&&t<=18){const tx=f.x+f.facing*30,dx=tx-o.x;if(!o.sp&&!o.grabbedBy&&o.state!=='ko'){o.x+=dx*.4;if(!o.grounded)o.vy=Math.min(o.vy,1);}
           FX.add({type:'umlash',x0:h.x,y0:h.y,x1:o.x,y1:o.y-46,r:2.4,wob:3,ang:Math.atan2(o.y-46-h.y,o.x-h.x),life:4});   /* the pull you can see: a dark thread from his palm to them */
           Ghost.snap(o,'#b3a4ff',4);FX.add({type:'speed',x:o.x+rnd(-8,8),y:o.y-rnd(10,70),len:rnd(16,30),dir:Math.sign(dx)||1,life:6,col:t%2?'#b3a4ff':'#ffffff'});
           if(t===18){hazardHit(f,o,{dmg:this.dmg[L],stun:24,stop:6,cx:o.x-f.facing*6,cy:o.y-46,col:'#b3a4ff',kbx:0,kby:0});h.rs=0.1;setTag(f,skName(f,this),'#b3a4ff');}
@@ -3940,18 +3940,18 @@ const SV_L={lF:[22,-14],lB:[-16,-10]},SV_M=(name,t,w,st,po,hit,ov)=>Object.assig
 SEQ.savior={
   /* □ SMITE — one hand, the other arm stays crossed; then both, from above */
   j:{name:'SMITE',m:[
-    [null,SV_M('Jab',[5,3,11,[1.2,2.2,0]],{t:4,h:14,aF:[34,96],aB:[16,86],lF:[30,-30],lB:[-22,-14]},{t:14,h:12,rx:4,aF:[92,2],aB:[18,84],lF:[36,-34],lB:[-26,-12]},{t:10,h:12,rx:2,aF:[84,18],aB:[18,84],lF:[34,-32],lB:[-24,-14]},
+    [null,SV_M('Jab',[3,3,10,[1.2,2.2,0]],{t:4,h:14,aF:[34,96],aB:[16,86],lF:[30,-30],lB:[-22,-14]},{t:14,h:12,rx:4,aF:[92,2],aB:[18,84],lF:[36,-34],lB:[-26,-12]},{t:10,h:12,rx:2,aF:[84,18],aB:[18,84],lF:[34,-32],lB:[-24,-14]},
       {limbs:['handF'],r:12,dmg:30,kb:[1.6,-.3],stun:17,stop:7})],
-    [null,SV_M('Cross',[5,3,12,[1.4,2.6,0]],{t:2,h:14,aF:[40,100],aB:[-16,110],lF:[32,-32],lB:[-24,-14]},{t:24,h:12,rx:8,aF:[36,100],aB:[94,-2],lF:[46,-38],lB:[-34,-8]},{t:18,h:12,rx:5,aF:[40,96],aB:[84,22],lF:[42,-36],lB:[-30,-10]},
+    [null,SV_M('Cross',[4,3,11,[1.4,2.6,0]],{t:2,h:14,aF:[40,100],aB:[-16,110],lF:[32,-32],lB:[-24,-14]},{t:24,h:12,rx:8,aF:[36,100],aB:[94,-2],lF:[46,-38],lB:[-34,-8]},{t:18,h:12,rx:5,aF:[40,96],aB:[84,22],lF:[42,-36],lB:[-30,-10]},
       {limbs:['handB'],r:12,dmg:36,kb:[2,-.4],stun:18,stop:9})],
-    [null,SV_M('Hammer of God',[8,4,18,[1,2.4,0]],{t:-14,h:6,aF:[170,24],aB:[166,28],lF:[30,-34],lB:[-20,-14]},{t:32,h:16,rx:8,aF:[74,8],aB:[70,10],lF:[54,-52],lB:[-36,-8]},{t:26,h:14,rx:6,aF:[64,20],aB:[60,22],lF:[48,-50],lB:[-32,-12]},
+    [null,SV_M('Hammer of God',[6,4,17,[1,2.4,0]],{t:-14,h:6,aF:[170,24],aB:[166,28],lF:[30,-34],lB:[-20,-14]},{t:32,h:16,rx:8,aF:[74,8],aB:[70,10],lF:[54,-52],lB:[-36,-8]},{t:26,h:14,rx:6,aF:[64,20],aB:[60,22],lF:[48,-50],lB:[-32,-12]},
       {limbs:['handF','handB'],r:14,dmg:58,kb:[1.4,4],stun:24,stop:13},{kd:true})]]},
   /* ○ COMET — a punch to the body, then he flies through you */
   h:{name:'COMET',m:[
-    [null,SV_M('Body Blow',[6,3,13,[1.2,2.2,0]],{t:-4,h:-12,aF:[26,146],aB:[-24,110]},{t:24,h:-8,rx:9,aF:[26,146],aB:[72,-4],lF:[46,-40],lB:[-34,-6]},{t:16,h:-8,rx:6,aF:[26,146],aB:[64,20],lF:[40,-40],lB:[-30,-10]},
-      {limbs:['handB'],r:10,dmg:34,kb:[1.4,-.3],stun:18,stop:8})],
-    [null,SV_M('Comet Tackle',[8,5,18,[3,6,0]],{t:10,h:-10,aF:[26,146],aB:[32,144],lF:[40,-60],lB:[-20,-20]},{t:52,h:-6,rx:14,aF:[30,140],aB:[34,140],lF:[18,-20],lB:[-40,-10]},{t:30,h:-8,rx:8,aF:[30,140],aB:[34,140],lF:[30,-30],lB:[-30,-12]},
-      {limbs:['handF','elbowF','handB'],r:14,dmg:48,kb:[7,-2.6],stun:22,stop:11},{lungeMax:240})]]}};
+    [null,SV_M('Body Blow',[4,3,12,[1.4,2.4,0]],{t:6,h:16,aF:[40,100],aB:[-20,100],lF:[30,-34],lB:[-22,-14]},{t:26,h:14,rx:9,aF:[40,100],aB:[70,-4],lF:[46,-40],lB:[-34,-6]},{t:18,h:14,rx:6,aF:[40,100],aB:[62,18],lF:[40,-40],lB:[-30,-10]},
+      {limbs:['handB'],r:12,dmg:36,kb:[1.4,-.3],stun:18,stop:8})],
+    [null,SV_M('Comet',[6,5,17,[3.4,6.4,0]],{t:14,h:10,aF:[40,100],aB:[-30,20],lF:[40,-50],lB:[-20,-20]},{t:60,h:-24,rx:14,aF:[118,-8],aB:[-60,6],lF:[-40,-6],lB:[-60,-10]},{t:40,h:-10,rx:8,aF:[100,10],aB:[-40,10],lF:[0,-20],lB:[-30,-14]},
+      {limbs:['handF','elbowF','head'],r:15,dmg:52,kb:[7,-2.6],stun:22,stop:11},{lungeMax:240})]]}};
 SEQ.savior.t={name:'HEAT GLARE',m:[SEQ.savior.j.m[0]]};
 
 for(const id in SEQ){const D=DEFS[id];D.seq={};
@@ -11422,8 +11422,8 @@ function tgNormMul(f){return f.tgArm>0?.8:1;}
 /* shared: hold the victim at a fixed spot in a fixed pose (snapped, so nothing lags behind), and let go cleanly */
 function tgHold(f,o,dx,dy,pose){lockVic(o,f);o.stun=999;o.x=clamp(f.x+f.facing*dx,WALL_L,WALL_R);o.y=FLOOR-(dy||0);o.grounded=!dy;o.vx=0;o.vy=0;o.facing=-f.facing;if(pose){o.poseOv=pose;Object.assign(o.disp,pose);}}
 function tgFree(o){if(o){o.poseOv=null;o.dcClip=false;o.dcOffY=0;}}
-function tgLunge(f,sp,max,frames){const o=f.opp,d=f.facing,dist=(o.x-f.x)*d;f.dashInv=2;f.vx=dist>34?d*Math.min(max,(dist-30)*.6+3):0;if(sp.t%2===0)FX.add({type:'speed',x:f.x-d*8,y:f.y-rnd(10,50),len:22,dir:-d,life:6,col:'#ff8a3a'});
-  return dist<38?'hit':sp.t>=frames?'miss':null;}
+function tgLunge(f,sp,max,frames){frames+=5;max*=1.3;const o=f.opp,d=f.facing,dist=(o.x-f.x)*d;f.dashInv=2;f.vx=dist>38?d*Math.min(max,(dist-32)*.7+4):0;   // JP: his close-range skills reach much furtherif(sp.t%2===0)FX.add({type:'speed',x:f.x-d*8,y:f.y-rnd(10,50),len:22,dir:-d,life:6,col:'#ff8a3a'});
+  return dist<44?'hit':sp.t>=frames?'miss':null;}
 const TG_BENT=flat({t:58,h:24,aF:[20,30],aB:[10,40],lF:[24,-26],lB:[-14,-10]});                        // doubled over, head down at knee height
 const TG_SNAP=flat({t:-30,h:-40,aF:[-40,40],aB:[-60,30],lF:[20,-20],lB:[-20,-10]});                    // head snapped back
 const TG_ARMUP=flat({t:-6,h:-14,aF:[150,-40],aB:[-30,20],lF:[26,-24],lB:[-18,-10]});
@@ -11460,7 +11460,7 @@ DEFS.tiger.skills={
           FX.add({type:'crack',x:face.x,y:FLOOR-1,life:90,lines:Array.from({length:8},()=>{const a=Math.PI+rnd(.05,Math.PI-.05),l=rnd(14,40);return[Math.cos(a)*l,Math.sin(a)*l*.25];})});setTag(f,'CURB STOMP','#ff5a2a');
           tgFree(o);nfFinish(f,o,this.fin[L],d*1.4,-4.4);sp.ph='done';sp.t=0;}return;}
       if(sp.ph==='done'){sp.pose=P.stance;if(sp.t>=18)end();}},
-    ai:(me,op,adx)=>op.grounded&&adx<110&&Math.random()<.035},
+    ai:(me,op,adx)=>op.grounded&&adx<170&&Math.random()<.035},
   /* ↓ R1 — BONE BREAKER: he catches the arm, locks it straight and brings his forearm down on the elbow — it bends the wrong way.
      Then a leg kick drops them to one knee, and a knee to the face. A broken arm hits 20% softer for a while */
   kd:{name:'BONE BREAKER',costBy:[2,2,3],ground:true,dmg:[120,160,210],arm:[360,480,600],
@@ -11487,14 +11487,14 @@ DEFS.tiger.skills={
         if(sp.t===5){Object.assign(f.disp,P.knee);const p=face();Game.hitstop=14;Game.shake=9;Snd.play('crack');Snd.play('heavy');bleed(p.x,p.y,16,d);hsSpray(p.x,p.y,d*.3,-1,14,4);tgTeeth(p.x,p.y,d,3);
           setTag(f,skName(f,this),'#ff5a2a');tgFree(o);slamOut(f,o,D*.5,d,-6.4);o.vx=d*3;sp.ph='done';sp.t=0;}return;}
       if(sp.ph==='done'&&sp.t>=18)end();},
-    ai:(me,op,adx)=>adx<90&&!(op.tgArm>0)&&Math.random()<.03},
+    ai:(me,op,adx)=>adx<150&&!(op.tgArm>0)&&Math.random()<.03},
   /* R2 — TEETH: the clinch — he pulls their head down into his knees, then the uppercut the teeth fly out of. His next hit is the skull crusher */
   l:{name:'KNEE',names:['KNEE','KNEE','MOUTHGUARD OFF'],costBy:[2,2,3],ground:true,dmg:[[28,28,28,110],[26,26,26,26,140],[24,24,24,24,24,24,190]],
     start(f,lv){const L=Math.min(lv,3)-1;f.sp={sk:this,t:0,lv:L+1,pose:f.def.poseF.dash,ph:'lunge'};f.setState('special');f.vx=0;Game.cine={f,out:0};},
     update(f){const sp=f.sp,o=f.opp,P=f.def.poseF,OP=o.def.poseF,L=sp.lv-1,D=this.dmg[L],d=f.facing;sp.t++;
       const end=()=>{tgFree(o);f.vx=0;f.sp=null;f.setState('idle');};
       if(sp.ph==='lunge'){sp.pose=P.dash;const r=tgLunge(f,sp,10,10);if(!r)return;f.vx=0;
-        if(r==='miss'||o.isInvuln()||o.state==='ko'||skNull(f,o)){sp.ph='miss';sp.t=0;return;}sp.ph='clinch';sp.t=0;Snd.play('block');return;}
+        if(r==='miss'||o.isInvuln()||o.state==='ko'){sp.ph='miss';sp.t=0;return;}sp.ph='clinch';sp.t=0;Snd.play('block');return;}
       if(sp.ph==='miss'){f.vx*=.6;sp.pose=P.land;if(sp.t>=18)end();return;}
       f.vx=0;if(o.state==='ko'&&sp.ph!=='done'){end();return;}
       const face=o.lastJ?jW(o,o.lastJ.head):{x:o.x,y:o.y-60};
@@ -11506,15 +11506,15 @@ DEFS.tiger.skills={
           setTag(f,skName(f,this),'#ff5a2a');tgFree(o);slamOut(f,o,D[D.length-1],d,-3.6);o.vx=d*5;sp.ph='done';sp.t=0;}   // primed: the next hit is ×12
         return;}
       if(sp.ph==='done'){sp.pose=P.upper;if(sp.t>=20)end();}},
-    ai:(me,op,adx)=>adx<120&&Math.random()<.035},
+    ai:(me,op,adx)=>adx<180&&Math.random()<.035},
   /* ↓ R2 — GUT RIP: one punch from a step away, straight into the stomach — the hand goes in. He pulls it back out with their guts,
      they spill onto the street and stay there; the belly keeps bleeding */
   ld:{name:'GUT RIP',costBy:[2,2,3],ground:true,dmg:[[60,150],[70,190],[80,250]],gut:[240,330,420],
     start(f,lv){const L=Math.min(lv,3)-1;f.sp={sk:this,t:0,lv:L+1,pose:f.def.poseF.dash,ph:'lunge'};f.setState('special');f.vx=0;Game.cine={f,out:0};Snd.play('dash');},
     update(f){const sp=f.sp,o=f.opp,P=f.def.poseF,OP=o.def.poseF,L=sp.lv-1,D=this.dmg[L],d=f.facing;sp.t++;
       const end=()=>{tgFree(o);f.vx=0;f.sp=null;f.setState('idle');};
-      if(sp.ph==='lunge'){sp.pose=P.gutLunge0;const dist=(o.x-f.x)*d;f.dashInv=2;f.vx=dist>44?d*Math.min(12,(dist-40)*.7+3):0;if(sp.t%2===0)FX.add({type:'speed',x:f.x-d*8,y:f.y-rnd(10,50),len:26,dir:-d,life:6,col:'#ff8a3a'});
-        if(dist<=46||sp.t>=10){f.vx=0;if(dist>60||o.isInvuln()||o.state==='ko'||skNull(f,o)){sp.ph='miss';sp.t=0;return;}sp.ph='punch';sp.t=0;}return;}
+      if(sp.ph==='lunge'){sp.pose=P.gutLunge0;const dist=(o.x-f.x)*d;f.dashInv=2;f.vx=dist>44?d*Math.min(16,(dist-40)*.8+4):0;if(sp.t%2===0)FX.add({type:'speed',x:f.x-d*8,y:f.y-rnd(10,50),len:26,dir:-d,life:6,col:'#ff8a3a'});
+        if(dist<=48||sp.t>=16){f.vx=0;if(dist>70||o.isInvuln()||o.state==='ko'||skNull(f,o)){sp.ph='miss';sp.t=0;return;}sp.ph='punch';sp.t=0;}return;}
       if(sp.ph==='miss'){f.vx*=.6;sp.pose=P.land;if(sp.t>=18)end();return;}
       f.vx=0;if(o.state==='ko'&&sp.ph!=='done'){end();return;}
       const gut=o.lastJ?jW(o,o.lastJ.at(7,2)):{x:o.x,y:o.y-32};
@@ -11529,7 +11529,7 @@ DEFS.tiger.skills={
           Game.haz.push({kind:'tgGuts',owner:f,o,t:0,life:40,L});tgFree(o);nfFinish(f,o,D[1],d*2.4,-2.8);sp.ph='done';sp.t=0;}
         return;}
       if(sp.ph==='done'){sp.pose=P.rip;if(sp.t>=26)end();}},
-    ai:(me,op,adx)=>adx<130&&Math.random()<.03}
+    ai:(me,op,adx)=>adx<190&&Math.random()<.03}
 };
 /* what he pulled out: a strand of gut from their belly to his fist, stretching as they fly — then it snaps and he drops it */
 HazK.tgGuts={step(h){if(h.t===20){const f=h.owner,a=f.lastJ?jW(f,f.lastJ.aF.f):{x:f.x,y:f.y-50};Game.haz.push({kind:'tgPile',x:a.x+f.facing*6,y:a.y,vy:0,t:0,life:900,n:8+h.L*3,seed:(Math.random()*999)|0,ground:false});}if(h.t>=h.life)h.dead=true;},
@@ -11670,6 +11670,9 @@ function svImpact(r,L,big){const x=r.x1,y=r.y1;FX.spark(x,y,'#ffffff','#ff3030',
 function svRefill(f,dealt){if(f.shinLock>0)return;const sh=f.def.shin,unit=SHIN_FULL/sh.max,lv=Math.min(f.shinLv||1,3);f.shin=Math.min(f.shinCap(),f.shin+dealt/unit*LV_HIT_GAIN[lv-1]*(f.svFly?.5:1));}   // laser hits fill Omega like punches do (half while he is flying)
 function svBurn(f,o,r,o2){if(!r.hit||!o||o.state==='ko')return false;const tick=o2.every||5;if(((o2.h.age|0)%tick)!==0)return false;
   const dir=Math.cos(r.ang)>=0?1:-1,down=Math.sin(r.ang)>.35;
+  if(o2.guard&&o.isBlocking()&&o.grounded&&!o.isInvuln()){o.guard+=o2.guard;o.lastBlockF=Game.frame;const chip=Math.min(o.hp-1,Math.round(o2.dmg*.25));if(chip>0){o.hp-=chip;o.chipHold=36;}   // his eyes wear a guard down
+    o.vx=dir*Math.min(3,(o2.push||1)*.6);FX.add({type:'guard',x:r.x1,y:r.y1,dir:-dir,life:10});
+    if(o.guard>=GUARD_MAX){guardBreak(f,o,r.x1,r.y1);return true;}o.blockHit(f,{kb:[(o2.push||1)*.5,0]},8);Snd.play('block');return false;}
   const ok=hazardHit(f,o,{dmg:o2.dmg,stun:o2.stun||14,stop:o2.stop||2,cx:r.x1,cy:r.y1,col:'#ff3030',kbx:dir*(o2.push||1.2),kby:down?2.6:(o2.lift!=null?o2.lift:-.6),noScale:o2.noScale});
   if(ok&&o.state==='hit'){if(down&&o2.pin){o.vy=Math.max(o.vy,4);if(o.grounded){o.vx=dir*o2.pin;o.kdForce=false;}}}
   if(o2.big&&ok){Game.shake=Math.max(Game.shake,2+svLv(f));if(o.lastJ)bleed(r.x1,r.y1,3,dir);}return ok;}
@@ -11677,7 +11680,7 @@ function svBurn(f,o,r,o2){if(!r.hit||!o||o.state==='ko')return false;const tick=
 {const _ta=Fighter.prototype.tryAttack;Fighter.prototype.tryAttack=function(inp,grounded,forced){
   if(this.def.id==='savior'&&!forced&&!this.svGl&&this.state!=='attack'&&this.pickBtn()==='t'){const f=this;
     if(!f.spendSta(8))return false;f.clearBtns&&f.clearBtns();f.svGl={t:0,hits:0};
-    const hz=svBeamStart(f,{w:2.2,max:440,live:()=>!!f.svGl});hz.ang=svAim(f,f.facing>0?.25:Math.PI-.25,f.opp,1);f.svGl.hz=hz;
+    const hz=svBeamStart(f,{w:2.2,max:250,live:()=>!!f.svGl});hz.ang=svAim(f,f.facing>0?.25:Math.PI-.25,f.opp,1);f.svGl.hz=hz;
     f.sp={sk:SV_GLARE,t:0,svAir:!f.grounded,pose:f.grounded?f.def.poseF.svGlare:f.def.poseF.svGlareDn,noGrav:!f.grounded};if(!f.grounded)f.vy=0;f.setState('special');f.vx*=.3;Snd.play('pulse');return true;}
   return _ta.call(this,inp,grounded,forced);};}
 const SV_GLARE={update(f,inp){const sp=f.sp,g=f.svGl;f._svInp=inp;sp.t++;f.vx*=.8;if(!f.grounded){f.vy*=.6;sp.noGrav=true;}   // in the air he simply stays there while his eyes burn
@@ -11686,8 +11689,8 @@ const SV_GLARE={update(f,inp){const sp=f.sp,g=f.svGl;f._svInp=inp;sp.t++;f.vx*=.
   if(sp.t<3){h.w=1+sp.t*.6;return;}                                                                                       // the eyes light up — fast
   h.ang=svAim(f,h.ang,f.opp,.16);h.w=2.6+Math.min(1.4,(sp.t-3)/30);
   if(h.ray){svImpact(h.ray,1,false);const o=f.opp,hp0=o?o.hp:0;
-    if(g.hits===0&&h.ray.hit){h.age=0;svBurn(f,o,h.ray,{h,dmg:24,every:1,push:4.6,lift:-1.8,stun:18,stop:5});g.hits++;Snd.play('zap');FX.add({type:'impact',x:h.ray.x1,y:h.ray.y1,life:12,col:'#ff3030',seed:sp.t});}   // the first contact: a hard zap that knocks them back
-    else if(g.hits>0){if(svBurn(f,o,h.ray,{h,dmg:11,every:5,push:3,lift:-.8,stun:14}))g.hits++;}
+    if(g.hits===0&&h.ray.hit){h.age=0;svBurn(f,o,h.ray,{h,dmg:34,every:1,push:4.6,lift:-1.8,stun:18,stop:5,guard:22});g.hits++;Snd.play('zap');FX.add({type:'impact',x:h.ray.x1,y:h.ray.y1,life:12,col:'#ff3030',seed:sp.t});}   // the first contact: a hard zap that knocks them back
+    else if(g.hits>0){if(svBurn(f,o,h.ray,{h,dmg:15,every:5,push:3,lift:-.8,stun:14,guard:7}))g.hits++;}
     if(o&&o.hp<hp0)svRefill(f,hp0-o.hp);}
   if(sp.t%10===0)Snd.play('zap');}};
 /* the HUD's ◆ cost and the skill set */
@@ -11706,9 +11709,9 @@ DEFS.savior.skills={
     update(f,inp){const sp=f.sp,L=sp.L,o=f.opp,T=[70,95,125][L-1];sp.t++;f.vx*=.8;f._svInp=inp;
       if(sp.t<=16){f.grounded=false;const ty=Math.min(sp.y0,FLOOR-110);f.vy=Math.min(-1,(ty-f.y)*.25);sp.pose=SV_P('svRise');return;}                       // up into the air
       f.vy=(Math.min(sp.y0,FLOOR-110)-f.y)*.1;
-      if(sp.t===17){sp.h=svBeamStart(f,{w:4+L,max:560,live:()=>f.sp===sp});sp.h.ang=svAim(f,Math.PI/2,o,1);Snd.play('boom');Snd.play('zap');Game.shake=6;Game.flash=Math.max(Game.flash,.15);}
+      if(sp.t===17){sp.h=svBeamStart(f,{w:4+L,max:300,live:()=>f.sp===sp});sp.h.ang=svAim(f,Math.PI/2,o,1);Snd.play('boom');Snd.play('zap');Game.shake=6;Game.flash=Math.max(Game.flash,.15);}
       sp.pose=SV_P('svGlareDn');const h=sp.h;if(!h)return;h.ang=svAim(f,h.ang,o,.09);h.w=(4+L*1.6)*(1+.1*Math.sin(sp.t*.7));
-      if(h.ray){svImpact(h.ray,L,true);svBurn(f,o,h.ray,{h,dmg:[17,21,27][L-1],every:4,push:2,stun:20,pin:[2.2,2.8,3.4][L-1],big:true});
+      if(h.ray){svImpact(h.ray,L,true);svBurn(f,o,h.ray,{h,dmg:[17,21,27][L-1],guard:14,every:4,push:2,stun:20,pin:[2.2,2.8,3.4][L-1],big:true});
         if(h.ray.hit&&o&&o.state==='hit'&&sp.t%[14,10,7][L-1]===0){FX.add({type:'shock',x:h.ray.x1,y:h.ray.y1,life:14+L*4,max:90+L*70});FX.add({type:'impact',x:h.ray.x1,y:h.ray.y1,life:14,col:'#ff3030',seed:Math.random()*6});Snd.play('boom');}}
       if(sp.t>17){f.shin=Math.max(0,f.shin-(1/48)*(1+(sp.t-17)/80));}   // held, it burns Omega — and faster the longer it burns
       const holding=inp&&inp.s2h;if(sp.t>17+300||f.shin<=0||(!holding&&sp.t>17+26)){f.sp=null;f.setState('air');if(!f.svFly)f.vy=-1;}},
