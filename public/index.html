@@ -1850,9 +1850,9 @@ DEFS.itsuki={
   skills:{
     /* R1 — REGENERATION: his Shiki Genkai strengthens the body. 1 bar to start, then it drains while he heals.
        Higher Shin level: costs more (drains faster) but heals much faster. */
-    k:{name:'REGENERATION',instant:true,costBy:[2,2,3],drain:[1/150,1/110,1/80],heal:[1.45,2.35,3.6],
+    k:{name:'REGENERATION',instant:true,costBy:[2,2,3],drain:[1/150,1/110,1/80],heal:[1.1,1.8,2.75],   /* JP 10.12.: heals noticeably less */
       start(f,lv,slot){const L=Math.min(lv,3)-1;f.buff={slot,drain:this.drain[L],heal:this.heal[L],lv:L+1};
-        {const h=Math.min(f.S.hp-f.hp,[180,260,380][L]);f.hp+=h;if(f.chip<f.hp)f.chip=f.hp;if(h>0){FX.add({type:'plus',x:f.x,y:f.y-96,life:30,c:'#7dff9a'});setTag(f,'+'+h,'#7dff9a');}}   // a quick burst of healing the moment it starts
+        {const h=Math.min(f.S.hp-f.hp,[130,195,285][L]);f.hp+=h;if(f.chip<f.hp)f.chip=f.hp;if(h>0){FX.add({type:'plus',x:f.x,y:f.y-96,life:30,c:'#7dff9a'});setTag(f,'+'+h,'#7dff9a');}}   // a quick burst of healing the moment it starts
         FX.add({type:'ring',x:f.x,y:f.y-44,r0:6,r1:46+L*14,life:18,col:'#ff3b3b',a:.95});FX.add({type:'pillar',x:f.x,y:f.y,life:24});castTier(f,L+1);Snd.play('surge');},
       stop(f){f.buff=null;FX.add({type:'ring',x:f.x,y:f.y-44,r0:22,r1:4,life:12,col:'#ff3b3b',a:.6});},
       ai:(me)=>!me.buff&&me.hp<me.S.hp*.7&&me.shin>=2&&Math.random()<.03},
@@ -3410,7 +3410,7 @@ const UM_SHOT=(name,dmg,off,ov)=>Object.assign({name,umRange:true,umFx:'lash',no
 const UM_FLOOR=(name,dmg,off,ov)=>Object.assign(UM_SHOT(name,dmg,off),{umFx:'floor',hit:{limbs:['handF'],r:14,off,minR:10,maxR:off+84,dmg,kb:[1,-.8],stun:18,stop:6}},UM_P(UP.raise,UP.palmFloor),ov||{});
 const UM_GRAB=(name,dmg,off,ov)=>{const m=Object.assign(UM_SHOT(name,dmg,off),{umFx:'claw'},UM_P(UP.claw2,UP.claw),ov||{});m.hit=Object.assign({},m.hit,{kb:[-1.6,-.2],stun:21});return m;};   // △ pulls them in
 SEQ.umbra={
-  j:{name:'SHADE LASH',m:[['ground.neutral',UM_SHOT('Shade Lash',14,24,{su:3,re:9})],['chain.2',UM_SHOT('Shade Lash',15,26,{su:3,re:9})],['chain.3',UM_SHOT('Hollow Whip',18,30,{su:4,re:10})],['chain.4',UM_SHOT('Night Spear',27,40,{su:5,re:14,hit:{limbs:['handF'],r:12,off:40,minR:10,maxR:120,dmg:27,kb:[2.8,-1.4],stun:22,stop:9}})]]},
+  j:{name:'SHADE LASH',m:[['ground.neutral',UM_SHOT('Shade Lash',14,24,{su:3,re:9})],['chain.2',UM_SHOT('Shade Lash',15,26,{su:3,re:9})],['chain.3',UM_SHOT('Hollow Whip',18,30,{su:4,re:10})],['chain.4',UM_SHOT('Night Spear',27,70,{su:5,re:14,aim:true,hit:{limbs:['handF'],r:18,off:70,minR:10,maxR:150,dmg:27,kb:[2.8,-1.4],stun:22,stop:9}})]   /* JP: the shadow from above has to land — it aims down at them, bigger, a bit further */]},
   h:{name:'UNDERHANDS',m:[['heavy.1',UM_FLOOR('Grave Hand',16,20)],['heavy.2',UM_FLOOR('Grave Hand',18,24)],['heavy.3',UM_FLOOR('Black Bloom',22,28)],['heavy.4',UM_FLOOR('Night Rising',30,34,{hit:{limbs:['handF'],r:16,off:34,minR:10,maxR:118,dmg:30,kb:[.8,-7.4],stun:30,stop:10},launcher:true,windup:UP.palmFloor,strike:UP.rise,post:UP.rise})]]},
   t:{name:'DUSK',m:[['tri.1',UM_GRAB('Grasp',15,22)],['tri.2',UM_GRAB('Maw',18,26,UM_P(UP.claw,UP.claw2))],['tri.3',UM_SHOT('Void Spike',30,38,{hit:{limbs:['handF'],r:14,off:38,minR:10,maxR:118,dmg:30,kb:[3,-3],stun:26,stop:10}})]]}};
 
@@ -4054,7 +4054,7 @@ DEFS.havoc={
   onDash(f){const dir=f.dashDir;for(let k=0;k<3;k++)FX.add({type:'speed',x:f.x-dir*12,y:f.y-rnd(4,40),len:rnd(18,32),dir:-dir,life:7,col:k?'#ffb040':'#ffffff'});
     FX.add({type:'impact',x:f.x-dir*8,y:f.y-14,life:8,col:'#ffb040',seed:f.t});if(f.grounded)FX.dust(f.x-dir*10,FLOOR,8,-dir);Snd.play('dash');},
   shin:{max:8,levels:[3,6],caps:[3,6,8]},
-  ratings:{speed:4,power:8,health:7,shin:8},
+  ratings:{speed:4,power:8,health:6.4,shin:8},
   stats:{backMul:.82,walkCad:.15,jump:-9.4,grav:.56,airAcc:.5,airMax:2.4,jumpInv:8,
     dashDist:70,dashT:7,dashRec:7,dashCD:20,weight:1.45,atkSpeed:.98,snap:.58,strikeSnap:.9,stopMul:1.3,idleRate:.045,idleAmp:.5},
   walk:{base:7,hip:14,knee:20,lean:3,arm:3},
@@ -11380,7 +11380,8 @@ DEFS.umbra.skills={
         if(sp.t>=24)end();}},
     ai:(me,op,adx)=>adx>70&&adx<280&&Math.random()<.02},
   /* ↓ R2 — ECLIPSE */
-  ld:{name:'ECLIPSE',names:['ECLIPSE','ECLIPSE','TOTAL ECLIPSE'],costBy:[1,2,3],ground:true,quick:true,life:[260,320,400],every:[44,38,32],
+  ld:{name:'ECLIPSE',names:['ECLIPSE','ECLIPSE','TOTAL ECLIPSE'],costBy:[2,3,5],   /* JP 10.12.: Total Eclipse much more expensive */
+    ground:true,quick:true,life:[260,320,400],every:[44,38,32],
     start(f,lv){const L=Math.min(lv,3)-1;f.sp={sk:this,t:0,lv:L+1,pose:f.def.poseF.raise};f.setState('special');f.vx=0;
       for(const h of Game.haz)if(h.kind==='umEclipse')h.life=Math.min(h.life,h.t+10);
       Game.haz.push({kind:'umEclipse',owner:f,lv:L+1,t:0,life:this.life[L],every:this.every[L],traps:[],dark:0});Snd.play('hole');Snd.play('rumble');},
@@ -12018,6 +12019,7 @@ const SV_GLARE={update(f,inp){const sp=f.sp,g=f.svGl;f._svInp=inp;sp.t++;f.vx*=.
       FX.spark(h.ray.x1,h.ray.y1,'#ffffff','#ff3030',3);};
     if(g.hits===0&&h.ray.hit){h.age=0;g.hits++;Snd.play('zap');FX.add({type:'impact',x:h.ray.x1,y:h.ray.y1,life:12,col:'#ff3030',seed:sp.t});
       {svBurn(f,o,h.ray,{h,dmg:26,every:1,push:4.6,lift:-1.8,stun:16,stop:5,guard:22});o._svStunF=Game.frame;}}   // JP: every time the eyes switch on, it stuns (stamina limits it to about 5 in a row)
+    else if(g.hits>0&&h.ray.hit&&Game.frame-(o._svStunF|0)>=60){svBurn(f,o,h.ray,{h,dmg:14,every:1,push:2.4,lift:-1,stun:16,stop:4,guard:14});o._svStunF=Game.frame;g.hits++;}   // JP: held, it stuns again once a second
     else if(g.hits>0&&h.ray.hit&&((h.age|0)%6)===0){burnFree(9,5,.8);g.hits++;}                                                              // held: it burns, it never stuns
     if(o&&o.hp<hp0)svRefill(f,hp0-o.hp);}
   if(sp.t%10===0)Snd.play('zap');}};
@@ -12189,7 +12191,7 @@ SHIN_TYPE.savior='Omega';SHIN_TYPE_COL.Omega='#ff3030';SHIKI_NAME.savior='Omega 
 /* =====================================================================
    LIL RONNY · the game side — tails, the stone, his summons, the blood domain ENGETSU
    ===================================================================== */
-DEFS.ronny.stats.hp=3200;   // JP: about 3000 life — he is strong enough
+DEFS.ronny.stats.hp=3700;   /* JP 10.12.: a bit more */   // JP: about 3000 life — he is strong enough
 const RN_PET_LIFE=900;                                                                      // JP: every creature he calls is gone again after ~15 s
 function rnLv(f){return Math.min(f.shinLv|0||1,3);}
 function rnPets(f,type){return Game.haz.filter(h=>h.kind==='rnPet'&&h.owner===f&&!h.dead&&h.ph!=='die'&&(!type||h.type===type));}
@@ -12228,7 +12230,7 @@ DEFS.ronny.tick=function(f){if(f.preview)return;const m=f.move,o=f.opp;
     if(!S.sage&&!S.up)f.rnShield=null;}
   /* statuses he leaves on the other one */
   if(o&&o.state!=='ko'){
-    if(o.rnCor>0){o.rnCor--;const L=o.rnCorLv||0;if(Game.frame%10===0&&o.hp>1){const dmg=Math.min(o.hp-1,Math.round(10+26*L));o.hp-=dmg;o.chipHold=30;f.gainShin(dmg*.5,false);if(Game.frame%30===0){o.flash=1;FX.spark(o.x,o.y-50,'#ff9aff','#5a1a7a',3);}}if(o.rnCor<120)o.rnCorLv=Math.max(0,L-.004);if(Game.frame%4===0&&o.lastJ){const q=jW(o,o.lastJ.at(rnd(0,o.lastJ.d.to),rnd(-5,5)));FX.add({type:'mote',x:q.x,y:q.y,vy:-rnd(.3,.9),life:rnd(16,30)|0,c:Math.random()<.6?'#1a0420':'#8a2ab0'});}}   // the corruption eats them — the longer they were inside, the harder
+    if(o.rnCor>0){o.rnCor--;const L=o.rnCorLv||0;if(Game.frame%10===0&&o.hp>1){const dmg=Math.min(o.hp-1,Math.round(5+12*L));o.hp-=dmg;   /* JP 10.12.: corruption was too strong */o.chipHold=30;f.gainShin(dmg*.5,false);if(Game.frame%30===0){o.flash=1;FX.spark(o.x,o.y-50,'#ff9aff','#5a1a7a',3);}}if(o.rnCor<120)o.rnCorLv=Math.max(0,L-.004);if(Game.frame%4===0&&o.lastJ){const q=jW(o,o.lastJ.at(rnd(0,o.lastJ.d.to),rnd(-5,5)));FX.add({type:'mote',x:q.x,y:q.y,vy:-rnd(.3,.9),life:rnd(16,30)|0,c:Math.random()<.6?'#1a0420':'#8a2ab0'});}}   // the corruption eats them — the longer they were inside, the harder
     else if(o.rnCorLv)o.rnCorLv=0;
     if(o.rnIce>0)o.rnIce--;if(o.rnShock>0)o.rnShock--;}
   else if(o){o.rnCor=0;o.rnIce=0;o.rnShock=0;}};
@@ -12290,6 +12292,9 @@ function rnPetDie(h){if(h.ph==='die')return;h.ph='die';h.d0=h.t;const b=rnPetBox
   else {Snd.play('crumble');FX.add({type:'drop',life:70,parts:Array.from({length:16},()=>({x:cx+rnd(-10,10),y:cy+rnd(-8,8),vx:rnd(-1.6,1.6),vy:-rnd(.5,2.6),s:2,c:Math.random()<.5?'#1a1416':'#ff5a20'}))});}}
 /* JP: everything he calls can be killed — the other one's blows hit them */
 function rnPetHits(){for(const p of Game.f){const m=p.move;if(p.state!=='attack'||!m||p.phase()!==1||!m.J)continue;const h0=m.def.hit;if(!h0||!h0.limbs)continue;
+  /* JP: the sage — if you attack anywhere close to him, you get him (no need to aim at a flying target) */
+  for(const h of Game.haz){if(h.kind!=='rnPet'||h.type!=='sage'||h.owner===p||h.ph!=='live')continue;if(Math.abs(h.x-p.x)<120&&h.y>p.y-200){if(!m._rnHit)m._rnHit=new Set();if(m._rnHit.has(h))continue;m._rnHit.add(h);
+      FX.spark(h.x,h.y,'#ffffff','#ff6a3a',8);Snd.play('heavy');Game.hitstop=Math.max(Game.hitstop,4);h.hp=0;h.hitT=6;rnPetDie(h);}}
   for(const h of Game.haz){if(h.kind!=='rnPet'||h.owner===p||h.ph!=='live')continue;const B=rnPetBox(h);if(!B)continue;if(!m._rnHit)m._rnHit=new Set();if(m._rnHit.has(h))continue;
     for(const n of h0.limbs){const q=limbPt(m.J,n),wx=p.x+q.x*p.facing,wy=p.y+q.y;if(!circRect(wx,wy,(h0.r||10)+3,B))continue;
       m._rnHit.add(h);const dmg=Math.round(h0.dmg*p.S.power*p.mods.dmg*(m.def.special?1.4:1)*(h.block&&(p.x-h.x)*h.dir>0?.15:1));if(h.block&&(p.x-h.x)*h.dir>0){FX.add({type:'guard',x:wx,y:wy,dir:-p.facing,life:12});Snd.play('block');if(h.G){h.G.state='blockstun';h.G.st=0;}}h.hp-=dmg;h.hitT=6;h.kb=(h.kb||0)+p.facing*Math.min(4,1+dmg/30);
@@ -12327,9 +12332,9 @@ const RN_AI={
     if(h.t%5===0)FX.add({type:'mote',x:h.x-h.dir*14,y:FLOOR-22-rnd(0,6),vy:-rnd(.4,1),life:12,c:Math.random()<.5?'#ff6a20':'#ffb040'});},
   /* THE OLD SAGE on his cushion: keeps away from you, and while he lives Ronny wears his bubble */
   sage(h,f,o){const dx=h.x-o.x,ad=Math.abs(dx),threat=ad<90||(o.state==='attack'&&ad<130);h.dir=o.x>h.x?1:-1;
-    let tx=f.x-f.facing*46;if(threat){const away=dx>=0?1:-1;tx=h.x+away*80;if((away>0&&h.x>WALL_R-30)||(away<0&&h.x<WALL_L+30)){h.over=1;}}
+    let tx=f.x-f.facing*120;if(threat&&ad>70){const away=dx>=0?1:-1;tx=h.x+away*30;if((away>0&&h.x>WALL_R-30)||(away<0&&h.x<WALL_L+30)){h.over=1;}}
     if(h.over){h.y+=((FLOOR-170)-h.y)*.12;tx=o.x+(h.x<o.x?1:-1)*-1*0+(h.x<W/2?160:-160);if(Math.abs(h.x-tx)<20)h.over=0;}else h.y+=((FLOOR-84+Math.sin(h.t*.06)*5)-h.y)*.1;
-    h.vx+=clamp((tx-h.x)*.04,-.7,.7);h.vx*=.88;h.vx=clamp(h.vx,-4.2,4.2);h.x+=h.vx;                       // it flies off when you come for it — but it can be caught
+    h.vx+=clamp((tx-h.x)*.04,-.7,.7);h.vx*=.88;h.vx=clamp(h.vx,-3,3);h.x+=h.vx;h.x=clamp(h.x,WALL_L+10,WALL_R-10);   // stays well behind Ronny; flees only a little
     if(h.t%3===0)FX.add({type:'mote',x:h.x+rnd(-14,14),y:h.y+10+rnd(0,4),vy:rnd(.2,.8),life:16,c:Math.random()<.5?'#ffd890':'#9affb0'});},
   /* ICE TITAN — a giant of glacier ice: slow, freezing, it punches, breathes frost and drives ice up out of the floor */
   titan(h,f,o){const dx=o.x-h.x,ad=Math.abs(dx),K=2;if(h.cd>0)h.cd--;
@@ -12521,6 +12526,9 @@ function rnBloodStart(f,b,chain){const prev=f.sp&&f.sp.sk===RN_BSK?f.sp:null;let
   const o=f.opp;if(o)f.facing=o.x>f.x?1:-1;f.sp={sk:RN_BSK,t:0,b,i,pose:f.def.poseF.rnPoint};f.setState('special');f.vx=0;setTag(f,RN_BT[b][i].n,'#ff3040');return true;}
 {const _u=Fighter.prototype.update;Fighter.prototype.update=function(inp){
   if(this.def.id==='ronny')this._rnInp=inp;if(this.def.id==='havoc')this._hvInp=inp;
+  /* JP: nobody stays stuck in a grab pose. Every hold re-sets stun to 999 each frame; when the holder is gone (got hit, cancelled, the
+     round moved on) it stops — then let them go after a few frames instead of hanging there forever */
+  if(this.state==='hit'&&this.stun>=600&&!Game.ult){if(this.stun>=998)this._lkN=0;else if((this._lkN=(this._lkN|0)+1)>8){this._lkN=0;this.stun=20;this.poseOv=null;this.hidden=false;this.dcClip=false;this.dcOffY=0;this.grabbedBy=null;if(this.y<FLOOR-1)this.grounded=false;}}
   if(this.def.id==='ronny'&&this.rnDom&&!Game.ult&&inp&&(inp.attackPress||inp.heavyPress||inp.triPress)){const s=this.state,free=s==='idle'||s==='walk'||s==='crouch'||s==='land'||s==='dash'||s==='air'||(s==='special'&&this.sp&&this.sp.sk===RN_BSK);
     if(free){const b=inp.triPress?'t':inp.heavyPress?'h':'j';if(rnBloodStart(this,b)||s==='special')inp=Object.assign({},inp,{attackPress:0,heavyPress:0,triPress:0});}}
   return _u.call(this,inp);};}
@@ -13430,7 +13438,7 @@ DEFS.zalo.skills={
           Game.hitstop=10+L*3;Game.shake=7;Snd.play('heavy');hsSpray(o.x,o.y-46,f.facing,-.3,14+L*6,4);setTag(f,skName(f,this),'#dfe4ec');nfFinish(f,o,this.fin[L],f.facing*4,-4.2);}
         if(sp.t>=26)end();}},
     ai:(me,op,adx)=>adx>70&&Math.random()<.02},
-  ld:{name:'SKYFALL',names:['SKYFALL','SKYFALL','SKYSCRAPER'],costBy:[2,3,6],ground:true,d0:[60,80,300],tick:[6,8,30],crush:[90,125,165],dEnd:[40,60,260],   // v113: the SKYSCRAPER costs 6 of 7 bars and hits about four times as hard
+  ld:{name:'SKYFALL',names:['SKYFALL','SKYFALL','SKYSCRAPER'],costBy:[2,3,6],ground:true,d0:[60,135,230],tick:[6,13,23],crush:[90,125,165],dEnd:[40,100,200],   /* JP 10.12.: Lv2 more, Lv3 a bit less */   // v113: the SKYSCRAPER costs 6 of 7 bars and hits about four times as hard
     start(f,lv){const L=Math.min(lv,3)-1,o=f.opp,w=[110,170,290][L];f.sp={sk:this,t:0,lv:L+1,pose:f.def.poseF.lift};f.setState('special');f.vx=0;Game.cine={f,out:0};
       const hz={kind:'zaBldg',owner:f,x:clamp(o.x+o.vx*20,WALL_L+w*.3,WALL_R-w*.3),w,h:[150,230,340][L],y:-900,vy:0,ph:'warn',warn:[12,13,14][L],t:0,L,d0:this.d0[L],tick:this.tick[L],crush:this.crush[L],dEnd:this.dEnd[L],seed:(Math.random()*9999)|0,sink:0};
       Game.haz.push(hz);f.sp.hz=hz;Snd.play('void');Snd.play('rumble');},
