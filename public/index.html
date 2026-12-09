@@ -2668,8 +2668,8 @@ DEFS.hase={
     k:{name:'C4 CHARGE',names:['C4 CHARGE','C4 BRICK','C4 BUNDLE'],costBy:[1,1,2],ground:true,quick:true,
       start(f,lv){f.sp={sk:this,t:0,lv:Math.min(lv,3),pose:f.def.poseF.dash,ph:'go'};f.setState('special');f.vx=0;},
       update(f){const sp=f.sp,o=f.opp,P=f.def.poseF,d=f.facing;sp.t++;
-        if(sp.ph==='go'){const dist=(o.x-f.x)*d;f.vx=d*Math.min(9,Math.max(0,dist-26)*.5+1.5);f.dashInv=2;sp.pose=P.dash;
-          if(dist<32||sp.t>=14){f.vx=0;if(o.state==='ko'||o.hidden||o.isInvuln()||Math.abs(o.x-f.x)>64){sp.ph='miss';sp.t=0;return;}sp.ph='plant';sp.t=0;}return;}
+        if(sp.ph==='go'){const dist=(o.x-f.x)*d;f.vx=d*Math.min(11,Math.max(0,dist-26)*.55+1.8);f.dashInv=2;sp.pose=P.dash;
+          if(dist<32||sp.t>=16){f.vx=0;if(o.state==='ko'||o.hidden||o.isInvuln()||Math.abs(o.x-f.x)>80){sp.ph='miss';sp.t=0;return;}sp.ph='plant';sp.t=0;}return;}
         if(sp.ph==='miss'){f.vx*=.7;sp.pose=P.land;if(sp.t>=14){f.sp=null;f.setState('idle');}return;}
         f.vx=0;sp.pose=P.plant;sp.snap=.7;
         if(sp.t===3&&!skNull(f,o))hsPlant(f,o,sp.lv);
@@ -3674,6 +3674,127 @@ SEQ.zalo={
   h:{name:'IRON RODS',m:[['heavy.1',ZA_ROD('Rod',17,170)],['heavy.2',ZA_ROD('Rod',19,180)],['heavy.3',ZA_ROD('Girder',23,190)],['heavy.4',ZA_ROD('Impaler',31,210,{hit:{limbs:['handF'],r:14,off:210,minR:20,maxR:224,dmg:31,kb:[1,-6.8],stun:30,stop:10},launcher:true})]]},
   t:{name:'MAGNET',m:[['tri.1',ZA_PLATE('Pull',14,170,[-3.4,-.4])],['tri.2',ZA_PLATE('Push',17,170,[3.4,-.8])],['tri.3',ZA_SHOT('Field Break',28,170,{hit:{limbs:['handF'],r:14,off:170,minR:10,maxR:184,dmg:28,kb:[3.4,-3],stun:26,stop:10}})]]}};
 
+
+/* =====================================================================
+   RAIKO — a young man, lean and cut like wire, black hair falling into his face. No shirt, black cargo trousers,
+   hand wraps that are never clean. Two Shiki-Genkai only — and a body that gets more dangerous the more it hurts.
+   ===================================================================== */
+const RK_SKIN=tone('#d4a27c','#a87450','#ebbf98'),RK_WRAP=tone('#e6dfd2','#b4a994','#fbf7ee'),RK_BLOOD=C('#8e1010'),RK_BLOOD2=C('#c42020');
+const RK_TANK=tone('#d6cfc0','#a39a8a','#eee8da');
+function rkTorso(J,o){const at=J.at,to=J.d.to,W=o.chest,Wa=o.waist,sk=o.T.skin,hiS=sk.h||sk.b,dkS=mulU(sk.s,.8),S=RK_TANK,dk=C('#7e7668'),mid=C('#b4ac9c'),hi=C('#f6f2e8'),dirt=C('#9a9080');   // a dirty white tank top, tight on a hard body
+  cap(J.sh,lp(J.sh,J.neck,.9),3,2.5,sk);ln(lp(J.sh,J.neck,.15),lp(J.sh,J.neck,.8),hiS);ln(lp(J.sh,J.neck,.3),lp(J.neck,J.head,.3),dkS);   // neck, traps
+  poly([at(to+1,-1.2),at(to+1.3,W-2.2),at(to-3,W-.6),at(to-4.4,W-2.4),at(to-2.4,3.4),at(to-.6,-.4)],sk.b);ln(at(to+.6,W-2.8),at(to-2.8,W-1.1),hiS);   // bare shoulders, the top cut low
+  cap(at(to+1,-1.4),at(to-3.2,-.4),1.2,1.1,S);cap(at(to+1,1.8),at(to-2.4,2.8),1,.9,S);                                                     // straps
+  cap(at(to-4.6,W-3),at(to-8,W-1.6),3.5,3,S);ln(at(to-4.2,W-.8),at(to-7,W+.6),hi);ln(at(to-4.6,W-2),at(to-7.6,W-.6),mid);                  // the chest pushing the cotton out
+  ln(at(to-10.4,W+.2),at(to-11.2,W-3.2),dk);ln(at(to-11.2,W-3.2),at(to-10,W-6.4),dk);
+  const v1=Wa-.4,v2=Wa-3.2;for(let r=0;r<3;r++){const u=to-13.2-r*3;ln(at(u,v2-1.2),at(u,v1+1),mid);px1(at(u+1,v1),hi);px1(at(u+1,v2+.2),hi);}   // abs showing through
+  ln(at(to-12,(v1+v2)/2),at(4.4,(v1+v2)/2),mid);for(let k=0;k<3;k++)ln(at(to-12.4-k*1.9,Wa+1.4),at(to-13.6-k*1.9,Wa),mid);
+  for(let u=5;u<to-5;u+=2.2)px1(at(u,-Wa+1.2+(u%3)),mid);                                                                                  // ribbing
+  for(const[u,v]of[[to-15,-1],[to-9,-2.6],[7,1.4],[to-17,3.2]])px1(at(u,v),dirt);                                                          // dirt
+  ln(at(4,-Wa),at(4,Wa),dk);
+  cap(at(2,-Wa-.8),at(2,Wa+.6),1,1,tone('#1a1616','#0c0a0a','#383030'));px1(at(2,Wa-.8),C('#9a9aa4'));px1(at(2,Wa-1.6),C('#6a6a74'));}      // belt, a plain buckle
+/* the tank top soaks up what he loses: the stain grows with every wound and every bit of missing life */
+function rkSoak(J,f,o){if(f.preview)return;const p=1-Math.max(0,f.hp)/f.S.hp,n=Math.round(p*26+(f.rkCuts|0)*4);if(n<1)return;const at=J.at,to=J.d.to,R=mulberry(777);
+  for(let i=0;i<Math.min(n,60);i++){const u=to-5-R()*(to-9)*Math.min(1,.35+i/40),v=-o.waist+1+R()*(o.waist*2-1);px1(at(u,v),R()<.6?RK_BLOOD:C('#6a0a0a'));}}
+function rkFists(J,f,o,back){const a=back?J.aB:J.aF,p=a.f,d=Math.atan2(p.y-a.e.y,p.x-a.e.x),ca=Math.cos(d),sa=Math.sin(d),T=(u,v)=>({x:p.x+ca*u-sa*v,y:p.y+sa*u+ca*v});
+  dot(p,o.fist+.25,RK_WRAP);ln(T(-.8,-2.2),T(-.8,2.2),RK_WRAP.s);ln(T(-2.4,-1.8),T(-2.4,1.8),RK_WRAP.s);
+  const pain=f&&!f.preview&&f.S?1-Math.max(0,f.hp)/f.S.hp:0;                                                                                // the more it hurts, the redder the knuckles
+  ln(T(1.8,-1.6),T(1.8,1.6),RK_BLOOD);if(pain>.25)px1(T(2.6,0),RK_BLOOD2);if(pain>.5){px1(T(.6,-2),RK_BLOOD);px1(T(.4,1.6),RK_BLOOD2);}if(pain>.75)ln(T(-1.6,-2),T(-1.6,2),RK_BLOOD);}
+/* the fresh wounds he gives himself: they stay on him for the rest of the round */
+function rkSelfMarks(J,f,o){rkSoak(J,f,o);const n=f.rkCuts|0;if(!n)return;const at=J.at,to=J.d.to;
+  const CUTS=[[to-7,2.4],[to-10.4,4.4],[to-5.6,5.6],[to-13.4,2],[to-9,1],[to-15.6,4.6]];
+  for(let i=0;i<Math.min(n,6);i++){const[u,v]=CUTS[i],dl=1.6+(i%3)*.9;ln(at(u,v-1.2),at(u-1.4,v+1.2),RK_BLOOD);px1(at(u-.6,v),RK_BLOOD2);   // a short torn slash
+    ln(at(u-1.4,v+.4),at(u-1.4-dl,v+.7),RK_BLOOD);                                                                                         // a drip running down from it
+    if(((f.t|0)+i*17)%70<35&&!f.preview)px1(at(u-2.2-dl,v+.8),RK_BLOOD2);}}                                                                // still wet
+DEFS.raiko={
+  id:'raiko',name:'RAIKO',fx:'raiko',accent:'#e0282e',sc:'#ff2a2a',sc2:'#ff9a8a',glow:'#b01010',djCol:'#ff4a4a',flipTint:'#ff3a3a',tierMode:'red',buffGlow:'#e01818',
+  after:true,afterTint:'#ff3a3a',afterDashOnly:false,speedCols:['#ff3a3a','#ffd0c8'],streak:false,swing:.72,
+  lungeM:185,lungeC:96,lungeSpd:22,lungeV:20,                                    // every string reaches: a short dash in front of every first blow
+  ai:{reach:60,cadence:15,block:.26},
+  chargeCols:['#ffd0c8','#ff2a2a'],
+  ultra:{name:'SEKITSUI',kind:'rkult',acc:'#ff2a2a',tint:'rgba(20,0,0,'},
+  onDash(f){const dir=f.dashDir,x=f.x-dir*10;FX.dust(x,FLOOR,8,-dir);for(let k=0;k<3;k++)FX.add({type:'speed',x,y:f.y-rnd(4,50),len:rnd(16,32),dir:-dir,life:8,col:k?'#ff3a3a':'#ffd0c8'});},
+  shin:{max:5,levels:[2,4],caps:[3,4,5]},
+  ratings:{speed:5,power:5,health:7,shin:5},
+  stats:{backMul:.92,walkCad:.2,jump:-10,grav:.52,airAcc:.6,airMax:2.9,jumpInv:8,
+    dashDist:78,dashT:6,dashRec:5,dashCD:16,weight:1.04,atkSpeed:1.2,snap:.66,strikeSnap:.95,stopMul:1.1,idleRate:.07,idleAmp:1.2},
+  walk:{base:6,hip:20,knee:32,lean:5,arm:4},
+  look:{
+    d:{th:22,sh:21,to:27,hn:7,up:13.5,fo:13.2,ft:6.3,hr:6.2,so:1.1},
+    o:outfit({skin:RK_SKIN,shirt:RK_TANK,pants:tone('#1c1c20','#0f0f12','#36363e'),cuff:tone('#18181c','#0c0c0f','#2e2e36'),shoe:tone('#121214','#08080a','#2a2a30'),
+      wrap:RK_WRAP,thigh:[5,4.4],shin:[4.2,4.3],cuffLen:.13,cuffR:[4.1,3.8],shoeR:2.6,upper:[4.3,3.3],fore:[3.7,2.8],fist:3.3,sleeve:0,
+      waist:5.2,chest:8.6,detC:C('#2a2a32'),itArm:true,jeans:true}),
+    /* black hair with volume: swept up and back in layered spikes, the fringe breaks into three strands over the forehead, one long one past the eye */
+    hair:[[5.6,-3.2],[6.6,-4.2],[7.6,-6],[7,-7.6],[8.4,-9],[5.8,-9.6],[5.6,-11.6],[3.2,-10.8],[2,-13],[-.4,-11.4],[-2.2,-13.4],[-3.8,-11.2],[-6.4,-12.6],[-7,-10],[-9.8,-10.8],[-9.2,-8],[-11.6,-7.4],[-9.8,-5.2],[-11.4,-3.2],[-9.4,-1.8],[-9.8,.8],[-8,1.8],[-6.8,3.6],[-5.6,1.4],[-4.4,-2.4],[-2.2,-4.6],[.4,-4.9],[1.8,-3.6],[2.8,-5.4],[3.6,-3.4],[4.6,-4.8]],
+    hair2:[[5.4,-5],[6.2,-5.2],[6.3,-2.6],[5.6,-.4],[5.5,-2.6]],
+    hairC:C('#0c0b10'),hairHi:[[[6.2,-8.6],[2.6,-10.4]],[[.6,-11.2],[-2.8,-11.6]],[[-5.6,-11.4],[-8.6,-9.6]],[[-9.8,-6.6],[-10.2,-3.8]],[[4.8,-6.6],[6.2,-4.2]]],hairHiC:C('#2c2c3c'),
+    hairHi2:[[[3.4,-9.4],[1.4,-8.6]],[[-1.8,-10.2],[-4.4,-9.4]],[[-7.8,-8],[-9,-6.4]]],hairHi2C:C('#4a4a60'),
+    strands:[[[6.6,-3],[6.7,.6]],[[2.6,-4.4],[2.4,-2.8]],[[-9,-1],[-9.8,1.6]]],strandC:C('#1c1c28'),
+    iris:C('#3a3036'),brow:[[2,-2.8],[5.8,-2.4]],browC:C('#0c0b10'),jaw:[.2,2.6,3.8,3.8,3.8,2.9],
+    eyes(tf,L){const E=EYE;px1(tf(2.8,-1.4),E);px1(tf(3.8,-1.5),E);px1(tf(4.8,-1.3),E);px1(tf(3.4,-.5),L.iris);px1(tf(4.3,-.5),E);ln(tf(2.4,-2.2),tf(5.6,-1.9),C('#0c0b10'));},   // narrow, a heavy brow over them
+    faceExtra(tf,L){const st=C('#b08060'),sh=C('#b07a52');
+      for(const[x,y]of[[2,3.4],[3.8,4.2],[5.4,3.9],[1.2,2.2]])px1(tf(x,y),st);    // light stubble along the jaw
+      ln(tf(.6,.6),tf(2.2,1.4),sh);px1(tf(6.2,1),C('#9a6a48'));                                            // cheekbone shadow, the bridge of the nose
+      ln(tf(3.4,2.8),tf(5,3),C('#7a5038'));                                                                                                // a flat, hard mouth
+      ln(tf(3.4,-3.8),tf(4.2,-2.2),C('#6a1814'));},                                                        // a split eyebrow, still wet
+    torsoExtra(J,o){rkTorso(J,o);},
+    midExtra(J,f,o){rkSelfMarks(J,f,o);},
+    topExtra(J,f,o){rkFists(J,f,o);},
+    backArmExtra(J,f,o){rkFists(J,f,o,true);}
+  },
+  poses:Object.assign({},DEFS.itsuki.poses,{
+    stance:{t:10,h:-8,aF:[62,94],aB:[30,122],lF:[30,-38],lB:[-24,-20]},                 // loose, the lead hand low and forward
+    dash:{t:32,h:-16,aF:[50,100],aB:[-40,70],lF:[70,-90],lB:[-64,-8]},
+    rkGrip:{t:14,h:8,aF:[36,152],aB:[30,110],lF:[30,-38],lB:[-24,-20]},                 // fingers dug into his own chest
+    rkRip:{t:-16,h:-22,aF:[118,-6],aB:[10,90],lF:[34,-40],lB:[-26,-18]},                // …and torn out
+    rkWind:{t:-4,h:-6,aF:[50,100],aB:[-30,120],lF:[30,-38],lB:[-24,-20]},               // the rear fist cocked
+    rkSelfHit:{t:-6,h:30,aF:[40,96],aB:[108,146],lF:[30,-38],lB:[-26,-18]},             // his own hook into his own jaw
+    rkSnap:{t:-14,h:-30,aF:[30,80],aB:[70,60],lF:[34,-40],lB:[-28,-16]},                // the head snaps — he grins through it
+    rkRoar:{t:-20,h:-28,aF:[34,36],aB:[24,40],lF:[36,-40],lB:[-30,-16]},                // chest out, arms back: the pain goes in
+    rkDig:{t:18,h:10,aF:[46,150],aB:[40,150],lF:[34,-44],lB:[-26,-20]},                 // both hands into the wounds
+    rkSpread:{t:-10,h:-14,aF:[124,10],aB:[-88,14],lF:[40,-42],lB:[-32,-14]},             // arms wide before the clap
+    rkClap:{t:22,h:-8,rx:7,aF:[94,-2],aB:[90,-2],lF:[56,-44],lB:[-40,-6]},              // both palms slammed together, arms straight
+    rkGut0:{t:18,h:-10,aF:[30,120],aB:[50,110],lF:[50,-60],lB:[-40,-10]},              // the fist cocked low at the hip
+    rkGut:{t:42,h:-4,rx:15,aF:[78,-2],aB:[40,112],lF:[64,-64],lB:[-50,-2]},             // the whole arm into the stomach
+    rkTwist:{t:38,h:-2,rx:13,aF:[72,10],aB:[46,104],lF:[64,-64],lB:[-50,-2]},           // twisting inside
+    rkPull:{t:-18,h:-18,rx:-4,aF:[140,-8],aB:[20,90],lF:[30,-36],lB:[-42,-10]},         // torn out, up and back
+    rkShow:{t:-8,h:-14,aF:[158,-6],aB:[30,80],lF:[32,-38],lB:[-28,-16]}                 // held up high
+  }),
+  skills:{},moves:{}
+};
+for(const k in DEFS.itsuki.moves)DEFS.raiko.moves[k]=Object.assign({},DEFS.itsuki.moves[k]);
+/* his strings: every first blow dashes in from far (lungeM), each next one still closes a gap (lungeC) */
+const RK_L={lF:[34,-40],lB:[-24,-20]},RK_M=(name,t,w,st,po,hit,ov)=>Object.assign({name,su:t[0],ac:t[1],re:t[2],vx:t[3]||[1.2,2.2,0],windup:Object.assign({},RK_L,w),strike:Object.assign({},RK_L,st),post:Object.assign({},RK_L,po||st),hit},ov||{});
+SEQ.raiko={
+  /* □ JEET KUNE DO — straight, fast, no wasted motion */
+  j:{name:'JEET KUNE DO',m:[
+    [null,RK_M('Lead Straight',[5,3,10,[1,2.4,0]],{t:10,h:-8,aF:[50,100],aB:[30,120]},{t:24,h:-10,rx:9,aF:[92,-2],aB:[30,122],lF:[50,-34],lB:[-34,-8]},{t:18,h:-8,rx:6,aF:[84,20],aB:[30,120],lF:[44,-36],lB:[-30,-12]},
+      {limbs:['handF'],r:9,dmg:24,kb:[1.4,-.3],stun:16,stop:6})],
+    [null,RK_M('Cross',[5,3,11,[1.2,2.2,0]],{t:6,h:-8,aF:[56,100],aB:[-6,126]},{t:30,h:-12,rx:10,aF:[40,112],aB:[94,0],lF:[56,-40],lB:[-40,-4]},{t:22,h:-10,rx:7,aF:[44,104],aB:[80,30],lF:[50,-40],lB:[-36,-10]},
+      {limbs:['handB'],r:9,dmg:28,kb:[1.6,-.3],stun:17,stop:7})],
+    [null,RK_M('Lead Elbow',[6,3,12,[1.4,2.4,0]],{t:0,h:-6,aF:[40,150],aB:[30,120],lF:[38,-50],lB:[-24,-22]},{t:30,h:-12,rx:9,aF:[100,154],aB:[30,120],lF:[58,-46],lB:[-40,-6]},{t:22,h:-8,rx:6,aF:[88,140],aB:[30,120],lF:[50,-48],lB:[-34,-12]},
+      {limbs:['elbowF','handF'],r:10,dmg:30,kb:[1.6,-.6],stun:18,stop:8})],
+    [null,RK_M('Spinning Back Elbow',[8,4,17,[1.4,2.8,0]],{rot:-12,t:-22,h:-10,aF:[-30,140],aB:[60,80],lF:[36,-44],lB:[-30,-14]},{t:16,h:-6,rx:7,aF:[96,150],aB:[-30,60],lF:[54,-44],lB:[-40,-8]},{t:10,h:-6,rx:4,aF:[86,130],aB:[-10,80],lF:[46,-46],lB:[-34,-14]},
+      {limbs:['elbowF','handF'],r:11,dmg:44,kb:[6,-2.6],stun:24,stop:11},{pre:{rot:-14,t:-8,h:-8,aF:[30,120],aB:[40,110],lF:[40,-50],lB:[-20,-20]}})]]},
+  /* △ RUSH — the one that eats the distance: a flying knee from across the arena, both elbows down, the foot through the chest */
+  t:{name:'RUSH',m:[
+    [null,RK_M('Flying Knee',[7,4,12,[2,3,0]],{t:10,h:-8,aF:[70,80],aB:[-20,90],lF:[60,-100],lB:[-20,-30]},{t:-6,h:-12,rx:10,aF:[104,30],aB:[-44,60],lF:[126,-150],lB:[-34,-44]},{t:0,h:-10,rx:6,aF:[96,40],aB:[-30,70],lF:[90,-120],lB:[-24,-30]},
+      {limbs:['kneeF'],r:11,dmg:32,kb:[1.6,-1.2],stun:19,stop:9},{lungeMax:270})],
+    [null,RK_M('Double Elbow Drop',[6,3,13,[1.2,2,0]],{t:-8,h:-12,aF:[160,150],aB:[156,150]},{t:36,h:6,rx:8,aF:[90,150],aB:[84,150],lF:[54,-60],lB:[-34,-14]},{t:28,h:4,rx:5,aF:[84,140],aB:[78,140],lF:[50,-60],lB:[-32,-16]},
+      {limbs:['elbowF','elbowB'],r:11,dmg:32,kb:[1.2,-.4],stun:19,stop:9})],
+    [null,RK_M('Teep Blast',[7,4,16,[1.2,2.4,0]],{t:-4,h:-6,aF:[54,96],aB:[10,120],lF:[88,-128],lB:[-12,-12]},{t:-20,h:2,rx:3,aF:[44,96],aB:[-12,110],lF:[94,-4],lB:[-12,-8]},{t:-12,h:-2,aF:[50,98],aB:[0,118],lF:[72,-84],lB:[-16,-14]},
+      {limbs:['footF','kneeF'],r:11,dmg:42,kb:[5,-1.6],stun:22,stop:10})]]},
+  /* ○ KICKS — low, middle, high, and down from above */
+  h:{name:'KICKS',m:[
+    [null,RK_M('Low Kick',[6,3,12,[.8,1.8,0]],{t:4,h:-6,aF:[56,98],aB:[22,120],lF:[64,-100],lB:[-16,-14]},{t:-8,h:-4,rx:3,aF:[60,92],aB:[10,120],lF:[64,-4],fpF:.6,lB:[-18,-10]},{t:0,h:-6,aF:[56,98],aB:[16,120],lF:[50,-50],lB:[-20,-14]},
+      {limbs:['footF','kneeF'],r:10,dmg:26,kb:[1.4,-.3],stun:17,stop:7})],
+    [null,RK_M('Side Kick',[7,3,13,[1,2.2,0]],{rot:-6,t:-8,h:-6,aF:[60,96],aB:[20,110],lF:[86,-126],lB:[-12,-12]},{rot:-10,t:-26,h:2,rx:2,aF:[40,90],aB:[-20,100],lF:[94,-2],fpF:.1,lB:[-14,-10]},{t:-14,h:-2,aF:[50,96],aB:[0,110],lF:[70,-80],lB:[-16,-14]},
+      {limbs:['footF','kneeF'],r:10,dmg:34,kb:[2.2,-.6],stun:19,stop:8})],
+    [null,RK_M('Spinning Hook Kick',[8,4,15,[.9,1.8,0]],{t:6,h:-6,aF:[-20,80],aB:[30,100],lF:[76,-124],lB:[-10,-14]},{t:-26,h:2,aF:[-40,60],aB:[36,100],lF:[118,-8],fpF:.5,lB:[-6,-4]},{t:-12,h:0,aF:[-30,70],aB:[30,100],lF:[72,-70],lB:[-10,-10]},
+      {limbs:['footF','kneeF'],r:11,dmg:38,kb:[2,-1],stun:20,stop:10},{pre:{rot:-10,t:16,h:-8,aF:[40,100],aB:[10,110],lF:[36,-50],lB:[-16,-20]}})],
+    [null,RK_M('Axe Kick',[10,4,19,[.6,1.4,0]],{t:-16,h:-12,aF:[60,90],aB:[10,110],lF:[150,-10],lB:[-12,-8]},{t:22,h:4,rx:4,aF:[50,96],aB:[0,110],lF:[58,-6],fpF:.8,lB:[-26,-16]},{t:14,h:2,aF:[52,96],aB:[6,112],lF:[48,-40],lB:[-24,-18]},
+      {limbs:['footF'],r:12,dmg:52,kb:[1.2,4],stun:24,stop:13},{kd:true})]]}};
+
 for(const id in SEQ){const D=DEFS[id];D.seq={};
   for(const b in SEQ[id]){const q=SEQ[id][b],ids=[],n=q.m.length;
     q.m.forEach(([base,ov],i)=>{const nid=b+'.'+(i+1),src=base?D.moves[base]:{};
@@ -3971,9 +4092,9 @@ if(this.state!==s){this.state=s;this.st=0;}}
     if(grounded&&o&&!d.special&&!this.preview&&o.state!=='ko'&&o.state!=='down'&&o.state!=='rise'&&(d.btn||!forced)&&!d.noLunge){
       if(!forced&&!(inp.l!==inp.r&&!d.btn)){const fd=o.x>this.x?1:-1;this.facing=fd;}   // face the opponent
       let reach=0;for(const n of d.hit.limbs){const p=limbPt(this.move.J,n);reach=Math.max(reach,p.x+(d.hit.off||0)+d.hit.r);}
-      const dist=(o.x-this.x)*this.facing,max=forced?LUNGE_CHAIN:LUNGE_MAX;
+      const dist=(o.x-this.x)*this.facing,max=forced?(d.lungeC||this.def.lungeC||LUNGE_CHAIN):(d.lungeMax||this.def.lungeM||LUNGE_MAX);
       if(dist>reach-6&&dist<reach+max&&Math.abs(o.y-this.y)<70){this.move.lunge=reach-10;
-        this.move.su=Math.max(this.move.su,Math.ceil((dist-reach+10)/13)+2);}}
+        this.move.su=Math.max(this.move.su,Math.ceil((dist-reach+10)/(this.def.lungeSpd||13))+2);}}
     if(d.cooldown)this.cool[id]=d.cooldown;if(d.cost)this.energy-=d.cost;
     this.setState('attack');
     if(d.onStart)d.onStart(this);
@@ -4010,7 +4131,7 @@ if(this.state!==s){this.state=s;this.st=0;}}
     else if(m.contact&&m.blocked&&ph>=1&&!d.special&&m.grounded&&d.next&&this.anyBtn()&&m.t>=m.su+Math.min(m.ac,3)&&this.pickBtn()===d.btn){   // pressing on into a guard: the string goes on and wears it down
       const cost=STA_COST.link*this.staMul();if(this.sta>=cost-1e-6||this.preview){if(!this.preview){this.sta-=cost;this.staT=0;}if(this.tryAttack(inp,true,d.next))return;}else{this.clearBtns();staDeny(this);}}
     if(m.lunge!=null&&m.grounded&&ph===0){const o=this.opp,need=(o.x-this.x)*this.facing-m.lunge;   // lunge assist
-      if(need>1){this.vx=this.facing*Math.min(need*.5+1.5,15);
+      if(need>1){this.vx=this.facing*Math.min(need*.5+1.5,this.def.lungeV||15);
         if(!this.preview){if(!m.lfx&&need>18){m.lfx=1;this.dashDir=this.facing;this.dashFx();Snd.play('dash');}
           if(Game.frame%2===0)Ghost.snap(this,this.def.afterTint||'#dcd6ff',6);}}
       else this.vx=0;}
@@ -4959,7 +5080,7 @@ document.querySelectorAll('.row i').forEach(e=>{const v=+getComputedStyle(e).get
 const Lobby={f:[new Fighter(DEFS.akito,144,1),new Fighter(DEFS.kaito,496,-1),new Fighter(DEFS.itsuki,612,-1),new Fighter(DEFS.ikato,28,1),new Fighter(DEFS.kamo,438,-1),new Fighter(DEFS.sunny,86,1),new Fighter(DEFS.anzai,554,-1),new Fighter(DEFS.hase,202,1),new Fighter(DEFS.daichi,330,-1)]};
 Lobby.f[0].opp=Lobby.f[1];Lobby.f[1].opp=Lobby.f[0];Lobby.f[2].opp=Lobby.f[0];Lobby.f[3].opp=Lobby.f[1];Lobby.f[4].opp=Lobby.f[0];Lobby.f[5].opp=Lobby.f[4];Lobby.f[6].opp=Lobby.f[1];Lobby.f[7].opp=Lobby.f[4];Lobby.f[8].opp=Lobby.f[7];Lobby.f.forEach(f=>f.preview=true);
 const Sel={x:[34,97,160,223,286,349,412,475,538],f:[new Fighter(DEFS.akito,34,1),new Fighter(DEFS.kaito,97,1),new Fighter(DEFS.itsuki,160,1),new Fighter(DEFS.ikato,223,1),new Fighter(DEFS.kamo,286,-1),new Fighter(DEFS.sunny,349,-1),new Fighter(DEFS.anzai,412,-1),new Fighter(DEFS.hase,475,-1),new Fighter(DEFS.daichi,538,-1)],demo:[0,0,0,0,0,0,0,0,0],stage:0,p1:null,ids:['akito','kaito','itsuki','ikato','kamo','sunny','anzai','hase','daichi']};
-Sel.f.forEach(f=>f.preview=true);Sel.ids.push('umbra');Sel.x.push(601);Sel.f.push(Object.assign(new Fighter(DEFS.umbra,601,-1),{preview:true}));Sel.demo.push(0);Sel.ids.push('flakur');Sel.x.push(664);Sel.f.push(Object.assign(new Fighter(DEFS.flakur,664,-1),{preview:true}));Sel.demo.push(0);Sel.ids.push('tiger');Sel.x.push(727);Sel.f.push(Object.assign(new Fighter(DEFS.tiger,727,-1),{preview:true}));Sel.demo.push(0);Sel.ids.push('zalo');Sel.x.push(790);Sel.f.push(Object.assign(new Fighter(DEFS.zalo,790,-1),{preview:true}));Sel.demo.push(0);
+Sel.f.forEach(f=>f.preview=true);Sel.ids.push('umbra');Sel.x.push(601);Sel.f.push(Object.assign(new Fighter(DEFS.umbra,601,-1),{preview:true}));Sel.demo.push(0);Sel.ids.push('flakur');Sel.x.push(664);Sel.f.push(Object.assign(new Fighter(DEFS.flakur,664,-1),{preview:true}));Sel.demo.push(0);Sel.ids.push('tiger');Sel.x.push(727);Sel.f.push(Object.assign(new Fighter(DEFS.tiger,727,-1),{preview:true}));Sel.demo.push(0);Sel.ids.push('zalo');Sel.x.push(790);Sel.f.push(Object.assign(new Fighter(DEFS.zalo,790,-1),{preview:true}));Sel.demo.push(0);Sel.ids.push('raiko');Sel.x.push(853);Sel.f.push(Object.assign(new Fighter(DEFS.raiko,853,-1),{preview:true}));Sel.demo.push(0);
 /* CHARACTER SELECT: portraits in a grid (5 a row, room for many more), the two picks big at the sides */
 const SHIN_TYPE={zalo:'Emission',tiger:'Vitalization',flakur:'Manipulation',umbra:'Transmutation',akito:'Catalyzation',kaito:'Materialization',itsuki:'Vitalization',ikato:'Transmutation',kamo:'Jin',sunny:'Vitalization',anzai:'Manipulation',hase:'Reinforcement',daichi:'Manipulation'},SHIN_TYPE_COL={Emission:'#8ad0ff',Catalyzation:'#ffd040',Vitalization:'#6dff8a',Transmutation:'#c98aff',Jin:'#ff3a4a',Manipulation:'#5ef6ff',Materialization:'#ff9a3a',Reinforcement:'#e8e8f0'};
 const SHIKI_NAME={zalo:'Electromagnetism',tiger:'Escalation',flakur:'Fire',umbra:'Shadow',akito:'Polarity',kaito:'Acceleration',itsuki:'Amplification',ikato:'Morphism',kamo:'Corruption',sunny:'Twin Suns',anzai:'Smoke',hase:'Impact',daichi:'Stone'};
@@ -11301,6 +11422,198 @@ function ultFinalRound(U){const f=U.f,o=U.o,t=U.t,P=f.def.poseF,OP=o.def.poseF,s
     if(kk===44)Snd.play('roar');
     if(kk>=94)ultEnd(U);}}
 ULT.apex=ultFinalRound;
+
+/* =====================================================================
+   RAIKO · PAIN — the passive: the less life he has, the harder and faster he hits, and the more brutal it looks.
+   R1 SELF-HARM (no Shin): he tears a piece out of himself / smashes his own face. Costs life, gives a little back
+   slowly (30 %), and a short attack boost by Shin level. R2 AGONY: a red aura that lasts as long as his Shin —
+   every blow stronger, from Lv2 the finishers throw pressure waves, at Lv3 every blow does.
+   ===================================================================== */
+DEFS.raiko.stats.hp=Math.round(DEFS.raiko.stats.hp*.94);DEFS.raiko.staMul=.72;DEFS.raiko.guardMul=f=>1.1+.28*rkPain(f);   // breaks guards a bit better than the rest — more the more it hurts   // more stamina: every attack and dash costs him less                    // a touch under Itsuki
+const RK_CUT=.06,RK_REGEN=.3,RK_CD=90,RK_BUFF=[1.12,1.2,1.3],RK_BUFFT=300,RK_FORM=1.18;
+function rkPain(f){if(!f||!f.S||f.preview)return 0;return clamp(1-Math.max(0,f.hp)/f.S.hp,0,1);}
+function rkForm(f){return !!(f&&f.buff&&f.buff.rk);}
+function rkLvl(f){return Math.min(f.shinLv|0||1,3);}
+function rkMul(f){const p=rkPain(f);return(1+.9*Math.pow(p,1.45))*(f.rkBuffT>0?f.rkBuffM:1)*(rkForm(f)?RK_FORM:1);}   // full life ×1 · half ×1.5 · nearly dead ×2.3 (before the boosts)
+/* how brutal a blow looks: 0 clean · 1 bloody · 2 bones · 3 pressure blast */
+function rkTier(f){const p=rkPain(f)+(rkForm(f)?.25+.1*(rkLvl(f)-1):0)+(f.rkBuffT>0?.08:0);return p<.28?0:p<.55?1:p<.8?2:3;}
+DEFS.raiko.dmgHook=function(att,vic,m){return rkMul(att);};
+DEFS.raiko.hitHook=function(att,vic,m,dealt,cx,cy){if(att.preview)return;const d=att.facing,T=rkTier(att),big=!!(m.def.fin||m.def.kd||m.def.launcher),fm=rkForm(att);
+  if(T>=1){bleed(cx,cy,6+T*5+(big?8:0),d);hsSpray(cx,cy,d,-.3,6+T*6,3+T*.6);}
+  if(T>=2){FX.add({type:'drop',life:100,parts:Array.from({length:3+T*2+(big?4:0)},()=>({x:cx+rnd(-3,3),y:cy+rnd(-3,3),vx:d*rnd(.6,3.8)+rnd(-.8,.8),vy:-rnd(.8,3.6),s:Math.random()<.4?2:1,c:['#f4f0e6','#e8dcc4','#c8b8a0','#8e1010'][(Math.random()*4)|0]}))});   // bone chips
+    FX.add({type:'ring',x:cx,y:cy,r0:3,r1:22+T*8,life:10,col:fm?'#ff2a2a':'#ffd0c8',a:.9});if(big)Snd.play('crack');Game.hitstop=Math.max(Game.hitstop,(m.def.hit.stop|0)+2);}
+  if(T>=3){FX.add({type:'shock',x:cx,y:cy,life:18+(big?8:0),max:big?420:220});hsMist(cx,cy,10+(big?8:0));Game.shake=Math.max(Game.shake,big?9:5);   // the air bursts round the fist
+    FX.add({type:'impact',x:cx,y:cy,life:16,col:'#ff2a2a',seed:Math.random()*6});if(big){FX.add({type:'floorwave',x:cx,life:20,spd:9});hsChunk(cx,cy,d,4);Snd.play('boom');Game.slow=Math.max(Game.slow,10);}}
+  if(fm&&T>=2&&big)setTag(att,['','BREAK','SHATTER','RUPTURE'][T],'#ff3a3a');};
+/* the pressure wave: a crescent of compressed air, thrown by a fist in AGONY */
+HazK.rkWave={step(h){const f=h.owner,o=f.opp;h.x+=h.vx;h.t2=(h.t2||0)+1;if(h.t2%2===0)FX.add({type:'speed',x:h.x-Math.sign(h.vx)*10,y:h.y+rnd(-h.r,h.r)*.6,len:14,dir:-Math.sign(h.vx),life:6,col:'#ff6a5a'});
+    if(!h.hit&&o&&o.state!=='ko'){const hb=o.hurtbox();if(hb&&circRect(h.x,h.y,h.r,hb)){h.hit=true;h.dead=!h.pierce;
+      hazardHit(f,o,{dmg:Math.round(h.dmg*rkMul(f)),stun:h.stun,stop:h.stop,cx:h.x,cy:h.y,col:'#ff2a2a',kbx:Math.sign(h.vx)*h.kb,kby:-1.4});
+      FX.add({type:'impact',x:h.x,y:h.y,life:14,col:'#ff2a2a',seed:Math.random()*6});FX.add({type:'ring',x:h.x,y:h.y,r0:4,r1:h.r*2,life:12,col:'#ffd0c8',a:.9});bleed(h.x,h.y,6,Math.sign(h.vx));Snd.play('heavy');}}
+    if(h.t>=h.life||h.x<VL-40||h.x>VR+40)h.dead=true;},
+  draw(g,h){const k=h.t/h.life,a=Math.max(0,1-k*k),d=Math.sign(h.vx),R=h.r*(1.25+k*.7)*(1+(h.L||1)*.12),cx=h.x-d*R*.55,a0=d>0?0:Math.PI;g.save();g.globalCompositeOperation='lighter';
+    g.globalAlpha=a*.35;g.fillStyle='#ff2a1a';g.fillRect(Math.round(h.x-d*R*1.6),FLOOR-2,Math.round(R*1.6),2);g.fillStyle='#ffd0c8';g.globalAlpha=a*.5;for(let q=0;q<3;q++)g.fillRect(Math.round(h.x-d*(q*9+((h.t*3)%9))),FLOOR-3-(q%2),2,1);   // it scrapes the floor under it
+    g.globalAlpha=a*.22;g.fillStyle='#ff2a1a';g.beginPath();g.ellipse(h.x-d*R*.3,h.y,R*.55,R*1.1,0,0,6.283);g.fill();                       // the compressed air itself
+    for(const[w,c,al,rr]of[[8,'#a00a0a',.5,1.08],[4.5,'#ff3a2a',.85,1],[2,'#fff0ea',1,.9]]){g.globalAlpha=a*al;g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(cx,h.y,R*rr,a0-1.05,a0+1.05);g.stroke();}
+    g.globalAlpha=a*.6;g.strokeStyle='#ff6a5a';g.lineWidth=1;g.beginPath();g.arc(cx-d*7,h.y,R*.7,a0-.9,a0+.9);g.stroke();g.beginPath();g.arc(cx-d*13,h.y,R*.45,a0-.8,a0+.8);g.stroke();   // trailing rings
+    g.restore();},drawOver(){}};
+function rkWave(f,dmg,r,spd,life,kb,pierce,L){const m=f.move,lb=m&&m.def.hit&&m.def.hit.limbs?m.def.hit.limbs[0]:'handF',p=handW(f,lb);L=L||1;
+  Game.haz.push({kind:'rkWave',owner:f,x:p.x+f.facing*6,y:clamp(p.y,f.y-84,f.y-14),vx:f.facing*spd,r,dmg,stun:18,stop:7,kb,life,pierce:!!pierce,L,t:0});Snd.play('dash');if(L>=2)Snd.play('heavy');
+  FX.add({type:'shock',x:p.x,y:p.y,life:14+L*4,max:90+L*60});FX.add({type:'ring',x:p.x,y:p.y,r0:4,r1:r*2.4,life:12,col:'#ffd8d0',a:1});Game.shake=Math.max(Game.shake,2+L*2);}
+/* AGONY: the blow itself — the air bursts where the fist or foot arrives, red streaks shoot ahead of it */
+function rkBurst(f,L,fin,kick,m){const lb=m.def.hit&&m.def.hit.limbs?m.def.hit.limbs[0]:'handF',p=handW(f,lb),d=f.facing,big=fin?1.6:1;
+  FX.add({type:'shock',x:p.x,y:p.y,life:Math.round((10+L*4)*big),max:Math.round((50+L*40)*big)});FX.add({type:'ring',x:p.x,y:p.y,r0:2,r1:Math.round((14+L*8)*big),life:10,col:L>=2?'#ff2a2a':'#ffd0c8',a:.95});
+  for(let k=0;k<3+L*2;k++)FX.add({type:'speed',x:p.x+d*rnd(4,20),y:p.y+rnd(-10,10)*big,len:rnd(16,30)+L*8,dir:d,life:6+L,col:k%2?'#ff3a2a':'#ffe0d8'});
+  Game.haz.push({kind:'rkArc',owner:f,x:p.x,y:p.y,d,kick,L,big,t:0,life:9+L*2});
+  if(kick){FX.dust(f.x+d*10,FLOOR,4+L*3,d);if(fin)FX.add({type:'floorwave',x:p.x,life:16+L*4,spd:7+L*2});}
+  Game.shake=Math.max(Game.shake,(1+L)*big);if(fin&&L>=2){Game.hitstop=Math.max(Game.hitstop,4);Snd.play('boom');}}
+/* the swoosh the limb tears through the air — a fat red crescent along the strike, cosmetic */
+HazK.rkArc={step(h){if(h.t>=h.life)h.dead=true;},
+  draw(g,h){const k=h.t/h.life,a=Math.max(0,1-k),R=(h.kick?26:18)*h.big*(1+h.L*.25)*(.7+k*.6),a0=h.d>0?0:Math.PI,cx=h.x-h.d*R*.6;g.save();g.globalCompositeOperation='lighter';
+    for(const[w,c,al,rr]of[[7,'#8a0606',.5,1.08],[4,'#ff2a1a',.85,1],[1.6,'#fff2ec',1,.92]]){g.globalAlpha=a*al;g.strokeStyle=c;g.lineWidth=w*(h.L>=2?1.3:1);g.beginPath();g.arc(cx,h.y,R*rr,a0-(h.kick?1.4:.9),a0+(h.kick?1.4:.9));g.stroke();}
+    g.restore();},drawOver(){}};
+/* the clap: both palms together — a ring of pressure that runs along the floor across the whole arena */
+HazK.rkClap={step(h){const f=h.owner,o=f.opp;h.R+=h.spd;h.spd*=.985;
+    if(!h.hit&&o&&o.state!=='ko'&&Math.abs(o.x-h.x)<=h.R&&Math.abs(o.x-h.x)>=h.R-h.spd-14&&o.y>FLOOR-90){h.hit=true;const dir=o.x>=h.x?1:-1;
+      hazardHit(f,o,{dmg:Math.round(h.dmg*rkMul(f)),stun:26,stop:10,cx:o.x,cy:o.y-44,col:'#ff2a2a',kbx:dir*5,kby:-3.6,cross:true});FX.add({type:'impact',x:o.x,y:o.y-44,life:18,col:'#ff2a2a',seed:2});hsSpray(o.x,o.y-44,dir,-.5,14,4);}
+    if(h.R>h.max)h.dead=true;},
+  draw(g,h){const a=Math.max(0,1-h.R/h.max);g.save();g.globalCompositeOperation='lighter';g.globalAlpha=a*.9;g.fillStyle='#ffd8d0';
+    for(const s of[-1,1]){const x=h.x+s*h.R;for(let y=0;y<26;y+=2){const w=Math.max(1,3-y/10);g.fillRect(Math.round(x-w/2),Math.round(FLOOR-4-y*(1-y/40)),Math.round(w),2);}
+      g.globalAlpha=a*.5;g.fillStyle='#ff2a2a';g.fillRect(Math.round(x-s*14),FLOOR-3,14,2);g.globalAlpha=a*.9;g.fillStyle='#ffd8d0';}
+    g.globalAlpha=a*.18;g.fillStyle='#ff2a2a';g.fillRect(Math.round(h.x-h.R),FLOOR-30,Math.round(h.R*2),28);g.restore();},drawOver(){}};
+DEFS.raiko.tick=function(f){if(f.preview)return;const p=rkPain(f),fm=rkForm(f),L=rkLvl(f);
+  if(f.state!=='ko')f.mods.speed=(1+.22*p)*(fm?1.12:1);else f.mods.speed=1;                           // pain makes him faster too
+  if(f.rkCD>0)f.rkCD--;
+  {const o=f.opp;if(o&&o.rkBleed>0&&o.state!=='ko'){o.rkBleed--;if(o.rkBleed%15===0&&o.hp>1){o.hp-=Math.min(o.hp-1,8);o.chipHold=30;}if(o.rkBleed%4===0&&o.lastJ){const q=jW(o,o.lastJ.at(o.lastJ.d.to*.42,1));FX.add({type:'drop',life:50,parts:[{x:q.x,y:q.y,vx:rnd(-.3,.3),vy:rnd(.2,.9),s:1,c:Math.random()<.5?'#c42020':'#8e1010'}]});}}}   // the hole keeps running
+  if(f.rkBuffT>0){f.rkBuffT--;if(Game.frame%6===0)FX.add({type:'mote',x:f.x+rnd(-8,8),y:f.y-rnd(20,70),vy:-rnd(.6,1.4),life:16,c:Math.random()<.5?'#ff3a2a':'#ffd0c8'});}
+  if(f.rkHeal>0&&f.state!=='ko'){const n=Math.min(f.rkHeal,Math.max(1,Math.round(f.S.hp*.0011)));f.rkHeal-=n;f._raw=true;f.hp=Math.min(f.S.hp,f.hp+n);f._raw=false;if(f.chip<f.hp)f.chip=f.hp;}   // slow: the 30 % comes back over ~4 s
+  if(p>.5&&f.state!=='ko'&&Game.frame%Math.round(30-p*20)===0&&f.lastJ){const q=jW(f,f.lastJ.at(f.lastJ.d.to*(.3+Math.random()*.5),rnd(-3,5)));FX.add({type:'drop',life:50,parts:[{x:q.x,y:q.y,vx:rnd(-.2,.2),vy:rnd(.2,.8),s:1,c:Math.random()<.5?'#c42020':'#8e1010'}]});}   // he drips
+  /* AGONY: the pressure waves come out of the fists themselves */
+  const m=f.move;if(fm&&m&&!m.def.special&&!m._rkW&&f.phase()===1){m._rkW=1;const fin=m.def.fin||m.def.kd||m.def.launcher,kick=m.def.btn==='h';
+    rkBurst(f,L,fin,kick,m);                                                                                     // every blow in AGONY tears the air, from Lv1 on
+    if(L>=3&&fin&&m.def.btn==='t'){Game.haz.push({kind:'rkClap',owner:f,x:f.x+f.facing*20,R:6,spd:11,max:440,dmg:70,t:0});Snd.play('boom');Snd.play('heavy');Game.shake=Math.max(Game.shake,12);   // the Teep becomes the clap
+      FX.add({type:'shock',x:f.x+f.facing*24,y:f.y-46,life:30,max:640});FX.add({type:'floorwave',x:f.x+f.facing*20,life:30,spd:13});}
+    else if(fin)rkWave(f,[12,40,54][L-1],[16,20,24][L-1],8.5,[44,50,56][L-1],[2,4,4][L-1],L>=3,L);
+    else if(L>=3)rkWave(f,14,12,9.5,34,1.4,false,L);
+    else if(L===2&&kick)rkWave(f,10,12,9,28,1,false,L);}
+  if(fm&&!f.hidden&&f.state!=='ko'){const n=1+L;for(let i=0;i<n;i++){const a=rnd(-1.4,1.4);FX.add({type:'mote',x:f.x+Math.sin(a)*rnd(6,16),y:f.y-rnd(4,86),vy:-rnd(1,2.4),life:rnd(10,18)|0,c:Math.random()<.3?'#ffd0c8':Math.random()<.6?'#ff2a2a':'#8e1010'});}}};
+/* AGONY's aura, behind him: tongues of red pressure, and a dark-red heat haze */
+DEFS.raiko.underDraw=function(g,f){if(!rkForm(f)||f.hidden||f.state==='ko')return;const t=Game.frame,L=rkLvl(f),x=Math.round(f.x),y=Math.round(f.y+(f.dcOffY||0));g.save();
+  g.globalAlpha=.3+.06*L;const gr0=g.createRadialGradient(x,y-46,6,x,y-46,46+L*12);gr0.addColorStop(0,'rgba(90,0,0,1)');gr0.addColorStop(1,'rgba(40,0,0,0)');g.fillStyle=gr0;g.fillRect(x-80,y-130,160,140);   // a dark-red haze round him
+  g.globalCompositeOperation='lighter';
+  const n=16+L*8,H=[78,100,128][L-1];for(let i=0;i<n;i++){const s=i*61.7,ph=((t*(1.6+L*.5)+s*5)%H)/H,side=i%2?1:-1,px=x+side*(5+((s*3)%14))*(1-ph*.5)+Math.sin(s+t*.12)*3,py=y-2-ph*H,h=5+L*3+Math.sin(t*.5+i)*3;
+    g.globalAlpha=(1-ph)*(.6+L*.12);g.fillStyle=i%4===0?'#ffc0b0':i%3?'#ff2a1a':'#c80808';g.fillRect(Math.round(px),Math.round(py-h),i%5?2:3,h);}   // tongues of red pressure rising off him
+  g.globalAlpha=.22+.06*L+.05*Math.sin(t*.3);const gr=g.createRadialGradient(x,y-44,4,x,y-44,44+L*12);gr.addColorStop(0,'rgba(255,40,30,1)');gr.addColorStop(1,'rgba(120,0,0,0)');g.fillStyle=gr;g.fillRect(x-70-L*10,y-120,140+L*20,130);
+  if(L>=2){g.globalAlpha=.5;g.fillStyle='#ff3a2a';for(let k=0;k<L*2;k++){const yy=y-((t*3+k*37)%110);g.fillRect(x-22-(k%3)*3,yy,1,6);g.fillRect(x+20+(k%2)*3,yy-20,1,6);}}   // pressure lines
+  g.restore();};
+DEFS.raiko.overDraw=function(g,f){if(f.hidden||f.state==='ko'||f.preview||!f.lastJ)return;const fm=rkForm(f);if(!fm&&rkPain(f)<.6)return;
+  const hd=jW(f,f.lastJ.head),ex=hd.x+f.facing*3.8,ey=hd.y-1;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=fm?.95:.5;g.fillStyle='#ff2a2a';g.fillRect(Math.round(ex),Math.round(ey),2,1);   // the eye burns red
+  if(fm){g.globalAlpha=.5;g.fillRect(Math.round(ex-f.facing*3),Math.round(ey),3,1);}g.restore();};
+DEFS.raiko.onSkHit=function(f){};
+/* zero-cost self-harm with a cooldown: the cooldown reads as "not enough Shin" so the HUD denies it like any skill */
+{const _sc=skillCost;skillCost=function(f,sk){if(sk&&sk.rkCd)return 0;return _sc(f,sk);};}
+{const _sk=Fighter.prototype.skillCheck;Fighter.prototype.skillCheck=function(inp,where){if(this.def.id==='raiko'&&this.s1Buf&&(this.rkCD|0)>0&&where!=='any'){this.s1Buf=0;denySkill(this,'k');}return _sk.call(this,inp,where);};}   // still cooling down: denied, the HUD shows the seconds
+const RK_P=n=>flat(Object.assign({},DEFS.raiko.poses.stance,DEFS.raiko.poses[n]));
+DEFS.raiko.skills={
+  /* R1 — SELF-HARM: two versions, one after the other — he tears flesh out of his chest, or puts his own fist through his jaw */
+  k:{name:'SELF-HARM',names:['SELF-HARM','SELF-HARM','SELF-HARM'],rkCd:true,costBy:[0,0,0],ground:true,
+    start(f,lv){const L=Math.min(lv,3)-1;f.rkV=((f.rkV|0)+1)%2;f.sp={sk:this,t:0,lv:L+1,v:f.rkV,pose:f.def.poseF.rkGrip};f.setState('special');f.vx=0;f.rkCD=RK_CD;Snd.play('flesh');},
+    update(f){const sp=f.sp,P=f.def.poseF,L=sp.lv-1,d=f.facing,J=f.lastJ;sp.t++;
+      const chest=J?jW(f,J.at(J.d.to-8,4)):{x:f.x+d*4,y:f.y-58},face=J?jW(f,J.head):{x:f.x,y:f.y-76};
+      if(sp.v===0){sp.pose=sp.t<12?P.rkGrip:P.rkRip;
+        if(sp.t===6){FX.add({type:'drop',life:40,parts:Array.from({length:4},()=>({x:chest.x,y:chest.y,vx:rnd(-.4,.4),vy:rnd(0,1),s:1,c:'#8e1010'}))});Snd.play('flesh');}
+        if(sp.t===12){Object.assign(f.disp,P.rkRip);this.hurt(f,L,chest);const hp=handW(f,'handF');hsChunk(hp.x,hp.y,d,3);hsSpray(chest.x,chest.y,d,-.6,26,4.2);hsSpray(chest.x,chest.y,-d,-.3,10,3);bleed(chest.x,chest.y,20,d);hsMist(chest.x,chest.y,12);
+          Snd.play('slice');Snd.play('flesh');Game.shake=Math.max(Game.shake,5);Game.hitstop=Math.max(Game.hitstop,6);}
+        if(sp.t===24){FX.add({type:'drop',life:60,parts:[{x:handW(f,'handF').x,y:handW(f,'handF').y,vx:d*.6,vy:.4,s:3,c:'#7a0c10'}]});}}   // he drops it
+      else{sp.pose=sp.t<9?P.rkWind:sp.t<20?P.rkSelfHit:P.rkSnap;
+        if(sp.t===9){Object.assign(f.disp,P.rkSelfHit);}
+        if(sp.t===12){this.hurt(f,L,face);hsSpray(face.x,face.y+3,-d,-.5,20,3.8);bleed(face.x,face.y+2,14,-d);tgTeeth(face.x,face.y+3,-d,1);FX.add({type:'impact',x:face.x,y:face.y,life:12,col:'#ffd0c8',seed:2});
+          Snd.play('heavy');Snd.play('crack');Game.shake=Math.max(Game.shake,6);Game.hitstop=Math.max(Game.hitstop,8);}
+        if(sp.t===26){bleed(face.x+d*4,face.y+4,8,d);Snd.play('flesh');}}                                                  // he spits it out
+      if(sp.t>=32){f.sp=null;f.setState('idle');}},
+    hurt(f,L,at){const cut=Math.min(Math.max(0,f.hp-1),Math.round(f.S.hp*RK_CUT));f._raw=true;f.hp-=cut;f._raw=false;f.chipHold=40;
+      f.rkHeal=Math.max(f.rkHeal|0,Math.round(cut*RK_REGEN));f.rkBuffM=f.rkBuffT>0?Math.max(f.rkBuffM||1,RK_BUFF[L]):RK_BUFF[L];f.rkBuffT=RK_BUFFT;   // no stacking: a second cut only refreshes the timef.rkCuts=(f.rkCuts|0)+1;
+      wound(f,f,at.x,at.y,Math.max(cut,40),{special:true});BloodFloor.stain(f.x,cut);
+      FX.add({type:'ring',x:f.x,y:f.y-44,r0:6,r1:40+L*14,life:16,col:'#ff2a2a',a:.9});setTag(f,'×'+RK_BUFF[L].toFixed(2).replace(/0$/,''),'#ff3a3a');},
+    ai:(me)=>!(me.rkCD>0)&&me.hp>me.S.hp*.3&&Math.random()<.012},
+  /* R2 — AGONY: the pain he has taken becomes a state. Minimum one bar; it lasts as long as his Shin */
+  l:{name:'AGONY',instant:true,costBy:[1,1,1],
+    start(f,lv,slot){f.buff={slot,rk:true,drain:1/150,lv:Math.min(lv,3)};const L=Math.min(lv,3);
+      FX.add({type:'shock',x:f.x,y:f.y-50,life:26,max:260+L*90});FX.add({type:'ring',x:f.x,y:f.y-44,r0:6,r1:56+L*16,life:18,col:'#ff2a2a',a:1});FX.add({type:'pillar',x:f.x,y:f.y,life:26,col:'#ff2a2a'});
+      castTier(f,L);Snd.play('roar');Snd.play('surge');Game.shake=Math.max(Game.shake,4+L*2);f.rkRoarT=18;
+      const J=f.lastJ;if(J){for(let i=0;i<Math.min(f.rkCuts|0,4)+2;i++){const q=jW(f,J.at(J.d.to-6-i*2.4,1+(i%3)*1.6));hsSpray(q.x,q.y,f.facing*(i%2?1:-1),-.6,6,2.6);}}},   // his wounds burst open
+    stop(f){f.buff=null;FX.add({type:'ring',x:f.x,y:f.y-44,r0:24,r1:4,life:12,col:'#ff2a2a',a:.6});},
+    ai:(me)=>!me.buff&&me.shin>=2&&(me.hp<me.S.hp*.6||me.shin>=4)&&Math.random()<.02}
+};
+/* activating AGONY: a short roar pose over whatever he is doing on the ground */
+{const _pe=DEFS.raiko.tick;DEFS.raiko.tick=function(f){_pe(f);if(f.rkRoarT>0){f.rkRoarT--;if(!f.move&&!f.sp&&(f.state==='idle'||f.state==='walk'))f.poseOv=f.rkRoarT>0?f.def.poseF.rkRoar:null;else if(f.poseOv===f.def.poseF.rkRoar)f.poseOv=null;}else if(f.poseOv===f.def.poseF.rkRoar)f.poseOv=null;};}
+CharFX.raiko={active(f,m){},
+  hit(att,vic,m,cx,cy){FX.spark(cx,cy,'#ffffff',rkForm(att)?'#ff2a2a':'#ffd0c8',m.def.hit.dmg>=36?8:4);if(m.def.hit.dmg>=36)FX.add({type:'impact',x:cx,y:cy,life:14,col:rkForm(att)?'#ff2a2a':'#ffffff',seed:Math.random()*6});}};
+/* ULTRA — SEKITSUI (the spine): he digs into his own wounds and lets the pain out, dashes in and drives his fist
+   through the stomach. Inside, he takes hold — and tears the whole spine out through the front. He holds it up while
+   they stand there and bleed out. Not lethal: they fly, and keep bleeding for a while. */
+const RK_SPINE_N=15;
+function rkDrawSpine(g,x,y,ang,t,lying){const ca=Math.cos(ang),sa=Math.sin(ang),T=(u,v)=>({x:x+ca*u-sa*v,y:y+sa*u+ca*v});g.save();
+  const B=['#efe6d2','#d8ccb0','#b8a888'],R='#8e1010',R2='#c42020',K='#3a1a14';
+  for(let i=0;i<RK_SPINE_N;i++){const u=i*3.1,w=lying?0:Math.sin(t*.25+i*.5)*i*.12,p=T(u,w);                                  // the vertebrae, one under the other, swinging
+    g.fillStyle=B[i%3];g.fillRect(Math.round(p.x-1.5),Math.round(p.y-1),3,2);g.fillStyle=K;g.fillRect(Math.round(p.x-1.5),Math.round(p.y+1),3,1);
+    const q=T(u,w+2.4);g.fillStyle=B[1];g.fillRect(Math.round(q.x),Math.round(q.y),1,1);                                         // the spikes at the back of each bone
+    if(i%3===1){g.fillStyle=R;g.fillRect(Math.round(p.x+(i%2?1:-2)),Math.round(p.y),1,2);}}
+  for(let r=0;r<4;r++){const u=4+r*3.4,p=T(u,0);for(const sd of[-1,1]){let px=p.x,py=p.y;g.fillStyle=r%2?B[0]:B[1];                // ribs torn off with it, bent
+    for(let k=1;k<=5;k++){const a2=ang+sd*(1.2+k*.18),nx=px+Math.cos(a2)*1.6,ny=py+Math.sin(a2)*1.6;g.fillRect(Math.round(nx),Math.round(ny),1,1);px=nx;py=ny;}
+    g.fillStyle=R2;g.fillRect(Math.round(px),Math.round(py),1,1);}}
+  const e=T(RK_SPINE_N*3.1,0);g.fillStyle=R;g.fillRect(Math.round(e.x-2),Math.round(e.y-1),4,3);g.fillStyle='#5e0810';g.fillRect(Math.round(e.x-1),Math.round(e.y+1),3,2);   // the meat at the bottom end
+  g.restore();}
+ULTD.rkult=function(g,U){const f=U.f;if(U.spine&&!f.hidden){const h=handW(f,'handF');rkDrawSpine(g,h.x,h.y+1,Math.PI/2+Math.sin(U.t*.1)*.12*f.facing,U.t,false);}};
+HazK.rkSpine={step(h){if(h.t>=h.life)h.dead=true;},draw(g,h){const a=Math.min(1,(h.life-h.t)/90);g.save();g.globalAlpha=a;g.fillStyle='#4a0606';g.fillRect(Math.round(h.x-26),FLOOR-1,52,2);
+    rkDrawSpine(g,h.x-h.d*22,FLOOR-3,h.d>0?0:Math.PI,0,true);g.restore();},drawOver(){}};
+function ultRaiko(U){const f=U.f,o=U.o,t=U.t,P=f.def.poseF,OP=o.def.poseF,sp=f.sp,d=f.facing,FINAL=900,pain=rkPain(f);if(U.red>0)U.red*=.93;
+  if(t===1){ultLock(o,f);if(Math.abs(o.x-f.x)<120)o.x=clamp(f.x+(o.x>=f.x?1:-1)*150,WALL_L+50,WALL_R-50);f.facing=o.x>f.x?1:-1;o.facing=-f.facing;o.y=FLOOR;o.grounded=true;U.ph='dig';U.cam={x:f.x,y:f.y-54,z:2.1};}
+  const J=f.lastJ,chest=J?jW(f,J.at(J.d.to-8,3)):{x:f.x,y:f.y-58},oj=o.lastJ,belly=oj?jW(o,oj.at(oj.d.to*.42,1)):{x:o.x,y:o.y-40};
+  if(U.ph==='dig'){sp.pose=t<26?P.rkDig:P.rkRoar;if(t%4===0&&t<26)bleed(chest.x,chest.y,4,d*(t%8?1:-1));
+    if(t===14){hsSpray(chest.x,chest.y,d,-.6,24,4.2);hsSpray(chest.x,chest.y,-d,-.6,16,3.8);Snd.play('flesh');U.red=.4;Game.shake=6;f.rkCuts=(f.rkCuts|0)+2;}
+    if(t===26){Snd.play('roar');Snd.play('boom');Game.shake=10;FX.add({type:'shock',x:f.x,y:f.y-50,life:28,max:620});FX.add({type:'pillar',x:f.x,y:f.y,life:26,col:'#ff2a2a'});setTag(f,'痛','#ff2a2a');U.dark=.4;}
+    if(t>=40){U.ph='dash';U.t0=t;}return;}
+  const k=t-U.t0;
+  if(U.ph==='dash'){sp.pose=P.dash;f.x+=((o.x-d*30)-f.x)*.5;if(k%2===0){Ghost.snap(f,'#ff3a3a',8);FX.add({type:'speed',x:f.x-d*8,y:f.y-rnd(10,60),len:28,dir:-d,life:6,col:'#ff3a3a'});}
+    if(Math.abs(o.x-f.x)<34||k>=10){f.x=o.x-d*30;U.ph='gut';U.t0=t;U.cam={x:(f.x+o.x)/2,y:f.y-46,z:2};U.lethal=o.hp<=FINAL+10;}return;}
+  o.x=clamp(o.x,WALL_L+6,WALL_R-6);if(U.ph==='show'){if(!U.lethal||k<70)f.x+=((o.x-d*46)-f.x)*.15;}else f.x=o.x-d*30;
+  const BENT=Object.assign({},OP.hurt2,{t:32,h:16,aF:[40,40],aB:[26,50]});
+  if(U.ph==='gut'){                                                                                                    // the fist goes in
+    if(k<6){sp.pose=P.rkGut0;return;}
+    sp.pose=P.rkGut;o.poseOv=BENT;Object.assign(o.disp,BENT);
+    if(k===6){Object.assign(f.disp,P.rkGut);ultTick(U,160);o.flash=0;Game.hitstop=20;Game.shake=12;Game.flash=.25;U.red=.5;Game.impact={t:5,x:belly.x,y:belly.y,col:'#ff2a2a'};
+      Snd.play('heavy');Snd.play('flesh');Snd.play('crack');Snd.play('boom');FX.add({type:'shock',x:belly.x,y:belly.y,life:22,max:360});
+      hsSpray(belly.x+d*8,belly.y,d,-.2,46,5.4);hsChunk(belly.x+d*8,belly.y,d,6);hsMist(belly.x+d*10,belly.y,16);bleed(belly.x,belly.y,20,d);}   // it comes out of their back
+    if(k>=14){U.ph='grip';U.t0=t;}return;}
+  if(U.ph==='grip'){sp.pose=k%8<4?P.rkTwist:P.rkGut;o.poseOv=Object.assign({},BENT,{t:32+Math.sin(k*.9)*6,h:14+Math.sin(k*1.3)*6});Object.assign(o.disp,o.poseOv);o.x+=Math.sin(k*1.7)*.8;   // he digs, they convulse
+    U.cam={x:belly.x,y:belly.y-6,z:2.4};
+    if(k%6===0){ultTick(U,36);o.flash=0;Snd.play(k%12?'flesh':'crack');bleed(belly.x,belly.y,8,-d);FX.add({type:'drop',life:60,parts:Array.from({length:4},()=>({x:belly.x,y:belly.y,vx:rnd(-.5,.5),vy:rnd(0,1),s:1,c:'#8e1010'}))});Game.shake=3;U.red=Math.max(U.red,.3);}
+    if(k===24)Snd.play('roar');
+    if(k>=36){U.ph='rip';U.t0=t;}return;}
+  if(U.ph==='rip'){                                                                                                   // out through the front
+    sp.pose=k<3?P.rkTwist:P.rkPull;
+    if(k===3){Object.assign(f.disp,P.rkPull);U.spine=1;U.red=.6;Game.hitstop=26;Game.shake=18;Game.impact={t:8,x:belly.x,y:belly.y,col:'#ff2a2a'};
+      Snd.play('crack');Snd.play('crack');Snd.play('slice');Snd.play('flesh');Snd.play('boom');Snd.play('heavy');
+      hsSpray(belly.x,belly.y,-d,-.6,70,6);hsSpray(belly.x,belly.y,-d,-1.2,30,5);hsSpray(belly.x,belly.y,d,-.2,20,4);hsChunk(belly.x,belly.y,-d,14);hsMist(belly.x,belly.y,30);BloodFloor.pool(belly.x,30);
+      FX.add({type:'drop',life:120,parts:Array.from({length:18},()=>({x:belly.x+rnd(-3,3),y:belly.y+rnd(-3,3),vx:-d*rnd(.5,4)+rnd(-1,1),vy:-rnd(1,4.5),s:Math.random()<.4?2:1,c:['#f4f0e6','#e8dcc4','#c8b8a0','#8e1010'][(Math.random()*4)|0]}))});   // bone splinters
+      o.ribs=1;setTag(f,'SEKITSUI','#ff2a2a');
+      if(U.lethal)ultTick(U,o.hp);else ultTick(U,Math.round(260*(1+pain*.5)));}
+    if(k>=3){o.poseOv=Object.assign({},OP.hurt,{t:-10,h:-24,aF:[30,30],aB:[20,40]});Object.assign(o.disp,o.poseOv);}
+    if(k>=14){U.ph='show';U.t0=t;U.cam={x:(f.x+o.x)/2,y:f.y-60,z:1.7};}return;}
+  if(U.ph==='show'){sp.pose=P.rkShow;const hp=handW(f,'handF');if(k%3===0)FX.add({type:'drop',life:50,parts:[{x:hp.x+rnd(-1,1),y:hp.y+RK_SPINE_N*3,vx:rnd(-.3,.3),vy:rnd(.2,1),s:1,c:Math.random()<.5?'#c42020':'#8e1010'}]});   // it drips
+    if(U.lethal){                                                                                                     // they stand there and bleed out
+      const sway=Math.sin(k*.2)*6;o.poseOv=k<40?Object.assign({},OP.hurt,{t:-6+sway,h:-20+sway,aF:[20,20],aB:[10,30]}):Object.assign({},OP.hurt2,{t:30,h:20,aF:[10,10],aB:[0,20],lF:[90,-110],lB:[-4,-100]});Object.assign(o.disp,o.poseOv);
+      if(k%2===0)hsSpray(belly.x,belly.y,-d*.4,.6,4,2.4);if(k%10===0)BloodFloor.pool(o.x+rnd(-8,8),14+k*.3);if(k===40)Snd.play('thud');
+      if(k===64){ultFinal(U,FINAL);o.vx=0;o.vy=0;o.grounded=true;o.y=FLOOR;o.blown=0;o.launched=false;Game.slow=40;}}
+    else if(k===20){ultFinal(U,Math.round(FINAL*.5));o.rkBleed=360;}
+    if(k===80){const h=handW(f,'handF');U.spine=0;Game.haz.push({kind:'rkSpine',x:h.x,d,t:0,life:1400});Snd.play('thud');Snd.play('flesh');}   // he lets it drop
+    if(k>=80)sp.pose=P.stance;
+    if(k>=100)ultEnd(U);return;}}
+ULT.rkult=ultRaiko;
+SHIN_TYPE.raiko='Vitalization';SHIKI_NAME.raiko='Pain';SEL_INFO.raiko=['JEET KUNE DO · PAIN','#ff6a5a','#c81e24'];AURA_COL.raiko=['#ff2a2a','#3a0606'];VOICE_P.raiko=[.9,1.05];XP_MUL.raiko=[1,1];
+
+
 CharFX.tiger={
   active(f,m){},
   hit(att,vic,m,cx,cy){const big=m.def.hit.dmg>=30;FX.spark(cx,cy,'#ffffff','#ff6a2a',big?9:5);if(big&&Math.random()<.5)bleed(cx,cy,4,att.facing);}
@@ -12615,7 +12928,7 @@ function drawC4(g,p,b){const x=Math.round(p.x),y=Math.round(p.y),L=b.lv,rate=[40
     g.fillStyle='#d02a2a';g.fillRect(x+6,y-7,1,4);g.fillStyle='#2a5ad0';g.fillRect(x+7,y-6,1,3);g.fillStyle='#e0c020';g.fillRect(x-6,y-6,1,3);
     g.fillStyle=blink?'#ff3a2a':'#5a0a0a';g.fillRect(x-5,y-5,2,1);}
   if(blink){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.3;g.fillStyle='#ff2a2a';discP(g,x,y,L*2+2);g.restore();}}
-function hsExplode(f,v,b,last){const p=hsBombPos(v,b),L=b.lv-1,R=[28,46,72][L],DMG=[110,170,260][L],dir=p.x>=f.x?1:-1;
+function hsExplode(f,v,b,last){const p=hsBombPos(v,b),L=b.lv-1,R=[34,52,78][L],DMG=[160,225,310][L],dir=p.x>=f.x?1:-1;
   snBoom(p.x,p.y,R,L===2?'twin':'red',L===0);if(L===0)Snd.play('boom');Snd.play('heavy');
   Game.shake=Math.max(Game.shake,4+L*3);Game.flash=Math.max(Game.flash,.2+L*.15);if(L>=1)Game.impact={t:3+L*2,x:p.x,y:p.y,col:'#ff7a2a'};
   if(L===2){FX.add({type:'shock',x:p.x,y:p.y,life:30,max:520});Game.slow=Math.max(Game.slow,14);}
@@ -13937,7 +14250,7 @@ function checkHit(att,vic){
 }
 function applyBlock(att,vic,m,cx,cy){
   const d=m.def,h=d.hit;
-  vic.guard+=9+h.dmg*att.mods.dmg*.4;vic.lastBlockF=Game.frame;      // the guard wears down — one full string into it breaks it…
+  vic.guard+=(9+h.dmg*att.mods.dmg*.4)*(att.def.guardMul?att.def.guardMul(att):1);vic.lastBlockF=Game.frame;      // the guard wears down — one full string into it breaks it…
   const chip=Math.min(vic.hp-1,Math.round(h.dmg*CHIP*att.mods.dmg*(1+1.5*Math.min(1,vic.guard/GUARD_MAX))));   // …and more gets through
   vic.hp=Math.max(1,vic.hp-chip);vic.chipHold=36;att.gainShin(chip,!d.special);   // chip damage can't KO
   guardWound(vic,att,h.dmg*att.mods.dmg,{fx:d.fx,special:!!d.special});
@@ -13991,6 +14304,7 @@ function applyHit(att,vic,m,cx,cy){
   const sBreak=vic.stance>=STANCE_MAX&&vic.hp>0&&!endKD&&!(kStr&&d.next);   // Kaito: the stance only gives out once the string is over             // too many blows: the stance gives out and they go down
   if(sBreak){vic.stance=0;vic.finished=true;Game.slow=Math.max(Game.slow,FEEL.on()?6:14);FX.dust(vic.x,FLOOR,12);FX.add({type:'ring',x:cx,y:cy,r0:4,r1:40,life:14,col:'#ffffff',a:.8});Snd.play('heavy');}
   const w=vic.S.weight;let kx=h.kb[0]*att.facing*att.mods.kb/w*(endKD?1.8:1);let ky=h.kb[1]*att.mods.kb/w;if(endKD)ky=Math.min(ky,-4);
+  if(combo===1)vic.jug=0;let jugEnd=false;if(!d.special&&ky<-4&&(d.launcher||!vic.grounded)){vic.jug=(vic.jug|0)+1;if(vic.jug>2){jugEnd=true;ky=-2.6;kx=att.facing*Math.max(Math.abs(kx),3.4)/w;}}   // JP: no endless uppercut loops — the third pop in one combo knocks them away and down
   if(sBreak){kx=att.facing*Math.max(3,Math.abs(kx))/w;ky=Math.min(ky,-3.6);}
   if(ky>0&&vic.grounded&&!sBreak)ky=-Math.min(3.5,ky*.5);          // spikes bounce grounded targets
   Game.hitstop=FEEL.stopT(Math.round(h.stop*att.S.stopMul),d);if(combo>=10||h.stop>=14||(d.special&&h.stop>=12)||(vic.hp>0&&vic.hp<vic.S.hp*.3&&!vic._lowHype&&(vic._lowHype=1)))Game.hype=Math.max(Game.hype||0,90);
@@ -14006,7 +14320,7 @@ function applyHit(att,vic,m,cx,cy){
   if(vic.hp<=0)koSequence(att,vic);
   else{let stn=Math.max(4,Math.round(h.stun*stunSc))+(counter?8:0);
     if(kStr&&d.next){const nx=att.def.moves[d.next],sp=att.S.atkSpeed*att.mods.speed;stn=Math.max(stn,(m.su+m.ac+m.re-m.t)+Math.round(nx.su/sp)+8);}   // held in place until the next hit lands
-    vic.takeHit(att,sBreak?Object.assign({},h,{pull:null}):h,kx,ky,cx,stn,combo,d.kd||endKD||sBreak);if(sBreak)vic.finished=true;}
+    vic.takeHit(att,sBreak||jugEnd?Object.assign({},h,{pull:null}):h,kx,ky,cx,stn,combo,d.kd||endKD||sBreak||jugEnd);if(sBreak||jugEnd)vic.finished=true;}
   if(d.onContact)d.onContact(att,vic);
 }
 function separate(a,b){
@@ -14119,8 +14433,8 @@ function hudUpdate(){
     const dn=i===myIdx()&&!!(held(KB.down)|In.pad.d|held(KB.up)|In.pad.u);                // holding ↓ shows the variant techniques
     for(const slot in H.skills){const sk=(dn&&f.def.skills[slot+'d'])||f.def.skills[slot],c=H.skills[slot],act=!!(f.buff&&f.buff.slot===slot&&sk===f.def.skills[slot]);
       const nmT=skName(f,sk);if(c._nm.textContent!==nmT)c._nm.textContent=nmT;c.classList.toggle('alt',sk!==f.def.skills[slot]);
-      const cost=skillCost(f,sk),ct='◆'+cost;if(c._cost.textContent!==ct)c._cost.textContent=ct;
-      c.classList.toggle('active',act);c.classList.toggle('ready',!act&&f.shin>=cost-1e-6);}
+      const cost=skillCost(f,sk),cdn=sk.rkCd&&(f.rkCD|0)>0,ct=cdn?(f.rkCD/60).toFixed(1)+'s':'◆'+cost;if(c._cost.textContent!==ct)c._cost.textContent=ct;
+      c.classList.toggle('active',act);c.classList.toggle('ready',!act&&!cdn&&f.shin>=cost-1e-6);}
     const r=f.hp/f.S.hp,c=f.chip/f.S.hp,key=f.hp+'|'+Math.round(c*400)+'|'+Math.round(f.shin*50)+'|'+f.shinLv+'|'+Math.round(f.shinXP)+'|'+!!f.buff;if(hudCache[i]===key)return;hudCache[i]=key;
     const sh=f.def.shin,unit=LEVEL_FULL/sh.max,th=lvTh(f.def).concat([LEVEL_FULL]);let lo=0,hi=th[0];
     for(let k=0;k<th.length;k++)if(f.shinXP>=th[k]){lo=th[k];hi=th[k+1]||LEVEL_FULL;}
