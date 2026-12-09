@@ -1215,7 +1215,7 @@ function drawBody(J,f){
   if(L.backExtra){lBegin();L.backExtra(J,f,o);lEnd();}
   lBegin();drawArm(J.aB,o.B,o);drawWounds(J,f,'aB',o.B,o);lEnd();if(L.backArmExtra){lBegin();L.backArmExtra(J,f,o);lEnd();}
   lBegin();drawLeg(J.lB,o.B,o);drawWounds(J,f,'lB',o.B,o);lEnd();
-  lBegin();drawTorso(J,o,L);drawWounds(J,f,'torso',o.T,o);if(f.awake)ikAwakeExtra(J,f,o);lEnd();
+  lBegin();drawTorso(J,o,L);drawWounds(J,f,'torso',o.T,o);if(f.awake)ikAwakeExtra(J,f,o);if(f.rkOpen)rkOpenBody(J,f,o);lEnd();
   lBegin();drawLeg(J.lF,o.T,o);drawWounds(J,f,'lF',o.T,o);lEnd();if(L.midExtra){lBegin();L.midExtra(J,f,o);lEnd();}
   if(!f.headless){lBegin();drawHead(J,o,L,f);drawWounds(J,f,'head',o.T,o);lEnd();}
   else{lBegin();const p=lp(J.neck,J.head,.32);dot(p,2.4,STUMP);px1(lp(J.neck,J.head,.5),STUMP.h);lEnd();}   // SHINKAI: the head is gone
@@ -11430,7 +11430,7 @@ ULT.apex=ultFinalRound;
    every blow stronger, from Lv2 the finishers throw pressure waves, at Lv3 every blow does.
    ===================================================================== */
 DEFS.raiko.stats.hp=Math.round(DEFS.raiko.stats.hp*.94);DEFS.raiko.staMul=.72;DEFS.raiko.guardMul=f=>1.1+.28*rkPain(f);   // breaks guards a bit better than the rest — more the more it hurts   // more stamina: every attack and dash costs him less                    // a touch under Itsuki
-const RK_CUT=.06,RK_REGEN=.3,RK_CD=90,RK_BUFF=[1.12,1.2,1.3],RK_BUFFT=300,RK_FORM=1.18;
+const RK_CUT=.042,RK_REGEN=0,RK_CD=90,RK_BUFF=[1.12,1.2,1.3],RK_BUFFT=300,RK_FORM=1.18;
 function rkPain(f){if(!f||!f.S||f.preview)return 0;return clamp(1-Math.max(0,f.hp)/f.S.hp,0,1);}
 function rkForm(f){return !!(f&&f.buff&&f.buff.rk);}
 function rkLvl(f){return Math.min(f.shinLv|0||1,3);}
@@ -11532,7 +11532,7 @@ DEFS.raiko.skills={
         if(sp.t===26){bleed(face.x+d*4,face.y+4,8,d);Snd.play('flesh');}}                                                  // he spits it out
       if(sp.t>=32){f.sp=null;f.setState('idle');}},
     hurt(f,L,at){const cut=Math.min(Math.max(0,f.hp-1),Math.round(f.S.hp*RK_CUT));f._raw=true;f.hp-=cut;f._raw=false;f.chipHold=40;
-      f.rkHeal=Math.max(f.rkHeal|0,Math.round(cut*RK_REGEN));f.rkBuffM=f.rkBuffT>0?Math.max(f.rkBuffM||1,RK_BUFF[L]):RK_BUFF[L];f.rkBuffT=RK_BUFFT;   // no stacking: a second cut only refreshes the timef.rkCuts=(f.rkCuts|0)+1;
+      f.rkBuffM=f.rkBuffT>0?Math.max(f.rkBuffM||1,RK_BUFF[L]):RK_BUFF[L];f.rkBuffT=RK_BUFFT;   // no stacking: a second cut only refreshes the timef.rkCuts=(f.rkCuts|0)+1;
       wound(f,f,at.x,at.y,Math.max(cut,40),{special:true});BloodFloor.stain(f.x,cut);
       FX.add({type:'ring',x:f.x,y:f.y-44,r0:6,r1:40+L*14,life:16,col:'#ff2a2a',a:.9});setTag(f,'×'+RK_BUFF[L].toFixed(2).replace(/0$/,''),'#ff3a3a');},
     ai:(me)=>!(me.rkCD>0)&&me.hp>me.S.hp*.3&&Math.random()<.012},
@@ -11553,6 +11553,20 @@ CharFX.raiko={active(f,m){},
    through the stomach. Inside, he takes hold — and tears the whole spine out through the front. He holds it up while
    they stand there and bleed out. Not lethal: they fly, and keep bleeding for a while. */
 const RK_SPINE_N=15;
+/* the body Raiko tore the spine out of: the whole front ripped open, in the torso's own layer (the arms stay in front of it) */
+function rkOpenBody(J,f,o){const at=J.at,to=J.d.to,W=o.chest||7,Wa=o.waist||5,k=Math.min(1,f.rkOpen),t=(f.t|0);
+  const CAV=C('#1e0303'),M1=C('#5e0810'),M2=C('#8e1010'),M3=C('#b8323a'),FAT=C('#d8a080'),B=C('#ece4d4'),B2=C('#b8ac94'),SK=o.T.skin;
+  const top=4+(to-8)*k;                                                                                                      // it opens from the belly up
+  poly([at(3,-Wa+.6),at(top,-W+1.4),at(top+1.2,0),at(top,W-1),at(3,Wa-.4),at(1.6,0)],CAV);                                    // the cavity
+  poly([at(4,-Wa+1.6),at(top-1,-W+2.4),at(top-1,W-2.2),at(4,Wa-1.4)],M1);ln(at(4.4,-Wa+1.4),at(top-1.2,-W+2.2),M2);ln(at(4.4,Wa-1.2),at(top-1.2,W-2),M2);   // raw meat walls
+  ln(at(4,0),at(top,0),CAV);ln(at(4,-.6),at(top,-.6),C('#0e0101'));                                                          // where the spine was: an empty channel
+  if(k>.35){const n=Math.round(2+4*k);for(let i=0;i<n;i++){const u=top-1.6-i*2.3;if(u<6)break;                               // the ribs, torn open, some snapped
+    for(const sd of[-1,1]){const a=at(u,sd*(W-1.4)),b=at(u-1,sd*(W*.45)),e=at(u-2.2,sd*(W*.2));ln(a,b,B);if((i+(sd>0?1:0))%2)ln(b,e,B2);px1(b,B);}}}
+  for(let i=0;i<5;i++){const u=5+i*(top-6)/5;ln(at(u,-Wa-.2-(i%2)*.8),at(u+1,-Wa+1.2),SK.s||SK.b);ln(at(u,Wa+.2+(i%2)*.8),at(u+1,Wa-1.2),SK.s||SK.b);px1(at(u+.4,-Wa+.4),FAT);px1(at(u+.4,Wa-.4),FAT);}   // ragged skin edges, yellow fat under them
+  for(let i=0;i<4;i++){const v=-2.4+i*1.6,l=2+((i*7)%5)*k+Math.sin(t*.12+i)*.6;cap(at(4,v),at(4-l,v+Math.sin(t*.1+i)*.8),1.1,.9,tone('#c86070','#8e3a48','#e8a0a8'));}   // guts sliding out of the bottom
+  for(let i=0;i<6;i++){const u=top-2-((i*5)%Math.max(2,top-6)),v=((i*37)%(W*2))-W;px1(at(u,v*.6),i%2?M3:M2);}
+  if((t>>2)%2===0)px1(at(2.4,((t>>3)%5)-2),M3);}                                                                             // it still runs
+
 function rkDrawSpine(g,x,y,ang,t,lying){const ca=Math.cos(ang),sa=Math.sin(ang),T=(u,v)=>({x:x+ca*u-sa*v,y:y+sa*u+ca*v});g.save();
   const B=['#efe6d2','#d8ccb0','#b8a888'],R='#8e1010',R2='#c42020',K='#3a1a14';
   for(let i=0;i<RK_SPINE_N;i++){const u=i*3.1,w=lying?0:Math.sin(t*.25+i*.5)*i*.12,p=T(u,w);                                  // the vertebrae, one under the other, swinging
@@ -11567,7 +11581,8 @@ function rkDrawSpine(g,x,y,ang,t,lying){const ca=Math.cos(ang),sa=Math.sin(ang),
 ULTD.rkult=function(g,U){const f=U.f;if(U.spine&&!f.hidden){const h=handW(f,'handF');rkDrawSpine(g,h.x,h.y+1,Math.PI/2+Math.sin(U.t*.1)*.12*f.facing,U.t,false);}};
 HazK.rkSpine={step(h){if(h.t>=h.life)h.dead=true;},draw(g,h){const a=Math.min(1,(h.life-h.t)/90);g.save();g.globalAlpha=a;g.fillStyle='#4a0606';g.fillRect(Math.round(h.x-26),FLOOR-1,52,2);
     rkDrawSpine(g,h.x-h.d*22,FLOOR-3,h.d>0?0:Math.PI,0,true);g.restore();},drawOver(){}};
-function ultRaiko(U){const f=U.f,o=U.o,t=U.t,P=f.def.poseF,OP=o.def.poseF,sp=f.sp,d=f.facing,FINAL=900,pain=rkPain(f);if(U.red>0)U.red*=.93;
+function rkOv(base,ov){const r=Object.assign({},base);for(const k in ov){const v=ov[k];if(Array.isArray(v)){r[k+'0']=v[0];r[k+'1']=v[1];}else r[k]=v;}return r;}   // a pose override on top of a flat pose: arms and legs too
+function ultRaiko(U){const f=U.f,o=U.o,t=U.t,P=f.def.poseF,OP=o.def.poseF,sp=f.sp,d=f.facing,FINAL=1400,pain=rkPain(f);if(U.red>0)U.red*=.93;
   if(t===1){ultLock(o,f);if(Math.abs(o.x-f.x)<120)o.x=clamp(f.x+(o.x>=f.x?1:-1)*150,WALL_L+50,WALL_R-50);f.facing=o.x>f.x?1:-1;o.facing=-f.facing;o.y=FLOOR;o.grounded=true;U.ph='dig';U.cam={x:f.x,y:f.y-54,z:2.1};}
   const J=f.lastJ,chest=J?jW(f,J.at(J.d.to-8,3)):{x:f.x,y:f.y-58},oj=o.lastJ,belly=oj?jW(o,oj.at(oj.d.to*.42,1)):{x:o.x,y:o.y-40};
   if(U.ph==='dig'){sp.pose=t<26?P.rkDig:P.rkRoar;if(t%4===0&&t<26)bleed(chest.x,chest.y,4,d*(t%8?1:-1));
@@ -11576,19 +11591,22 @@ function ultRaiko(U){const f=U.f,o=U.o,t=U.t,P=f.def.poseF,OP=o.def.poseF,sp=f.s
     if(t>=40){U.ph='dash';U.t0=t;}return;}
   const k=t-U.t0;
   if(U.ph==='dash'){sp.pose=P.dash;f.x+=((o.x-d*30)-f.x)*.5;if(k%2===0){Ghost.snap(f,'#ff3a3a',8);FX.add({type:'speed',x:f.x-d*8,y:f.y-rnd(10,60),len:28,dir:-d,life:6,col:'#ff3a3a'});}
-    if(Math.abs(o.x-f.x)<34||k>=10){f.x=o.x-d*30;U.ph='gut';U.t0=t;U.cam={x:(f.x+o.x)/2,y:f.y-46,z:2};U.lethal=o.hp<=FINAL+10;}return;}
-  o.x=clamp(o.x,WALL_L+6,WALL_R-6);if(U.ph==='show'){if(!U.lethal||k<70)f.x+=((o.x-d*46)-f.x)*.15;}else f.x=o.x-d*30;
-  const BENT=Object.assign({},OP.hurt2,{t:32,h:16,aF:[40,40],aB:[26,50]});
+    if(Math.abs(o.x-f.x)<34||k>=10){f.x=o.x-d*30;U.ph='gut';U.t0=t;U.ox=clamp(o.x,WALL_L+40,WALL_R-40);U.cam={x:(f.x+o.x)/2,y:f.y-46,z:2};U.lethal=o.hp<=FINAL+10;}return;}
+  if(!U.released){o.x=U.ox;o.vx=0;o.y=FLOOR;o.grounded=true;}                                                 // they stay exactly where they were hit
+  if(U.ph==='show'){if(!U.released)f.x+=((U.ox-d*46)-f.x)*.15;}
+  else if(f.lastJ&&o.lastJ&&!(U.ph==='gut'&&k<8)){const hx=handW(f,'handF').x,want=belly.x+d*2;f.x+=(want-hx)*.6;f.x=d>0?clamp(f.x,U.ox-44,U.ox-20):clamp(f.x,U.ox+20,U.ox+44);}   // the fist ends IN the belly — only once his arm is actually out   // the fist ends IN the belly, not past it
+  else f.x=U.ox-d*30;
+  const BENT=rkOv(OP.hurt2,{t:32,h:16,aF:[40,40],aB:[26,50]});
   if(U.ph==='gut'){                                                                                                    // the fist goes in
     if(k<6){sp.pose=P.rkGut0;return;}
     sp.pose=P.rkGut;o.poseOv=BENT;Object.assign(o.disp,BENT);
-    if(k===6){Object.assign(f.disp,P.rkGut);ultTick(U,160);o.flash=0;Game.hitstop=20;Game.shake=12;Game.flash=.25;U.red=.5;Game.impact={t:5,x:belly.x,y:belly.y,col:'#ff2a2a'};
+    if(k===6){Object.assign(f.disp,P.rkGut);ultTick(U,Math.round(260*(1+pain*.4)));o.flash=0;Game.hitstop=20;Game.shake=12;Game.flash=.25;U.red=.5;Game.impact={t:5,x:belly.x,y:belly.y,col:'#ff2a2a'};
       Snd.play('heavy');Snd.play('flesh');Snd.play('crack');Snd.play('boom');FX.add({type:'shock',x:belly.x,y:belly.y,life:22,max:360});
       hsSpray(belly.x+d*8,belly.y,d,-.2,46,5.4);hsChunk(belly.x+d*8,belly.y,d,6);hsMist(belly.x+d*10,belly.y,16);bleed(belly.x,belly.y,20,d);}   // it comes out of their back
     if(k>=14){U.ph='grip';U.t0=t;}return;}
-  if(U.ph==='grip'){sp.pose=k%8<4?P.rkTwist:P.rkGut;o.poseOv=Object.assign({},BENT,{t:32+Math.sin(k*.9)*6,h:14+Math.sin(k*1.3)*6});Object.assign(o.disp,o.poseOv);o.x+=Math.sin(k*1.7)*.8;   // he digs, they convulse
+  if(U.ph==='grip'){sp.pose=k%8<4?P.rkTwist:P.rkGut;o.poseOv=rkOv(BENT,{t:32+Math.sin(k*.9)*6,h:14+Math.sin(k*1.3)*6});Object.assign(o.disp,o.poseOv);   // he digs, they convulse
     U.cam={x:belly.x,y:belly.y-6,z:2.4};
-    if(k%6===0){ultTick(U,36);o.flash=0;Snd.play(k%12?'flesh':'crack');bleed(belly.x,belly.y,8,-d);FX.add({type:'drop',life:60,parts:Array.from({length:4},()=>({x:belly.x,y:belly.y,vx:rnd(-.5,.5),vy:rnd(0,1),s:1,c:'#8e1010'}))});Game.shake=3;U.red=Math.max(U.red,.3);}
+    if(k%6===0){ultTick(U,Math.round(60*(1+pain*.4)));o.flash=0;Snd.play(k%12?'flesh':'crack');bleed(belly.x,belly.y,8,-d);FX.add({type:'drop',life:60,parts:Array.from({length:4},()=>({x:belly.x,y:belly.y,vx:rnd(-.5,.5),vy:rnd(0,1),s:1,c:'#8e1010'}))});Game.shake=3;U.red=Math.max(U.red,.3);}
     if(k===24)Snd.play('roar');
     if(k>=36){U.ph='rip';U.t0=t;}return;}
   if(U.ph==='rip'){                                                                                                   // out through the front
@@ -11597,16 +11615,17 @@ function ultRaiko(U){const f=U.f,o=U.o,t=U.t,P=f.def.poseF,OP=o.def.poseF,sp=f.s
       Snd.play('crack');Snd.play('crack');Snd.play('slice');Snd.play('flesh');Snd.play('boom');Snd.play('heavy');
       hsSpray(belly.x,belly.y,-d,-.6,70,6);hsSpray(belly.x,belly.y,-d,-1.2,30,5);hsSpray(belly.x,belly.y,d,-.2,20,4);hsChunk(belly.x,belly.y,-d,14);hsMist(belly.x,belly.y,30);BloodFloor.pool(belly.x,30);
       FX.add({type:'drop',life:120,parts:Array.from({length:18},()=>({x:belly.x+rnd(-3,3),y:belly.y+rnd(-3,3),vx:-d*rnd(.5,4)+rnd(-1,1),vy:-rnd(1,4.5),s:Math.random()<.4?2:1,c:['#f4f0e6','#e8dcc4','#c8b8a0','#8e1010'][(Math.random()*4)|0]}))});   // bone splinters
-      o.ribs=1;setTag(f,'SEKITSUI','#ff2a2a');
-      if(U.lethal)ultTick(U,o.hp);else ultTick(U,Math.round(260*(1+pain*.5)));}
-    if(k>=3){o.poseOv=Object.assign({},OP.hurt,{t:-10,h:-24,aF:[30,30],aB:[20,40]});Object.assign(o.disp,o.poseOv);}
+      o.rkOpen=.4;setTag(f,'SEKITSUI','#ff2a2a');
+      if(U.lethal)ultTick(U,o.hp);else ultTick(U,Math.round(480*(1+pain*.4)));}
+    if(k>=3){o.poseOv=rkOv(OP.hurt,{t:-14,h:-24,aF:[128,24],aB:[112,30]});Object.assign(o.disp,o.poseOv);o.rkOpen=Math.min(1,(o.rkOpen||0)+.08);}   // the tear runs all the way up
     if(k>=14){U.ph='show';U.t0=t;U.cam={x:(f.x+o.x)/2,y:f.y-60,z:1.7};}return;}
   if(U.ph==='show'){sp.pose=P.rkShow;const hp=handW(f,'handF');if(k%3===0)FX.add({type:'drop',life:50,parts:[{x:hp.x+rnd(-1,1),y:hp.y+RK_SPINE_N*3,vx:rnd(-.3,.3),vy:rnd(.2,1),s:1,c:Math.random()<.5?'#c42020':'#8e1010'}]});   // it drips
-    if(U.lethal){                                                                                                     // they stand there and bleed out
-      const sway=Math.sin(k*.2)*6;o.poseOv=k<40?Object.assign({},OP.hurt,{t:-6+sway,h:-20+sway,aF:[20,20],aB:[10,30]}):Object.assign({},OP.hurt2,{t:30,h:20,aF:[10,10],aB:[0,20],lF:[90,-110],lB:[-4,-100]});Object.assign(o.disp,o.poseOv);
+    if(U.lethal&&!U.released){                                                                                       // they stand there and bleed out
+      const sway=Math.sin(k*.2)*6;o.poseOv=k<40?rkOv(OP.hurt,{t:-10+sway,h:-20+sway,aF:[124+sway,30],aB:[108,36]}):rkOv(OP.hurt2,{t:-4,h:24,aF:[96,40],aB:[84,46],lF:[90,-110],lB:[-4,-100]});Object.assign(o.disp,o.poseOv);
       if(k%2===0)hsSpray(belly.x,belly.y,-d*.4,.6,4,2.4);if(k%10===0)BloodFloor.pool(o.x+rnd(-8,8),14+k*.3);if(k===40)Snd.play('thud');
-      if(k===64){ultFinal(U,FINAL);o.vx=0;o.vy=0;o.grounded=true;o.y=FLOOR;o.blown=0;o.launched=false;Game.slow=40;}}
-    else if(k===20){ultFinal(U,Math.round(FINAL*.5));o.rkBleed=360;}
+      if(k===64){ultFinal(U,FINAL);o.poseOv=null;o.vx=0;o.vy=0;o.grounded=true;o.y=FLOOR;o.blown=0;o.launched=false;Game.slow=40;U.koX=o.x;}}
+    if(U.koX!=null){o.x=U.koX;o.vx=0;o.poseOv=null;}
+    if(!U.lethal&&k===20){ultFinal(U,Math.round(700*(1+pain*.4)));o.vx=d*5/o.S.weight;o.vy=-3;o.blown=0;o.rkBleed=360;}   // a short shove, not across the arena
     if(k===80){const h=handW(f,'handF');U.spine=0;Game.haz.push({kind:'rkSpine',x:h.x,d,t:0,life:1400});Snd.play('thud');Snd.play('flesh');}   // he lets it drop
     if(k>=80)sp.pose=P.stance;
     if(k>=100)ultEnd(U);return;}}
@@ -12435,13 +12454,14 @@ const HUB={t:0,L:null,veh:[],cross:[],spray:[],puddles:[{x:236,y:330,w:34},{x:47
     const cyc=this.cyc|0;
     if(cyc===860){const n=3+((Math.random()*5)|0),cand=this.npc.filter(p=>p.sp&&!p.tmp&&p.toX==null&&!p.stand&&!p.sit).sort(()=>Math.random()-.5);let k=0;
       for(const p of cand){if(k>=n)break;const tx=40+Math.random()*104,dx=tx-p.x;if(Math.abs(dx)>230||dx*p.d<0)continue;p.toX=tx;p.gd=(Math.random()*70)|0;k++;
-        const d=Math.random()<.5?1:-1;this.npc.push(this.newNpc(d>0?-24:W+24,d));}}                        // someone new walks in, so the crowd stays as full
+        const d=Math.random()<.5?1:-1;if(this.npc.filter(p=>!p.tmp&&!p.stand&&!p.sit).length<22)this.npc.push(this.newNpc(d>0?-24:W+24,d));}}                        // someone new walks in, so the crowd stays as full (never more)
+    this._walkN=this.npc.filter(p=>!p.tmp&&!p.stand&&!p.sit).length;   // JP: the street must not fill up over time — walkers who leave are only replaced while there are 20 or fewer
     for(const p of this.npc){
       if(p.toX!=null){if(p.wait){p.ph+=.03;if(this.pedGreen&&cyc<1240&&++p.go>p.gd){p.xfer=1;const q=Object.assign(p,{cx:true,fwd:1,yb:this.FAR-(p.lane||0),stand:false,sp:.3+Math.random()*.14,vx:(Math.random()-.5)*.08,delay:0,a:1,toX:null,wait:0});this.cross.push(q);}
           else if(cyc>=1240&&!this.pedGreen){p.toX=null;p.wait=0;p.stand=false;p.sp=p.sp0||.4;}continue;}      // missed the green: walk on
         if(Math.abs(p.x-p.toX)<=p.sp+.2){p.x=p.toX;p.wait=1;p.go=0;p.sp0=p.sp;p.stand=true;p.d=p.d;continue;}}
       if(!p.sp||p.stand){p.ph+=.03;continue;}p.x+=p.d*p.sp;p.ph+=p.sp*.2;
-      if(p.x<-30||p.x>W+30){if(p.tmp){p.xfer=1;continue;}const d=Math.random()<.5?1:-1;Object.assign(p,this.newNpc(d>0?-24:W+24,d));}}
+      if(p.x<-30||p.x>W+30){if(p.tmp||(this._walkN|0)>20){p.xfer=1;this._walkN--;continue;}const d=Math.random()<.5?1:-1;Object.assign(p,this.newNpc(d>0?-24:W+24,d));}}
     this.npc=this.npc.filter(p=>!p.xfer);
     /* now and then someone walks right past the lens */
     if(--this.nextFg<=0){const d=Math.random()<.5?1:-1;this.fg.push(Object.assign(this.newNpc(d>0?-90:W+90,d),{sp:2.6+Math.random()*1.2,umb:Math.random()<.9?(Math.random()<.6?1:2):0}));this.nextFg=Math.round(240+Math.random()*420);}
