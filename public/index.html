@@ -2392,18 +2392,18 @@ DEFS.kamo={
         const cur=plan[sp.step];
         if(!cur){sp.pose=P.stance;for(const p of sp.portals)p.close=true;if(sp.t>=26){f.sp=null;f.setState('idle');}return;}
         if(sp.t===1){                                            // open the next portal
-          if(sp.step===0&&(o.isInvuln()||o.state==='ko'||skNull(f,o))){sp.step=99;return;}
+          if(sp.step===0&&(o.isInvuln()||o.state==='ko')){sp.step=99;return;}
           const toWall=o.x<f.x?-1:1;
-          if(cur==='side'){const dir=f.facing,py=Math.abs(o.y-f.y)<150?o.y-52:f.y-52;sp.portals.push({x:clamp(f.x+dir*58,WALL_L-10,WALL_R+10),y:Math.min(FLOOR-52,py),   /* JP 10.12.: cast in the air (or at someone in the air) it opens at their height */
+          if(cur==='side'){const dir=o.x>=f.x?1:-1,py=o.y-52;sp.portals.push({x:clamp(o.x-dir*96,WALL_L-10,WALL_R+10),y:Math.min(FLOOR-52,py),   /* JP 10.12. (again): any distance — the gate opens right beside THEM, wherever they stand. Jump, dash or block in time and it misses */   /* JP 10.12.: cast in the air (or at someone in the air) it opens at their height */
             dx:dir,dy:0,open:0,ext:0,kind:'fist',face:dir});}   /* out of the air right beside him, punching forward */
           else sp.portals.push({x:sp.far&&sp.step===0?f.x+f.facing*90:o.x,y:cur==='stomp'?30:20,dx:0,dy:1,open:0,ext:0,kind:cur==='stomp'||Math.random()<.4?'foot':'fist',face:o.x>f.x?-1:1});
           Snd.play('portal');}
         const p=sp.portals[sp.portals.length-1];p.open=Math.min(1,sp.t/10);
-        if(cur==='side'){if(sp.got)lockVic(o,f);const dw=p.dx;
-          if(sp.t>=10){const k=Math.min(1,(sp.t-10)/6),reachX=f.x+dw*150,tx=sp.got?o.x-dw*10:(Math.abs(o.x-f.x)<150&&(o.x-f.x)*dw>0?o.x-dw*10:reachX);if(sp.t<=16)p.tip={x:p.x+(tx-p.x)*k,y:p.y};
-            if(sp.t===16&&!sp.got){const dx=(o.x-f.x)*dw,ok=dx>-10&&dx<170&&Math.abs((o.y-44)-p.y)<70&&!o.isInvuln()&&o.state!=='ko'&&!skNull(f,o);   /* close range, a fat fist: easy to land up close */
+        if(cur==='side'){if(sp.got)lockVic(o,f);const dw=p.dx;if(!sp.got&&sp.step===0){if(sp.t===12)sp.t=14;p.open=Math.min(1,sp.t/6);}   /* JP 10.12.: the fist is out in 9 frames instead of 16 — they could just hit him first */
+          if(sp.t>=10){const k=Math.min(1,(sp.t-10)/6),reachX=p.x+dw*150,tx=sp.got?o.x-dw*10:(Math.abs(o.x-p.x)<170&&(o.x-p.x)*dw>-10?o.x-dw*10:reachX);if(sp.t<=16)p.tip={x:p.x+(tx-p.x)*k,y:p.y};
+            if(sp.t===16&&!sp.got){const dx=(o.x-p.x)*dw,ok=dx>-10&&dx<170&&Math.abs((o.y-44)-p.y)<70&&!o.isInvuln()&&o.state!=='ko';   /* close range, a fat fist: easy to land up close */
               if(!ok){sp.step=99;sp.t=0;p.close=true;return;}
-              if(o.isBlocking()&&o.grounded){hazardHit(f,o,{dmg:D[0]*.7,stun:26,stop:12,cx:o.x,cy:o.y-50,col:'#a24dff',kbx:dw*6});sp.step=99;sp.t=0;p.close=true;return;}
+              if(o.isBlocking()&&o.grounded){const cut=Math.round(D[0]*.15*f.mods.dmg);o.hp=Math.max(1,o.hp-cut);o.chipHold=40;o.guard+=GUARD_MAX*.25;Snd.play('giant');Game.shake=6;FX.add({type:'guard',x:o.x,y:o.y-44,dir:-dw,life:14});if(o.guard>=GUARD_MAX)guardBreak(f,o,o.x,o.y-50);else o.blockHit(f,{kb:[7,0]},22);sp.step=99;sp.t=0;p.close=true;return;}   /* a guard does not stop a giant: chip, half the guard gone, shoved away */
               sp.got=true;lockVic(o,f);
               if(plan.length===1){Snd.play('giant');Game.shake=9;Game.hitstop=12;FX.add({type:'impact',x:o.x,y:o.y-44,life:20,col:'#a24dff',seed:1});slamOut(f,o,D[0],dw,-3);p.close=true;sp.step++;sp.t=0;return;}}
             if(sp.t===16){sp.wx=dw<0?WALL_L+4:WALL_R-4;sp.x0=o.x;lockHit(f,o,D[0],{col:'#a24dff',heavy:true});Snd.play('giant');Game.shake=7;FX.add({type:'impact',x:o.x,y:o.y-44,life:16,col:'#a24dff',seed:1});}
@@ -2430,7 +2430,7 @@ DEFS.kamo={
               if(!last)lockHit(f,o,D[2+n],{col:'#a24dff',heavy:true});else{Game.impact={t:8,x:o.x,y:FLOOR-30,col:'#a24dff'};Game.hitstop=14;slamOut(f,o,D[4],f.facing,-3.2);o.vx*=.3;}}
             if(n>=3){p.close=true;sp.step++;sp.t=0;}}
           return;}},
-      ai:(me,op,adx)=>adx<120&&Math.random()<.03},
+      ai:(me,op,adx)=>Math.random()<.02},
     /* ↓ + R2 — CORRUPTION PILLAR: huge crystal pillars burst from the edges of the arena into them: 1 / 3 / 5.
        They stay in the arena afterwards and become part of the corruption */
     ld:{name:'CORRUPTION PILLAR',names:['CORRUPTION PILLAR','PILLAR STORM','PILLAR STORM'],costBy:[2,3,4],ground:true,freeze:22,n:[1,3,5],dmg:[[170],[60,60,120],[45,45,45,45,150]],
@@ -7305,8 +7305,8 @@ const NET_ALPH='ACDEFHJKMNPRTWXY3479',NET_CODE=/^[A-Z0-9]{4}$/;   // no look-ali
 const codeKey=c=>String(c||'').toUpperCase().replace(/8/g,'B').replace(/5/g,'S').replace(/2/g,'Z').replace(/0/g,'O').replace(/1/g,'I').replace(/6/g,'G').replace(/V/g,'U');
 const NB=['l','r','u','d','b','uPress','attackPress','heavyPress','triPress','s1','s2','s1h','s2h','ult'],NBJ=1<<16,NPRESS=['uPress','attackPress','heavyPress','triPress','s1','s2','ult'];
 const NMASK=(1<<5)|(1<<6)|(1<<7)|(1<<8)|(1<<9)|(1<<10)|(1<<13)|(1<<14)|(1<<15)|(1<<17)|(1<<18);   // one-shot presses: never repeated
-function nEnc(o){let v=0;for(let i=0;i<NB.length;i++)if(o[NB[i]])v|=1<<i;if(o.dash<0)v|=1<<14;else if(o.dash>0)v|=1<<15;if(o.jh)v+=NBJ;if(o.tg)v|=1<<17;if(o.tk)v|=1<<18;if(o.th)v|=1<<19;if(o.hh)v|=1<<20;return v;}   /* JP 10.12.: ○ held was never sent online — held attacks (Havoc's minigun, Pillow Storm) stopped */
-function nDec(v){const o={};for(let i=0;i<NB.length;i++)o[NB[i]]=(v>>i)&1;o.dash=v&(1<<14)?-1:v&(1<<15)?1:0;o.jh=(v>>16)&1;o.tg=(v>>17)&1;o.tk=(v>>18)&1;o.th=(v>>19)&1;o.hh=(v>>20)&1;return o;}
+function nEnc(o){let v=0;for(let i=0;i<NB.length;i++)if(o[NB[i]])v|=1<<i;if(o.dash<0)v|=1<<14;else if(o.dash>0)v|=1<<15;if(o.jh)v+=NBJ;if(o.tg)v|=1<<17;if(o.tk)v|=1<<18;if(o.th)v|=1<<19;return v;}   /* JP 10.12.: ○ held was never sent online — held attacks (Havoc's minigun, Pillow Storm) stopped */
+function nDec(v){const o={};for(let i=0;i<NB.length;i++)o[NB[i]]=(v>>i)&1;o.dash=v&(1<<14)?-1:v&(1<<15)?1:0;o.jh=(v>>16)&1;o.tg=(v>>17)&1;o.tk=(v>>18)&1;o.th=(v>>19)&1;return o;}
 function netAcc(i,inp){const a=Net.acc[i];if(a){for(const k of NPRESS)if(a[k])inp[k]=1;if(!inp.dash&&a.dash)inp.dash=a.dash;}Net.acc[i]=inp;}   // presses wait through hitstop, like offline
 function netTake(i){if(Net.st!=='fight')return NEUTRAL;const a=Net.acc[i];if(!a)return NEUTRAL;const o=Object.assign({},a);for(const k of NPRESS)o[k]=0;o.dash=0;Net.acc[i]=o;return a;}
 
@@ -22460,6 +22460,7 @@ for(const id in BAL){const B=BAL[id],D=DEFS[id];if(!D)continue;if(B.pow)D.stats.
 /* JP 10.12.: Noritoshu calls his yokai in the air too (△ in the air: the Onryo) */
 {const M=DEFS.kamo.moves;if(M['t.2'])M['air.hv.t']=Object.assign({},M['t.2'],{btn:null,next:null,fin:false,landLag:6,noLunge:true,hit:Object.assign({},M['t.2'].hit,{minR:40}),
   onStart(f){const m=f.move,o=f.opp;if(m&&o)m.aimA=clamp(Math.atan2((o.y-40)-(f.y-50),Math.max(40,Math.abs(o.x-f.x))),-.2,1.25);}});}   /* aimed down at them */
+DEFS.kamo.skills.l.costBy=[3,3,4];   /* JP 10.12.: Giant's Gate reaches everywhere — it costs more than the rest */
 function balSk(att){const B=att&&att.def&&BAL[att.def.id];return B&&B.sk||1;}
 /* =====================================================================
    SIGNATURE AMULETS — the hero slot. The amulet slot takes any amulet,
