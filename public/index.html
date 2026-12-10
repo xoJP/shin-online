@@ -8707,8 +8707,8 @@ HazK.azCloud={step(h){const f=h.owner,o=f.opp,L=h.lv-1;h.r=Math.min(h.R,h.r+h.R/
     if(h.t%3===0)FX.add({type:'smoke',x:h.x+rnd(-h.R,h.R)*.8,y:h.y+rnd(-h.R,h.R)*.45,r0:4,r1:10+h.R*.2,life:40,drift:.08});
     if(h.t<0)return;
     const inside=o.state!=='ko'&&Math.abs(o.x-h.x)<h.r+8&&Math.abs(o.y-44-h.y)<h.r*.6+30;
-    if(inside&&h.t%26===0&&h.t>8){const cx=o.x+rnd(-8,8),cy=o.y-rnd(24,70);h.cuts.push({x:cx,y:cy,a:rnd(0,3.14),t:0});
-      if(hazardHit(f,o,{dmg:[9,12,15][L],stun:5,stop:2,cx,cy,col:'#9a98a6',kbx:0,kby:0,noScale:true})){Snd.play('slice');if(Math.random()<.5)bleed(cx,cy,3,Math.random()<.5?1:-1);}}
+    if(inside&&h.t>8&&Game.frame-(o._azT|0)>=26&&!o.isInvuln()){o._azT=Game.frame;const cx=o.x+rnd(-8,8),cy=o.y-rnd(24,70);h.cuts.push({x:cx,y:cy,a:rnd(0,3.14),t:0});   /* JP: no stun chain — the smoke cuts, it never holds you; overlapping clouds don't stack */
+      const dd=Math.min(o.hp-1,Math.round([10,13,16][L]*f.mods.dmg));if(dd>0){o.hp-=dd;o.chipHold=30;o.flash=1;f.gainShin(dd*.6,false);Snd.play('slice');if(Math.random()<.5)bleed(cx,cy,3,Math.random()<.5?1:-1);}}
     for(const c of h.cuts)c.t++;h.cuts=h.cuts.filter(c=>c.t<10);
     if(h.t>=h.life){h.r*=.9;if(h.t>h.life+20)h.dead=true;}},
   draw(g,h){const r=h.r;if(r<=1||h.t<0)return;g.save();g.globalAlpha=.5;g.fillStyle='#24222c';discP(g,h.x,h.y+r*.15,r*.7);for(let i=0;i<16;i++){const a=i*2.4+h.t*.02,d=r*(.3+.5*((i*37)%10)/10);g.globalAlpha=.35;g.fillStyle=i%3?'#4a4856':'#6a6876';discP(g,h.x+Math.cos(a)*d,h.y+Math.sin(a)*d*.55,r*.42);}g.restore();},
@@ -8782,13 +8782,13 @@ DEFS.anzai.skills={
         if(sp.t>=30){f.sp=null;f.setState('idle');}}},
     ai:(me,op,adx)=>adx<200&&Math.random()<.03},
   /* ↓ R1 — SMOKE CLOUD: he pulls the cigarette out and breathes a cloud in front of him; inside it, the smoke cuts */
-  kd:{name:'SMOKE CLOUD',costBy:[2,3,4],ground:true,quick:true,R:[36,48,60],life:[220,280,340],
+  kd:{name:'SMOKE CLOUD',costBy:[2,3,4],ground:true,quick:true,R:[44,58,72],life:[300,400,520],   /* JP 10.12.: smoke most of the map — but you can move in it and walk out */
     start(f,lv){f.sp={sk:this,t:0,lv:Math.min(lv,3),pose:f.def.poseF.smoke,ph:'drag'};f.setState('special');f.vx=0;},
     update(f){const sp=f.sp,P=f.def.poseF,L=sp.lv-1;sp.t++;f.vx=0;
       if(sp.t<12){sp.pose=P.smoke;return;}
       sp.pose=P.exhale;if(sp.t===13){const m=azMouth(f),R=this.R[L];azPuff(m.x,m.y,6+L*4,f.facing,true);Snd.play('dash');
-        {const mine=Game.haz.filter(h=>h.kind==='azCloud'&&h.owner===f&&!h.dead);for(const h of mine)if(h.t<h.life)h.t=h.life;}   /* JP nerf: a new cast clears his old clouds — never a whole map of smoke */
-        for(let c=0;c<=Math.min(L,1);c++){const off=R*.7+24+c*(R*1.35+10);Game.haz.push({kind:'azCloud',owner:f,lv:sp.lv,x:clamp(f.x+f.facing*off,WALL_L,WALL_R),y:FLOOR-Math.max(46,R*.6)-(c%2)*10,R,r:4,life:this.life[L]-c*30,t:-c*6,cuts:[]});}/* one cloud per level, rolled out one after another */}
+        {const mine=Game.haz.filter(h=>h.kind==='azCloud'&&h.owner===f&&!h.dead&&h.t<h.life).sort((a,b)=>(b.t-b.life)-(a.t-a.life));const keep=6-(L+1);for(let i=keep;i<mine.length;i++)mine[i].t=mine[i].life;}   /* up to 6 clouds on the map: the oldest ones fade */
+        for(let c=0;c<=L;c++){const off=R*.7+24+c*(R*1.35+10);Game.haz.push({kind:'azCloud',owner:f,lv:sp.lv,x:clamp(f.x+f.facing*off,WALL_L,WALL_R),y:FLOOR-Math.max(46,R*.6)-(c%2)*10,R,r:4,life:this.life[L]-c*30,t:-c*6,cuts:[]});}/* one cloud per level, rolled out one after another */}
       if(sp.t>=26){f.sp=null;f.setState('idle');}},
     ai:(me,op,adx)=>adx>40&&adx<160&&Math.random()<.02},
   /* R2 — ASHTRAY: smoke-step behind them, kick them down, sit on them, one slow drag — and he puts the cigarette out on their face */
@@ -11718,6 +11718,7 @@ Object.assign(NF_LL,{
 });
 
 /* ---------- TIGER: ESCALATION, the brutality ---------- */
+DEFS.anzai.dmgHook=function(att,vic,m){return m.def.special?1:1.15;};   /* JP 10.12.: his normals hit a bit harder (+15 %) */
 DEFS.tiger.stats.power*=.93;                                // hidden tuning: Escalation already hits very hard (CPU sims)
 /* JP: Tiger must be easy to play — every normal lands easily, also from further away: bigger hitboxes, he steps in from much further */
 for(const k in DEFS.tiger.moves){const m=DEFS.tiger.moves[k];if(m&&m.hit){m.hit=Object.assign({},m.hit,{r:Math.round(m.hit.r*1.4+5)});if(m.lungeMax)m.lungeMax=Math.max(m.lungeMax,260);}}
@@ -12191,7 +12192,7 @@ SHIN_TYPE.savior='Omega';SHIN_TYPE_COL.Omega='#ff3030';SHIKI_NAME.savior='Omega 
 /* =====================================================================
    LIL RONNY · the game side — tails, the stone, his summons, the blood domain ENGETSU
    ===================================================================== */
-DEFS.ronny.stats.hp=3700;   /* JP 10.12.: a bit more */   // JP: about 3000 life — he is strong enough
+DEFS.ronny.stats.hp=4500;   /* JP 10.12.: a bit more */   // JP: about 3000 life — he is strong enough
 const RN_PET_LIFE=900;                                                                      // JP: every creature he calls is gone again after ~15 s
 function rnLv(f){return Math.min(f.shinLv|0||1,3);}
 function rnPets(f,type){return Game.haz.filter(h=>h.kind==='rnPet'&&h.owner===f&&!h.dead&&h.ph!=='die'&&(!type||h.type===type));}
@@ -12921,13 +12922,18 @@ function hvJets(f){const J=f.lastJ;if(!J||f.hidden||f.state==='ko')return;const 
   else if(!f.grounded){if(f.vy<0){hvJet(f,fl.x,fl.y+3,0,1.6,2,false);hvJet(f,bl.x,bl.y+3,0,1.6,2,false);}
     if(I.jh&&f.hvHov>0&&f.vy>=0&&f.state==='air'){f.hvHov--;f.vy=Math.min(f.vy,-f.S.grav+.12);f.hovering=1;hvJet(f,fl.x,fl.y+3,0,2.2,3,true);hvJet(f,bl.x,bl.y+3,0,2.2,3,true);if(Game.frame%8===0)Snd.play('dash');
       if(f.y>FLOOR-60&&Game.frame%3===0)FX.dust(f.x,FLOOR,2,Math.random()<.5?1:-1);}}}   // a short hover over the floor
-function hvChargeTick(f){const C=f.hvCh;if(!C){f._hvHp=f.hp;return;}if(f.state==='ko'||Game.ult){f.hvCh=null;f.mods.speed=1;return;}C.t++;if(f._hvHp!=null&&f.hp<f._hvHp){f.hp+=Math.floor((f._hvHp-f.hp)*.25);f.chip=Math.max(f.chip||0,f.hp);}f._hvHp=f.hp;/* JP: while he charges he takes ~25 % less damage */const I=f._hvInp||{},held=I.s2h||I.s2;f.mods.speed=.6;
-  if(C.t%16===0){if(f.shin>=1){f.shin-=1;C.c+=1;Snd.play('beep');Game.shake=Math.max(Game.shake,Math.min(6,1+C.c*.25));}else if(C.t%32===0){f.shin=Math.min(f.shinCap(),f.shin+1);}}   // JP: fast and with no limit — every bar he pumps in makes it bigger; empty, they come back and go in again
+function hvChargeTick(f){const C=f.hvCh;if(!C){f._hvHp=f.hp;return;}if(f.state==='ko'||Game.ult){f.hvCh=null;f.mods.speed=1;return;}C.t++;if(f._hvHp!=null&&f.hp<f._hvHp){const lost=f._hvHp-f.hp;f.hp+=Math.floor(lost*.25);f.chip=Math.max(f.chip||0,f.hp);C.taken=(C.taken||0)+lost*.75;
+    /* JP: you can break it — hard: the more he has soaked up, the more damage it takes to knock it out of him */
+    if(C.taken>=80+C.c*18){f.hvCh=null;f.mods.speed=1;f._hvHp=f.hp;const c=hvChest(f);Snd.play('shatter');Snd.play('zap');Game.shake=Math.max(Game.shake,6);
+      FX.add({type:'shock',x:c.x,y:c.y,life:14,max:70});for(let i=0;i<10;i++)FX.add({type:'smoke',x:c.x+rnd(-10,10),y:c.y+rnd(-10,10),r0:3,r1:10,life:30,drift:.5});FX.spark(c.x,c.y,'#ffffff','#ffb040',8);
+      setTag(f,'OVERCHARGE BROKEN','#ffb040');if(f.state==='hit')f.stun=Math.max(f.stun|0,24);return;}}
+  f._hvHp=f.hp;/* JP: while he charges he takes ~25 % less damage */const I=f._hvInp||{},held=I.s2h||I.s2;f.mods.speed=.6;
+  if(C.t%18===0&&f.shin>=1&&f.state!=='hit'){f.shin-=1;C.c+=1;Snd.play('beep');Game.shake=Math.max(Game.shake,Math.min(6,1+C.c*.25));}else if(f.shin<1&&C.t%44===0){f.shin=Math.min(f.shinCap(),f.shin+1);}   /* JP 10.12.: charges a bit slower, refills slower */   // JP: fast and with no limit — every bar he pumps in makes it bigger; empty, they come back and go in again
   const k=Math.min(1,C.c/20);if(Game.frame%2===0){const c=hvChest(f);for(let i=0;i<1+Math.floor(k*1.5);i++)FX.add({type:'mote',x:c.x+rnd(-14,14)*(1+k*2),y:c.y+rnd(-20,20)*(1+k),vy:-rnd(.4,2),life:rnd(10,20)|0,c:k>.5&&Math.random()<.5?'#ffffff':Math.random()<.5?'#ffb040':'#ff5a1a'});}
   if(C.c>=6&&Game.frame%6===0){const c=hvChest(f);rnBolt(c.x,c.y,c.x+rnd(-40,40)*(1+k),c.y+rnd(-50,40)*(1+k),1.4);}                                   // arcs crackle off him
   if(!held&&C.t>10)hvBlow(f);}
 /* the explosion: everything round him, bigger and harder the longer he charged — no limit */
-function hvBlow(f){const C=f.hvCh;f.hvCh=null;f.mods.speed=1;if(!C)return;const o=f.opp,c=C.c,R=Math.min(560,80+c*22),dmg=130+c*72,x=f.x,y=f.y-46;
+function hvBlow(f){const C=f.hvCh;f.hvCh=null;f.mods.speed=1;if(!C)return;const o=f.opp,c=C.c,R=Math.min(560,80+c*22),dmg=115+c*58,x=f.x,y=f.y-46;
   Game.haz.push({kind:'hvBlast',x,y,R,c,t:0,life:46+Math.min(40,c*2)});Game.shake=Math.max(Game.shake,Math.min(30,8+c*1.2));Game.flash=Math.max(Game.flash,Math.min(1,.3+c*.05));Game.hitstop=Math.max(Game.hitstop,Math.min(20,5+c*.6));
   Snd.play('boom');Snd.play('burst');if(c>5)Snd.play('boom');if(c>10)Snd.play('white');
   FX.add({type:'shock',x,y,life:30,max:R*4});FX.add({type:'floorwave',x,life:30,spd:10+c*.4});FX.add({type:'impact',x,y,life:22,col:'#ffffff',seed:c});
