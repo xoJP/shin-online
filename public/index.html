@@ -6131,7 +6131,7 @@ Sel.big=[null,null];
   b.style.left=t.x+'px';b.style.top=t.y+'px';b.style.setProperty('--acc',selAcc(id));
   b.innerHTML='<span class="tag-p1">P1</span><span class="tag-cpu">CPU</span><span class="t-name">'+(id==='random'?'RANDOM':shortNm(DEFS[id]))+'</span>';G.appendChild(b);});}
 function selSides(){const hov=Sel.ids[selMenu.i]||'random',wv=Game.waveMode&&!Sel.online;
-  if(Sel.online){const mine=Net.pick?(Net.pickRand?'random':Net.pick):hov,op=Net.oppPick?(Net.oppRand?'random':Net.oppPick):(Net.oppHover>=0?(Sel.ids[Net.oppHover]||'random'):null);
+  if(Sel.online){const mine=Net.pick?(Net.pickRand?'random':Net.pick):hov,op=Net.oppPick?(Net.oppRand?'random':Net.oppPick):(Net.oppHoverId?Net.oppHoverId:Net.oppHover>=0?(Sel.ids[Net.oppHover]||'random'):null);
     return[{id:mine,who:'YOU',lock:!!Net.pick},{id:op,who:Net.oppName||(Net.wave?'PARTNER':'RIVAL'),lock:!!Net.oppPick}];}
   const w1=Game.watch?'CPU 1':'P1',w2=wv?'BOT':Game.watch?'CPU 2':'CPU';
   if(Sel.stage===0)return[{id:hov,who:w1},wv&&Game.waveMode==='solo'?null:{id:null,who:w2}];
@@ -7442,6 +7442,7 @@ function selStage(st){Sel.stage=st;if(typeof selLvDecor==='function')selLvDecor(
   el.select.querySelectorAll('.card').forEach(c=>c.classList.toggle('p1',st===1&&c.dataset.item===(Sel.p1R?'random':Sel.p1)));}
 const selMenu=new Menu(el.select,'x',id=>{
   let rnd=false;if(id==='random'){const P=Sel.ids.filter(i=>i!=='rahga');id=P[(_nativeRand()*P.length)|0];rnd=true;}   // RANDOM: the pick stays secret until the fight starts
+  if(id==='rahga'&&!rnd&&typeof raLocked==='function'&&raLocked()){Snd.play('deny');return;}   /* JP 11.12.: online the card is there for everyone, but locked until you have unlocked him */
   if(Q.selOn()){Q.selPick(id);return;}
   if(Sel.online){if(Net.st!=='select'||Net.pick)return;Net.pick=id;Net.pickRand=rnd;Sel.p1=id;Sel.p1R=rnd;Net.set({sel:{c:id,r:Net.round,q:rnd?1:0}});SelNet.ui();Net.update();return;}
   if(Game.waveMode&&Sel.stage===0&&Game.waveMode==='solo'){go(()=>toWave([id]));return;}
@@ -7449,7 +7450,7 @@ const selMenu=new Menu(el.select,'x',id=>{
   if(Game.tower&&!Game.watch&&!Game.waveMode){Sel.p1=id;Sel.p1R=rnd;Snd.play('ok');go(()=>TWH.enter(id));return;}
   if(tagSel()){Tag.pick(id);return;}
   if(Sel.stage===0){Sel.p1=id;Sel.p1R=rnd;selStage(1);const k=rnd?-1:Sel.ids.indexOf(id);const nk=Sel.ids.indexOf(Game.opp)>=0&&(rnd||Game.opp!==id)?Sel.ids.indexOf(Game.opp):(k+1)%Sel.ids.length;selMenu.focus(nk,true);Sel.demo[nk]=1;}
-  else{Sel.p2=id;Sel.p2R=rnd;go(toStage);}},k=>{Sel.demo[k]=1;if(Sel.online&&Net.st==='select')Net.set({sh:k});});selMenu.cols=SEL_COLS;
+  else{Sel.p2=id;Sel.p2R=rnd;go(toStage);}},k=>{Sel.demo[k]=1;if(Sel.online&&Net.st==='select')Net.set({sh:k,sid:Sel.ids[k]||'random'});});selMenu.cols=SEL_COLS;
 const pauseMenu=new Menu($('#pause .menu'),'y',(id,b)=>{
   if(id==='resume')resume();
   else if(id==='cpu'){Game.cpuMode=Game.cpuMode==='fight'?'idle':'fight';if(Game.cpu)Game.cpu.mode=Game.cpuMode;if(Game.cpuMode!=='fight'&&!Game.online)Game.noRw=true;b.textContent='CPU: '+(Game.cpuMode==='fight'?'FIGHTS BACK':'STANDS STILL');}
@@ -7604,12 +7605,12 @@ function netAcc(i,inp){const a=Net.acc[i];if(a){for(const k of NPRESS)if(a[k])in
 function netTake(i){if(Net.st!=='fight')return NEUTRAL;const a=Net.acc[i];if(!a)return NEUTRAL;const o=Object.assign({},a);for(const k of NPRESS)o[k]=0;o.dash=0;Net.acc[i]=o;return a;}
 
 const Net={room:null,avail:null,conn:false,me:null,peers:[],P:{},st:'off',role:null,side:0,code:null,pub:false,opp:null,t0:0,
-  pick:null,oppPick:null,oppHover:-1,map:null,oppMap:null,match:null,lastMid:0,decided:false,vote:null,oppVote:null,lastCk:-1,
+  pick:null,oppPick:null,oppHover:-1,oppHoverId:null,map:null,oppMap:null,match:null,lastMid:0,decided:false,vote:null,oppVote:null,lastCk:-1,
   D:6,f:0,sched:-1,myIn:new Map(),oppIn:new Map(),oppLast:-1,oppD:6,oppAdv:0,holdT:0,dE:0,acc:[null,null],stallRun:0,stallSec:0,secT:0,calm:0,pollT:0,snaps:new Map(),desync:0,menuOpen:false,ready:false,
   set(p){Object.assign(this.P,p);if(this.room)this.room.presence(p).catch(()=>{});},
   get round(){return this.match?this.match.id:0;},          // picks and map votes belong to one round: a stale pick from last round never counts
   peer(id){return this.peers.find(p=>p.peer===id)||null;},
-  clearP(){this.set({lob:null,jn:null,sel:null,sh:null,mp:null,m:null,in:null,rm:null,ck:null});},
+  clearP(){this.set({lob:null,jn:null,sel:null,sh:null,sid:null,mp:null,m:null,in:null,rm:null,ck:null});},
   lobbies(){const out=new Set();for(const p of this.peers){const L=p.presence&&p.presence.lob;if(p.sameTab||!L||!L.p||L.g||typeof L.c!=='string'||!NET_CODE.test(L.c))continue;out.add(L.c);}return[...out].sort();},
   code4(){let c='';for(let i=0;i<4;i++)c+=NET_ALPH[(_nativeRand()*NET_ALPH.length)|0];return c;},
   lobW(c){const p=this.peers.find(p=>p.presence&&p.presence.lob&&p.presence.lob.c===c);return!!(p&&p.presence.lob.w);},
@@ -7627,8 +7628,8 @@ const Net={room:null,avail:null,conn:false,me:null,peers:[],P:{},st:'off',role:n
     Object.assign(this,{st:'joining',role:'guest',side:1,code,opp:h.peer,t0:performance.now(),match:null,lastMid:0});this.clearP();this.set({jn:code});Sub.show('joining');},
   leave(){if(this.st==='off')return;this.st='off';this.opp=null;this.role=null;this.ready=false;this.menuOpen=false;this.match=null;this.lastMid=0;this.pick=null;this.pickRand=false;Game.online=false;this.clearP();$('#netmsg').hidden=true;},
   lost(msg){this.leave();goSoon(()=>{Sub.show('online',msg);Snd.play('deny');});},
-  enterSelect(){Object.assign(this,{st:'select',pick:null,pickRand:false,oppRand:false,oppPick:null,oppHover:-1,map:null,oppMap:null,decided:false,vote:null,oppVote:null,ready:false,menuOpen:false});
-    Game.online=false;$('#netmsg').hidden=true;this.set({sel:null,sh:null,mp:null,in:null,ck:null});goSoon(toSelect);},   // my vote stays up: the rival may not have seen it yet
+  enterSelect(){Object.assign(this,{st:'select',pick:null,pickRand:false,oppRand:false,oppPick:null,oppHover:-1,oppHoverId:null,map:null,oppMap:null,decided:false,vote:null,oppVote:null,ready:false,menuOpen:false});
+    Game.online=false;$('#netmsg').hidden=true;this.set({sel:null,sh:null,sid:null,mp:null,in:null,ck:null});goSoon(toSelect);},   // my vote stays up: the rival may not have seen it yet
   enterStage(){this.st='stage';this.map=null;this.oppMap=null;this.decided=false;this.set({mp:null});goSoon(toStage);},
   newMatch(a,b,s){const m={id:this.lastMid+1+((_nativeRand()*40)|0),seed:(_nativeRand()*2147483647)|0,a,b,s};this.set({m});this.startMatch(m);},
   startMatch(m){Object.assign(this,{D:4,sentAt:new Map(),rtt:0,jit:0,lastK:-1,match:m,lastMid:m.id,st:'fight',ready:false,vote:null,oppVote:null,decided:false,f:0,oppLast:-1,oppD:6,oppAdv:0,holdT:0,dE:0,stallRun:0,desync:0,lastCk:-1,acc:[null,null],menuOpen:false});
@@ -7645,8 +7646,8 @@ const Net={room:null,avail:null,conn:false,me:null,peers:[],P:{},st:'off',role:n
       else if(!L||L.c!==this.code)this.lost('THAT LOBBY WAS CLOSED');else if(L.g&&L.g!==this.me)this.lost('THAT LOBBY IS FULL');return;}
     if(this.role==='guest'){const L=O.lob;if(!L||L.c!==this.code||L.g!==this.me){this.lost('THE HOST CLOSED THE LOBBY');return;}}
     else if(O.jn!==this.code){this.lost('YOUR RIVAL LEFT THE LOBBY');return;}
-    this.oppPick=O.sel&&typeof O.sel==='object'&&O.sel.r===this.round&&Sel.ids.includes(O.sel.c)?O.sel.c:null;this.oppRand=!!(this.oppPick&&O.sel.q);
-    this.oppHover=Number.isInteger(O.sh)?O.sh:-1;this.oppName=profClean(O.nm)||null;if(O.em)emoOpp(O.em);
+    this.oppPick=O.sel&&typeof O.sel==='object'&&O.sel.r===this.round&&selOk(O.sel.c)?O.sel.c:null;this.oppRand=!!(this.oppPick&&O.sel.q);
+    this.oppHover=Number.isInteger(O.sh)?O.sh:-1;this.oppHoverId=typeof O.sid==='string'&&(O.sid==='random'||selOk(O.sid))?O.sid:null;this.oppName=profClean(O.nm)||null;if(O.em)emoOpp(O.em);
     this.oppMap=O.mp&&typeof O.mp==='object'&&O.mp.r===this.round&&STAGE_IDS.includes(O.mp.s)?O.mp.s:null;
     this.oppVote=O.rm&&this.match&&O.rm.i===this.match.id&&(O.rm.v==='re'||O.rm.v==='sel')?O.rm.v:null;
     if(s==='select'){SelNet.ui();if(this.pick&&this.oppPick&&Game.mode==='select'){if(this.wave){this.st='stage';this.decided=false;if(this.role==='host'){this.decided=true;this.newMatch(this.pick,this.oppPick,'wave');}return;}this.enterStage();}}
@@ -7659,7 +7660,7 @@ const Net={room:null,avail:null,conn:false,me:null,peers:[],P:{},st:'off',role:n
       if(this.vote&&this.vote===this.oppVote){if(this.vote==='sel'){this.enterSelect();return;}
         if(this.role==='host'&&!this.decided){this.decided=true;const mm=this.match;this.newMatch(mm.a,mm.b,mm.s);return;}}}
     if(this.role==='guest'&&(s==='stage'||s==='result')){const m=O.m;
-      if(m&&typeof m==='object'&&Number.isInteger(m.id)&&m.id>this.lastMid&&m.b===this.pick&&Sel.ids.includes(m.a)&&(m.s==='wave'?this.wave:STAGES[m.s]&&m.s!=='ruins')&&Number.isInteger(m.seed))this.startMatch(m);}
+      if(m&&typeof m==='object'&&Number.isInteger(m.id)&&m.id>this.lastMid&&m.b===this.pick&&selOk(m.a)&&(m.s==='wave'?this.wave:STAGES[m.s]&&m.s!=='ruins')&&Number.isInteger(m.seed))this.startMatch(m);}
     if(s==='fight')this.readIn(O);},
   readIn(O){const I=O.in;if(!I||!this.match||I.i!==this.match.id||typeof I.d!=='string'||!Number.isInteger(I.a))return;
     const n=Math.min(64,(I.d.length/5)|0);for(let k=0;k<n;k++){const fr=I.a+k;if(fr<this.f||this.oppIn.has(fr))continue;const v=parseInt(I.d.substr(k*5,5),16);if(v>=0&&v<(1<<20))this.oppIn.set(fr,v);}
@@ -7792,7 +7793,7 @@ const SelNet={ui(){if(Game.mode!=='select'||!Sel.online)return;const nm=id=>DEFS
   $('#sel-p').textContent='ONLINE'+(Net.wave?' · WAVES CO-OP':'')+' · LOBBY '+Net.code+' · '+RV+': '+(Net.oppPick?(Net.oppRand?'RANDOM':nm(Net.oppPick))+' ✓':'CHOOSING…')+(Net.pick?' · ESC TO CHANGE':'');
   const mine=Net.pick?(Net.pickRand?'random':Net.pick):null,op=Net.oppPick?(Net.oppRand?'random':Net.oppPick):null;   // a RANDOM pick shows as RANDOM
   el.select.querySelectorAll('.card').forEach((c,k)=>{const id=c.dataset.item;c.classList.toggle('p1',id===mine);
-    c.classList.toggle('rv',op?id===op:k===Net.oppHover);c.classList.toggle('rvp',id===op);});}};
+    c.classList.toggle('rv',op?id===op:Net.oppHoverId?id===Net.oppHoverId:k===Net.oppHover);c.classList.toggle('rvp',id===op);});}};
 const ResultNet={ui(){if(Game.mode!=='fight'||Net.st!=='result')return;const n=v=>(Net.vote===v?1:0)+(Net.oppVote===v?1:0);
   $('#rm-rematch').textContent=(Game.wave?'TRY AGAIN · ':'REMATCH · ')+n('re')+'/2';$('#rm-select').textContent='CHARACTER SELECT · '+n('sel')+'/2';
   const RV=Game.wave?'PARTNER':'RIVAL',hint=Net.oppVote==='re'?RV+(Game.wave?' WANTS TO TRY AGAIN':' WANTS A REMATCH'):Net.oppVote==='sel'?RV+' WANTS TO SWITCH FIGHTERS':Net.vote?'WAITING FOR YOUR '+RV+'…':'';let e=$('#res-net');
@@ -11782,7 +11783,7 @@ const Q={st:'off',role:null,code:null,pub:false,ph:null,hn:-1,n:0,myP:{},rd:0,vi
       else if(VSS.q&&VSS.open)this.vsRefresh();return;}
     if(ph==='fight'){const m=H.m;if(m&&Number.isInteger(m.id)&&m.id>this.lastMid&&this.okMatch(m))this.startMatch(m);return;}},
   leaveFight(){this.ready=false;if(this.M){this.put({in:null,tr:null,qk:null,qd:null});}if(Game.mode==='fight'){Game.online=false;el.result.hidden=true;}$('#netmsg').hidden=true;},
-  okMatch(m){return Array.isArray(m.ro)&&m.ro.length===4&&m.ro.includes(Net.me)&&Array.isArray(m.ch)&&m.ch.every(c=>Sel.ids.includes(c))&&STAGES[m.s]&&m.s!=='ruins'&&Number.isInteger(m.seed)&&Array.isArray(m.L);},
+  okMatch(m){return Array.isArray(m.ro)&&m.ro.length===4&&m.ro.includes(Net.me)&&Array.isArray(m.ch)&&m.ch.every(c=>selOk(c))&&STAGES[m.s]&&m.s!=='ruins'&&Number.isInteger(m.seed)&&Array.isArray(m.L);},
   /* ---------- the host: seats, phases, the start ---------- */
   hostTick(){const L=this.myP.lob;if(!L)return;const H=this.myP.qh||{},now=performance.now();
     if(this.ph!=='fight'){const jn=this.peersJn();let m=L.m.map(id=>id&&(id===Net.me||jn.includes(id))?id:null);
@@ -11793,7 +11794,7 @@ const Q={st:'off',role:null,code:null,pub:false,ph:null,hn:-1,n:0,myP:{},rd:0,vi
       if(this.ph!=='lob')this.ensureBots();}
     const run=this.ph==='fight'?1:0;if(run!==(this.myP.lob.run|0))this.put({lob:Object.assign({},this.myP.lob,{run})});
     const hu=this.humans();
-    if(this.ph==='sel'){if(hu.every(id=>{const q=this.qp(id);return q&&q.rd===this.rd&&Sel.ids.includes(q.ch);})){this.ensureBots();this.hput({ph:'stage'});this.enter(this.myP.qh);}}
+    if(this.ph==='sel'){if(hu.every(id=>{const q=this.qp(id);return q&&q.rd===this.rd&&selOk(q.ch);})){this.ensureBots();this.hput({ph:'stage'});this.enter(this.myP.qh);}}
     else if(this.ph==='stage'){if(hu.every(id=>{const q=this.qp(id);return q&&q.rd===this.rd&&StageSel.ids.includes(q.mp);}))this.hVs(this.pickStage(hu));}
     else if(this.ph==='vs'){const vp=H.vp,rs=hu.map(id=>{const q=this.qp(id);return q&&q.vi===this.vi?q.r|0:0;});
       if(vp==='pick'&&(rs.every(r=>r>=1)||now-this.hvT>60000)){this.hvT=now;this.hput({vp:'reveal'});this.enter(this.myP.qh);}
@@ -11802,7 +11803,7 @@ const Q={st:'off',role:null,code:null,pub:false,ph:null,hn:-1,n:0,myP:{},rd:0,vi
       const vs=live.map(id=>{const q=this.qp(id);return q&&q.mid===this.M.id?q.rm:null;});
       if(vs.every(v=>v)){if(vs.every(v=>v==='re'))this.hVs(H.st);else{this.rd++;this.ensureBots();this.hput({ph:'sel',rd:this.rd});this.enter(this.myP.qh);}}}},
   ensureBots(){const H=this.myP.qh||{},m=this.seats(),b=(H.bots||[null,null,null,null]).slice();let ch=false;
-    for(let k=0;k<4;k++){if(m[k]){if(b[k]){b[k]=null;ch=true;}}else if(!b[k]||!Sel.ids.includes(b[k])){b[k]=Sel.ids[(_nativeRand()*Sel.ids.length)|0];ch=true;}}
+    for(let k=0;k<4;k++){if(m[k]){if(b[k]){b[k]=null;ch=true;}}else if(!b[k]||!Sel.ids.includes(b[k])||b[k]==='rahga'){const P=Sel.ids.filter(i=>i!=='rahga');b[k]=P[(_nativeRand()*P.length)|0];ch=true;}}
     if(ch)this.hput({bots:b});},
   pickStage(hu){const v={};for(const id of hu){const q=this.qp(id);if(q&&q.mp)v[q.mp]=(v[q.mp]||0)+1;}let best=0;for(const k in v)best=Math.max(best,v[k]);
     const top=Object.keys(v).filter(k=>v[k]===best);let s=top[(_nativeRand()*top.length)|0]||'shinjuku';if(s==='random')s=_nativeRand()<.5?'shinjuku':'pit';return s;},
@@ -11810,7 +11811,7 @@ const Q={st:'off',role:null,code:null,pub:false,ph:null,hn:-1,n:0,myP:{},rd:0,vi
     for(let k=0;k<4;k++)if(!m[k]&&H.bots[k])bl[k]=cpuLoad(H.bots[k],pactSlots(ref),this.lvl,null);
     this.hvT=performance.now();this.hput({ph:'vs',st,vi:(this.vi|0)+1,vp:'pick',bl,lv:this.lvl});this.enter(this.myP.qh);},
   hFight(){const H=this.myP.qh,m=this.seats(),ch=[],L=[];
-    for(let k=0;k<4;k++){const id=m[k];if(id){const q=this.qp(id);ch.push(q&&Sel.ids.includes(q.ch)?q.ch:H.bots[k]||'akito');L.push(q&&q.vi===this.vi?this.cleanL(ch[k],q.L):null);}
+    for(let k=0;k<4;k++){const id=m[k];if(id){const q=this.qp(id);ch.push(q&&selOk(q.ch)?q.ch:H.bots[k]||'akito');L.push(q&&q.vi===this.vi?this.cleanL(ch[k],q.L):null);}
       else{ch.push(H.bots[k]||Sel.ids[0]);L.push(H.bl&&H.bl[k]?this.cleanL(ch[k],H.bl[k]):null);}}
     const M={id:this.lastMid+1+((_nativeRand()*40)|0),seed:(_nativeRand()*2147483647)|0,s:H.st||'shinjuku',ro:m.slice(),ch,L,lv:this.lvl,one:this.one()?1:0};
     this.hput({ph:'fight',m:M});this.startMatch(M);},
@@ -11852,7 +11853,7 @@ const Q={st:'off',role:null,code:null,pub:false,ph:null,hn:-1,n:0,myP:{},rd:0,vi
     if(this.ph==='fight'&&m==='fight'&&Game.sub==='result')this.resUI();},
   /* ---------- select: everybody picks their own fighter ---------- */
   selOn(){return this.st==='on'&&this.ph==='sel'&&Game.mode==='select';},
-  chOf(k){const m=this.seats(),H=this.hq()||{};if(!m[k])return H.bots?H.bots[k]:null;const q=this.qp(m[k]);return q&&q.rd===this.rd&&Sel.ids.includes(q.ch)?q.ch:null;},
+  chOf(k){const m=this.seats(),H=this.hq()||{};if(!m[k])return H.bots?H.bots[k]:null;const q=this.qp(m[k]);return q&&q.rd===this.rd&&selOk(q.ch)?q.ch:null;},
   mate(){const k=this.mySeat();return k<0?1:k^1;},
   selPick(id){if(this.pick)return;this.pick=id;Sel.p1=id;Sel.p1R=false;this.L=loadOf(id);Snd.play('ok');this.pubP();this.selUI();this.update();},
   selBack(){if(this.pick){this.pick=null;this.pubP();this.selUI();}else{this.leave();go(()=>Sub.show('online'));}},
@@ -11874,7 +11875,7 @@ const Q={st:'off',role:null,code:null,pub:false,ph:null,hn:-1,n:0,myP:{},rd:0,vi
   /* ---------- the VS screen for four, online ---------- */
   card(k,tag){const m=this.seats(),H=this.hq()||{},id=m[k];
     if(!id){const c=(H.bots&&H.bots[k])||'akito';return{id:c,L:this.cleanL(c,H.bl&&H.bl[k]),who:'CPU',title:CPU_LV[H.lv|0],lv:'—',card:0,emote:'',tag};}
-    const q=this.qp(id)||{},c=Sel.ids.includes(q.ch)?q.ch:'akito';
+    const q=this.qp(id)||{},c=selOk(q.ch)?q.ch:'akito';
     return{id:c,L:this.cleanL(c,q.vi===this.vi?q.L:null),who:this.nameOf(id),title:String(q.tt||'').slice(0,24),lv:q.lv|0,card:q.cd|0,emote:'',tag:tag+(q.vi===this.vi&&q.r>=(VSS.ph==='reveal'?2:1)?' · READY':''),peer:id};},
   vsCards(){const me=this.mySeat(),team=me<2?0:1,e=(1-team)*2;return[this.card(me^1,'YOUR TEAMMATE'),this.card(e,'OPPONENT 1'),this.card(e+1,'OPPONENT 2')];},
   vsOpen(){if(!this.pick)return;const el=vssBox(),H=this.hq()||{};Tag.css();this.css();
@@ -25579,7 +25580,9 @@ function bakeHeaven(S){const R=mulberry(9041),FW=S.FW,BW=S.BW,mk=(w,h)=>{const c
 const RA={SKY_S:.64,GS:RGA_GS};
 function raSt(f){return f.ra||(f.ra={mode:'ground',t:0,gone:[0,0,0,0,0,0,0,0,0],pose:'idle',poseT:0,cd:0,skyT:0,lastDown:0,trig:{}});}
 function raAway(f){return !!(f&&f.ra&&f.ra.mode!=='ground');}
-function raSkyPos(f){const R=raSt(f),o=f.opp,cx=(WALL_L+WALL_R)/2,tx=o?clamp(cx+(cx-o.x)*.55,WALL_L+130,WALL_R-130):cx;if(R.sx==null)R.sx=R.mode==='up'&&R.px!=null?R.px:tx;if(!R.manual)R.sx+=(tx-R.sx)*.012;return{x:R.sx,y:FLOOR-118};}
+function raSkyPos(f){const R=raSt(f),o=f.opp,cx=(WALL_L+WALL_R)/2,tx=o?clamp(cx+(cx-o.x)*.55,WALL_L+130,WALL_R-130):cx;if(RA_SIM){if(R.sx==null)R.sx=R.mode==='up'&&R.px!=null?R.px:tx;if(!R.manual&&R.sxF!==Game.frame){R.sxF=Game.frame;R.sx+=(tx-R.sx)*.012;}}return{x:R.sx!=null?R.sx:(R.mode==='up'&&R.px!=null?R.px:tx),y:FLOOR-118};}
+/* JP 11.12. (online): the sky spot only moves in the simulation, never while drawing — else two screens drift apart */
+let RA_SIM=false;{const _st=fightStep;fightStep=function(){const was=RA_SIM;RA_SIM=true;try{return _st.apply(this,arguments);}finally{RA_SIM=was;}};}
 function raGround(o){return o?(o.gY?o.gY():FLOOR):FLOOR;}
 /* a hit from the god: a guard holds it, but the guard pays for it; the stronger ones go through */
 function raHit(f,o,dmg,opt){opt=opt||{};if(!o||o.state==='ko'||o.isInvuln()||o.raCross)return false;/* JP 10.12.: as the boss everything of his hits a good bit softer */if(f&&f.raAI&&Game.raBoss)dmg=Math.round(dmg*.45);else if(f&&f.def&&f.def.id==='rahga')dmg=Math.round(dmg*.5);   /* JP 10.12. (late): as a player his light and suns hit far softer */
@@ -25922,7 +25925,7 @@ Game.rgaBack=function(g,cl){raDrawSky(g);};
     const load=Object.assign({},cpuLoad('rahga',0,4,null),{p:[],skin:'base'});F.foes=[{oid:'rahga',v:'normal',load,hpB:3.6,dmB:-.6,lv:4,name:'RAH-GA · APOSTLE OF THE SUN',boss:true,mirror:false}];F.v='normal';}return F;};}
 {const _tw=twFight;twFight=function(){const F=Tower.fl;if(!F||F.type!=='rahga')return _tw.apply(this,arguments);const z=F.zone;const zid=z.id;z.id='heaven';try{_tw.apply(this,arguments);}finally{z.id=zid;}
   const b=Game.f[1];if(b&&b.def.id==='rahga'){b.raAI=true;Game.raBoss={t:0,bell:0};$('#hn2').textContent='RAH-GA';$('#tg2').textContent='APOSTLE OF THE SUN';}raHud();};}
-{const _sf=startFight;startFight=function(){Game.raBoss=null;Game.raga=null;Game.raFm=null;Game.rgaBell=0;Game.rgaSun=null;Game.raCrossOn=null;const r=_sf.apply(this,arguments);try{for(const f of Game.f)if(f.def.id==='rahga'){f.ra=null;f.raPlayer=f===Game.f[0]&&!Game.cpu2;f.raAI=!f.raPlayer;}raHud();}catch(e){}return r;};}
+{const _sf=startFight;startFight=function(){Game.raBoss=null;Game.raga=null;Game.raFm=null;Game.rgaBell=0;Game.rgaSun=null;Game.raCrossOn=null;const r=_sf.apply(this,arguments);try{for(const f of Game.f)if(f.def.id==='rahga'){f.ra=null;f.raPlayer=(Game.online&&!Game.watch)||(f===Game.f[0]&&!Game.cpu2);f.raAI=!f.raPlayer;}raHud();}catch(e){}return r;};}
 /* ====================== THE SECRET ====================== */
 /* in the main menu, on the pad or the arrow keys: ↑ ↑ ↓ ↓ ← → ← → ← ← → → . Once is enough, forever. */
 const RA_CODE=(()=>{let h=7;for(const c of'uuddlrlrllrr')h=(h*131+c.charCodeAt(0))>>>0;return h;})();
@@ -25930,11 +25933,18 @@ const RA_SEQ=[];
 function raCodeKey(ev){const m={up:'u',down:'d',left:'l',right:'r'}[ev];if(!m){RA_SEQ.length=0;return;}RA_SEQ.push(m);if(RA_SEQ.length>12)RA_SEQ.shift();if(RA_SEQ.length<12)return;let h=7;for(const c of RA_SEQ.join(''))h=(h*131+c.charCodeAt(0))>>>0;
   if(h===RA_CODE){RA_SEQ.length=0;if(Prof.d.rahga){Snd.play('menu');return;}Prof.d.rahga=1;Prof.save();raUnlock();Snd.play('super');Snd.play('level');banner('RAH-GA · APOSTLE OF THE SUN','ko');setTimeout(()=>banner(''),2400);}}
 {const _h=Menu.prototype.handle;Menu.prototype.handle=function(ev){try{if(Game.mode==='lobby')raCodeKey(ev);}catch(e){}return _h.apply(this,arguments);};}
-function raUnlock(){if(Sel.ids.includes('rahga'))return;Sel.ids.push('rahga');Sel.x.push(664);Sel.f.push(Object.assign(new Fighter(DEFS.rahga,664,-1),{preview:true}));Sel.demo.push(0);
+function raUnlock(){if(Sel.ids.includes('rahga'))return;Sel.ids.push('rahga');Sel.x.push(664);Sel.f.push(Object.assign(new Fighter(DEFS.rahga,664,-1),{preview:true}));Sel.demo.push(0);raGrid();}
+/* JP 11.12.: online everyone has the RAH-GA card in the grid (so both sides see the same grid and his pick goes through) —
+   but only who has unlocked him can pick him. Offline he is gone again for whoever has not. */
+function selOk(c){return typeof c==='string'&&(Sel.ids.includes(c)||(c==='rahga'&&!!DEFS.rahga));}   /* a rival's RAH-GA is a real pick even if you never unlocked him */
+function raHide(){const k=Sel.ids.indexOf('rahga');if(k<0||(Prof.d&&Prof.d.rahga))return;for(const a of[Sel.ids,Sel.x,Sel.f,Sel.demo])a.splice(k,1);raGrid();}
+function raLocked(){return !(Prof.d&&Prof.d.rahga);}
+function raGrid(){
   const G=$('#sel-grid');if(!G)return;G.innerHTML='';Sel.ids.concat(['random']).forEach((id,k)=>{const b=document.createElement('button'),t=selTile(k);b.className='card';b.dataset.item=id;b.id='card-'+id;
     b.style.left=t.x+'px';b.style.top=t.y+'px';b.style.setProperty('--acc',selAcc(id));
-    b.innerHTML='<span class="tag-p1">P1</span><span class="tag-cpu">CPU</span><span class="t-name">'+(id==='random'?'RANDOM':shortNm(DEFS[id]))+'</span>';G.appendChild(b);});try{selMenu.refresh();}catch(e){}}
+    b.innerHTML='<span class="tag-p1">P1</span><span class="tag-cpu">CPU</span><span class="t-name">'+(id==='random'?'RANDOM':shortNm(DEFS[id]))+'</span>';G.appendChild(b);if(id==='rahga'&&raLocked())b.classList.add('ra-lock');});try{selMenu.refresh();}catch(e){}}
 try{if(Prof.d&&Prof.d.rahga)raUnlock();}catch(e){}
+{const s=document.createElement('style');s.textContent='#sel-grid .card.ra-lock{filter:grayscale(1) brightness(.55);}#sel-grid .card.ra-lock .t-name::after{content:" 🔒";}';document.head.appendChild(s);}
 /* he never turns up where nobody asked for him */
 {const _cl=cpuLoad;cpuLoad=function(oid){return _cl.apply(this,arguments);};}
 
@@ -26413,7 +26423,7 @@ function raTurnLight(g,x,y,k,s){if(k<=0)return;const t=Game.frame;s=s||1;RGX.glo
   if(h.t===LOCK){raBoom(h.x,FLOOR-20,120,50);for(const d of[-1,1])Game.haz.push({kind:'raFire',owner:h.owner,x:h.x+d*90,t:0,life:200,w:90,col:'#ff6a10'});}
   if(h.t>LOCK&&h.t<END&&(h.t-LOCK)%9===0)raBoom(h.x+rnd(-h.w,h.w),FLOOR-rnd(4,30),24+Math.random()*16,22);
   if(h.t===END)raBoom(h.x,FLOOR-30,90,40);_st.call(this,h);};}
-{const _dr=HazK.raNova.drawOver;HazK.raNova.drawOver=function(g,h){_dr.call(this,g,h);if(h.t===1){raBoom(h.x,h.y,70,30);for(const d of[-1,1])Game.haz.push({kind:'raFire',owner:h.owner,x:h.x+d*80,t:0,life:150,w:70,col:'#ff6a10'});}};}
+{const _ns=HazK.raNova.step;HazK.raNova.step=function(h){if(!h._fx&&h.t>=1){h._fx=1;raBoom(h.x,h.y,70,30);for(const d of[-1,1])Game.haz.push({kind:'raFire',owner:h.owner,x:h.x+d*80,t:0,life:150,w:70,col:'#ff6a10'});}return _ns.apply(this,arguments);};}   /* JP 11.12. (online): spawned in the simulation, not while drawing */
 {const S=DEFS.rahga.skills;
  const kd0=S.kd.start;S.kd.start=function(f,lv){kd0.call(this,f,lv);Game.haz.push({kind:'raSoldier',owner:f,x:clamp(f.x+f.facing*10,WALL_L+10,WALL_R-10),d:f.facing,t:-8,dmg:140,sp:3.6,seed:(Math.random()*99)|0,big:1});raBoom(f.x,FLOOR-30,60);};
  const ld0=S.ld.update;S.ld.update=function(f){const sp=f.sp;if(sp.t===11){for(const a of[-.22,.22]){Game.haz.push({kind:'raSpear',owner:f,x:f.x+f.facing*30,y:f.y-82,vx:f.facing*12,vy:a*6,dmg:90,t:0});}}return ld0.call(this,f);};}
