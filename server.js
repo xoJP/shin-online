@@ -66,7 +66,8 @@ async function api(req, res, url) {
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/health') { res.writeHead(200, { 'content-type': 'text/plain' }); res.end('ok ' + clients.size); return; }
-  if (url.pathname.startsWith('/api/')) { api(req, res, url); return; }
+  if (url.pathname.startsWith('/api/')) { res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'); res.setHeader('Access-Control-Allow-Headers', 'content-type'); if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; } }   // CORS: the game on CrazyGames uses the save API too
+   if (url.pathname.startsWith('/api/')) { api(req, res, url); return; }
   let p = decodeURIComponent(url.pathname);
   if (p === '/' || p === '') p = '/index.html';
   const file = path.normalize(path.join(PUB, p));
